@@ -46,8 +46,8 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
 - Only `api/` and `docs/` are in scope for now.
 
 ## Workflow
-- Features follow `docs/workflow.md`: spec, plan, owner approval,
-  implementation, review against the spec.
+- Features will follow `docs/workflow.md` (planned, not written yet): spec,
+  plan, owner approval, implementation, review against the spec.
 
 ## Docs
 - Docs may only claim what the code actually does. When behavior changes,

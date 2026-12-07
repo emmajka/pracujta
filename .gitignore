@@ -1,2 +1,11 @@
 .idea/
+
+# Local environment files. Only the example is committed.
 .env
+.env.*
+!.env.example
+
+# Build and test output
+/api/server
+*.test
+coverage.out

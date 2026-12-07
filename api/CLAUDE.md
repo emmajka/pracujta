@@ -1,8 +1,8 @@
 # api: Go backend
 
 Modular monolith. Every module must stay extractable into its own service.
-Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL (proposed,
-not yet confirmed).
+Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
+(no ORM).
 
 ## Module rules (per 0001)
 - A module exposes a small public interface.
@@ -125,8 +125,8 @@ not yet confirmed).
   Delete each one that a new teammate would not miss.
 
 ## Conventions
-- Before saying work is done, run `go build ./...` and `go vet ./...` and
-  show the output.
+- Before saying work is done, run `go build ./...`, `go vet ./...` and
+  `golangci-lint run` from `api/`, and show the output.
 - Put a blank line before `return` and before branch statements (`break`,
   `continue`, `goto`, `fallthrough`), unless the statement is alone in its
   block. The `nlreturn` linter checks this.
