@@ -28,6 +28,9 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   errors (such as a database's "no rows") into domain errors, and driving
   adapters map domain errors to responses. An error that exists only for a
   port's contract may live in that port's package. This should be rare.
+- A driven adapter returns `domain.ErrUnavailable`, wrapped together with the
+  cause, only when it could not reach its dependency and so changed nothing.
+  Any other failure stays a plain wrapped error. The repo does not log.
 - Thin modules may stay flat (a single `app` package) and split into the
   structure above when their logic grows.
 - Adapters are grouped by direction. Driving adapters (such as `rest`)
@@ -70,7 +73,8 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   types.
 - Validation rules live in `domain`. The HTTP layer only decodes and maps.
 - Malformed requests return 400, a body over the limit 413, and a broken
-  domain rule 422 with a list of `{field, code}`.
+  domain rule 422 with a list of `{field, code}`. A deadline or
+  `domain.ErrUnavailable` returns 503. Any other error returns 500.
 - `platform/httpserver` builds the server and runs it with graceful
   shutdown. Middleware for every route lives in
   `platform/httpserver/middleware`.
@@ -145,6 +149,9 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   `allowed-keys` in `.golangci.yml`. Add a new key there only on purpose.
 - Never log personal data, credentials or connection strings. Candidate data
   is personal data under GDPR.
+- Never log the `Detail` of a database error (`pgconn.PgError.Detail`). It
+  can contain data values. Log the error itself: its text has the SQLSTATE
+  and the constraint name, but not the `Detail`.
 
 ## Timeouts
 - Code on the request path uses the request context, never

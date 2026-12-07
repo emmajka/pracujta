@@ -1,6 +1,13 @@
 package domain
 
-import "strings"
+import (
+	"errors"
+	"strings"
+)
+
+// ErrUnavailable means a dependency of the operation could not be reached
+// and nothing was changed, so a retry is safe.
+var ErrUnavailable = errors.New("unavailable")
 
 const (
 	CodeRequired = "required"

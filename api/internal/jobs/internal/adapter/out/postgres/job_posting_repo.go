@@ -2,8 +2,10 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"pracujta/internal/jobs/internal/app/port/out"
@@ -29,6 +31,10 @@ func (r *JobPostingRepo) Save(ctx context.Context, posting domain.JobPosting) (d
 	var id string
 	err := r.pool.QueryRow(ctx, query, posting.Title, string(posting.Status)).Scan(&id)
 	if err != nil {
+		if _, ok := errors.AsType[*pgconn.ConnectError](err); ok {
+			return domain.JobPosting{}, fmt.Errorf("insert job posting: %w: %w", domain.ErrUnavailable, err)
+		}
+
 		return domain.JobPosting{}, fmt.Errorf("insert job posting: %w", err)
 	}
 
