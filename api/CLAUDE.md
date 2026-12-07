@@ -1,8 +1,8 @@
 # api: Go backend
 
 Modular monolith. Every module must stay extractable into its own service.
-Stack: Go (version in `go.mod`), `net/http`, PostgreSQL (proposed, not yet
-confirmed).
+Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL (proposed,
+not yet confirmed).
 
 ## Module rules (per 0001)
 - A module exposes a small public interface.
@@ -30,9 +30,15 @@ confirmed).
   port's contract may live in that port's package. This should be rare.
 - Thin modules may stay flat (a single `app` package) and split into the
   structure above when their logic grows.
-- One adapter package per technology or external dependency, such as
-  `postgres`, `email` or `httpapi`. Never name a package `http`, because it
-  clashes with `net/http`.
+- Adapters are grouped by direction. Driving adapters (such as `rest`)
+  live in `adapter/in` and call inbound ports. Driven adapters (such as
+  `postgres` or `email`) live in `adapter/out` and implement outbound
+  ports. One package per technology and direction. Never name a package
+  `http`, because it clashes with `net/http`.
+- Inbound port interfaces end with `UseCase`, such as
+  `CreateJobPostingUseCase`, in a file ending `_usecase.go`. Their
+  implementations in `usecase` do not repeat the suffix. Outbound ports are
+  named for what they do. Storage ports end with `Repo`.
 - A module keeps its layers under its own `internal/` folder. The package
   above it is the module's public face. The compiler then blocks imports of
   one module's layers by another module.
@@ -40,6 +46,18 @@ confirmed).
   modules together.
 - Layer rules inside a module are not compiler-enforced. A linter for them
   is planned once the first module exists. Ask first.
+
+## HTTP (per 0004)
+- Route with chi v5. Handlers are plain `http.Handler`s. A module's public
+  face returns its routes as an `http.Handler`, so chi stays out of its
+  public API.
+- A handler only decodes the request, calls an inbound port, and maps the
+  result or error to a response. No business logic.
+- Request and response types live in the HTTP adapter, never the domain
+  types.
+- Validation rules live in `domain`. The HTTP layer only decodes and maps.
+- No OpenAPI tooling yet. Huma on chi is planned once contract tests or the
+  frontend need an API contract.
 
 ## Shared code
 - `internal/platform/<function>`: technical infrastructure only, such as
@@ -64,6 +82,18 @@ confirmed).
 - Do not add any library, framework, tool or Go dependency (including
   `go get`) without asking first. Prefer the standard library.
 
+## Configuration
+- Settings that differ per deploy, and all secrets, come from environment
+  variables. Behavior constants (timeouts, limits, routes) stay in code.
+- Only `cmd/server` reads the environment, in `cmd/server/config.go`, with
+  `caarlos0/env` struct tags. Modules and platform packages never read it.
+  They receive plain values from `cmd/server`.
+- A new variable goes into the config struct and into `.env.example`. A
+  required one uses `required,notEmpty`. An optional one has an `envDefault`.
+- Never commit real values. `.env` is git-ignored and `.env.example` holds
+  placeholders. The server does not load `.env`, so set the variables in the
+  shell or the IDE run configuration.
+
 ## Code documentation
 - Comment only what needs more insight: non-obvious behavior, constraints,
   units, side effects or the reason for a choice. Do not comment every
@@ -77,6 +107,9 @@ confirmed).
 ## Conventions
 - Before saying work is done, run `go build ./...` and `go vet ./...` and
   show the output.
+- Put a blank line before `return` and before branch statements (`break`,
+  `continue`, `goto`, `fallthrough`), unless the statement is alone in its
+  block. The `nlreturn` linter checks this.
 - Testing rules for this module are not defined yet. Ask before choosing a
   test approach.
 - Do not document commands that do not exist yet. Add them when they exist.

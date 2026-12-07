@@ -1,0 +1,25 @@
+# Local development database. The credentials are for local use only.
+# Connection URL:
+#   postgres://pracujta:pracujta@127.0.0.1:5432/pracujta?sslmode=disable
+services:
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: pracujta
+      POSTGRES_PASSWORD: pracujta
+      POSTGRES_DB: pracujta
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18 and newer images keep data under /var/lib/postgresql.
+      - pgdata:/var/lib/postgresql
+      # Runs only when the data volume is empty.
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pracujta -d pracujta"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
