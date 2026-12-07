@@ -2,13 +2,13 @@
 
 Modular monolith. Every module must stay extractable into its own service.
 Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
-(no ORM).
+(no ORM), goose for migrations (see `README.md`).
 
 ## Module rules (per 0001)
 - A module exposes a small public interface.
 - Never import another module's internals, and never read or write another
   module's tables.
-- Each module owns its tables and migrations (ideally its own Postgres schema).
+- Each module owns its tables and migrations, in its own Postgres schema.
 - Cross-module effects go through interfaces or events.
 
 ## Structure (per 0003)
@@ -45,7 +45,7 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - Each module owns its HTTP routes. `cmd/server` mounts them and wires the
   modules together.
 - Layer rules inside a module are not compiler-enforced. A linter for them
-  is planned once the first module exists. Ask first.
+  is not set up yet. Ask first.
 
 ## HTTP (per 0004)
 - Route with chi v5. Handlers are plain `http.Handler`s. A module's public
@@ -60,10 +60,9 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   frontend need an API contract.
 
 ## Shared code
-- `internal/platform/<function>`: technical infrastructure only, such as
-  database, config, logging and the HTTP server. No business rules. It never
-  imports a module. Name packages by what they do, never `util`, `common`
-  or `helpers`.
+- `internal/platform/<function>`: technical infrastructure only, such as the
+  database and logging. No business rules. It never imports a module. Name
+  packages by what they do, never `util`, `common` or `helpers`.
 - Shared domain values: none until a second module truly needs the same one.
   Creating one needs the owner's approval. Keep it tiny and free of I/O.
 - Never share another module's data through a shared package. The consuming
@@ -81,6 +80,22 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 ## Dependencies
 - Do not add any library, framework, tool or Go dependency (including
   `go get`) without asking first. Prefer the standard library.
+
+## Migrations
+- Migrations are plain SQL files in `internal/<module>/migrations/`, owned
+  by that module. No Go migrations. Forward-only: no `-- +goose Down`.
+- Create one with `make migration name=<snake_case_name>` from `api/`. It
+  adds the next five-digit number and the `-- +goose Up` line. Never
+  renumber a migration that has been applied.
+- goose applies them as a separate step, never from application code. Locally
+  the `migrate-<module>` compose service runs it.
+- Never run `goose down`. Without a Down section it marks the migration as
+  pending without undoing it. Fix mistakes with a new migration.
+- A migration must work with the previous app version, because old and new
+  code run side by side during a rollout. Drop old columns in a later release.
+- A module's version table is `public.goose_<module>_version`. The module's
+  first migration creates the module's schema.
+- Operating instructions: `README.md`.
 
 ## Configuration
 - Settings that differ per deploy, and all secrets, come from environment
@@ -130,6 +145,6 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - Put a blank line before `return` and before branch statements (`break`,
   `continue`, `goto`, `fallthrough`), unless the statement is alone in its
   block. The `nlreturn` linter checks this.
-- Testing rules for this module are not defined yet. Ask before choosing a
+- Testing rules for the api are not defined yet. Ask before choosing a
   test approach.
 - Do not document commands that do not exist yet. Add them when they exist.

@@ -1,4 +1,5 @@
-# Local development database. The credentials are for local use only.
+# Local development database and migrations.
+# The credentials are for local use only.
 # Connection URL:
 #   postgres://pracujta:pracujta@127.0.0.1:5432/pracujta?sslmode=disable
 services:
@@ -13,13 +14,24 @@ services:
     volumes:
       # PostgreSQL 18 and newer images keep data under /var/lib/postgresql.
       - pgdata:/var/lib/postgresql
-      # Runs only when the data volume is empty.
-      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pracujta -d pracujta"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  migrate-jobs:
+    image: ghcr.io/pressly/goose:v3.30.2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: postgres://pracujta:pracujta@postgres:5432/pracujta?sslmode=disable
+      GOOSE_MIGRATION_DIR: /migrations
+    volumes:
+      - ./internal/jobs/migrations:/migrations:ro
+    command: ["-table=goose_jobs_version", "up"]
 
 volumes:
   pgdata:

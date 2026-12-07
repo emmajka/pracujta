@@ -35,7 +35,7 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
   not verify.
 - No AI features (chatbots etc.) for now.
 
-## Repo map (planned, update when it exists)
+## Repo map
 - `api/`: Go backend, a modular monolith. See `api/CLAUDE.md`.
 - `docs/`: research and decisions. Index: `docs/README.md`. Read only the
   file relevant to the task.
