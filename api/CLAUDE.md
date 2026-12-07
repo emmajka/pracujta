@@ -58,9 +58,9 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - Validation rules live in `domain`. The HTTP layer only decodes and maps.
 - Malformed requests return 400, a body over the limit 413, and a broken
   domain rule 422 with a list of `{field, code}`.
-- Server settings and middleware that apply to every route live in
-  `platform/httpserver`. `cmd/server` mounts the modules and passes it the
-  router.
+- Server settings live in `platform/httpserver`, and the middleware that
+  applies to every route in `platform/httpserver/middleware`. `cmd/server`
+  mounts the modules and passes the router to the server.
 - No OpenAPI tooling yet. Huma on chi is planned once contract tests or the
   frontend need an API contract.
 

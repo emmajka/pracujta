@@ -3,6 +3,8 @@ package httpserver
 import (
 	"net/http"
 	"time"
+
+	"pracujta/internal/platform/httpserver/middleware"
 )
 
 const (
@@ -22,7 +24,7 @@ const idleTimeout = 120 * time.Second
 func New(addr string, h http.Handler) *http.Server {
 	return &http.Server{
 		Addr:              addr,
-		Handler:           requestDeadline(requestTimeout)(h),
+		Handler:           middleware.PanicRecovery(middleware.RequestDeadline(requestTimeout)(h)),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		WriteTimeout:      writeTimeout,

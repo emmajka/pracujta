@@ -1,4 +1,4 @@
-package httpserver
+package middleware
 
 import (
 	"context"
@@ -6,9 +6,9 @@ import (
 	"time"
 )
 
-// requestDeadline ends the request context after d. The handler decides how
+// RequestDeadline ends the request context after d. The handler decides how
 // to answer, unlike chi's Timeout, which writes its own status afterwards.
-func requestDeadline(d time.Duration) func(http.Handler) http.Handler {
+func RequestDeadline(d time.Duration) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			ctx, cancel := context.WithTimeout(r.Context(), d)
