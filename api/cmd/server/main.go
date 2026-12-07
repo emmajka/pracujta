@@ -17,6 +17,7 @@ import (
 
 	"pracujta/internal/jobs"
 	"pracujta/internal/platform/db"
+	"pracujta/internal/platform/httpserver"
 	"pracujta/internal/platform/logger"
 )
 
@@ -51,11 +52,8 @@ func run() error {
 	r := chi.NewRouter()
 	r.Mount("/jobs", jobs.Routes(pool))
 
-	srv := &http.Server{
-		Addr:              net.JoinHostPort(cfg.HTTPHost, strconv.Itoa(int(cfg.HTTPPort))),
-		Handler:           r,
-		ReadHeaderTimeout: 5 * time.Second,
-	}
+	httpAddr := net.JoinHostPort(cfg.HTTPHost, strconv.Itoa(int(cfg.HTTPPort)))
+	srv := httpserver.New(httpAddr, r)
 
 	serveErr := make(chan error, 1)
 	go func() {

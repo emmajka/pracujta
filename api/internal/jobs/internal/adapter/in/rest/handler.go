@@ -1,6 +1,7 @@
 package rest
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -56,6 +57,15 @@ func (h *Handler) createJobPosting(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if invalid, ok := errors.AsType[*domain.ValidationError](err); ok {
 			writeValidationError(r.Context(), w, invalid)
+
+			return
+		}
+		if errors.Is(err, context.Canceled) {
+			return
+		}
+		if errors.Is(err, context.DeadlineExceeded) {
+			slog.WarnContext(r.Context(), "create job posting timed out", "error", err)
+			http.Error(w, "service unavailable", http.StatusServiceUnavailable)
 
 			return
 		}

@@ -58,13 +58,17 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - Validation rules live in `domain`. The HTTP layer only decodes and maps.
 - Malformed requests return 400, a body over the limit 413, and a broken
   domain rule 422 with a list of `{field, code}`.
+- Server settings and middleware that apply to every route live in
+  `platform/httpserver`. `cmd/server` mounts the modules and passes it the
+  router.
 - No OpenAPI tooling yet. Huma on chi is planned once contract tests or the
   frontend need an API contract.
 
 ## Shared code
 - `internal/platform/<function>`: technical infrastructure only, such as the
-  database and logging. No business rules. It never imports a module. Name
-  packages by what they do, never `util`, `common` or `helpers`.
+  database, logging and the HTTP server. No business rules. It never
+  imports a module. Name packages by what they do, never `util`, `common`
+  or `helpers`.
 - Shared domain values: none until a second module truly needs the same one.
   Creating one needs the owner's approval. Keep it tiny and free of I/O.
 - Never share another module's data through a shared package. The consuming
@@ -124,6 +128,15 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   `allowed-keys` in `.golangci.yml`. Add a new key there only on purpose.
 - Never log personal data, credentials or connection strings. Candidate data
   is personal data under GDPR.
+
+## Timeouts
+- Code on the request path uses the request context, never
+  `context.Background()`. `platform/httpserver` sets a deadline on every
+  request.
+- Every outbound call has its own timeout. Never use `http.DefaultClient`.
+- Timeout values are constants in code, in `platform/httpserver` and
+  `platform/db`. `writeTimeout` must stay above `readTimeout` plus the
+  request deadline, and `statementTimeout` above the request deadline.
 
 ## Code documentation
 - The default is no comment. Add one only when a reader could not learn the
