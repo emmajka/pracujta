@@ -5,9 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
@@ -15,6 +17,7 @@ import (
 
 	"pracujta/internal/jobs"
 	"pracujta/internal/platform/db"
+	"pracujta/internal/platform/logger"
 )
 
 func main() {
@@ -30,6 +33,12 @@ func run() error {
 		return err
 	}
 
+	l, err := logger.New(os.Stdout, cfg.LogLevel, cfg.LogFormat)
+	if err != nil {
+		return fmt.Errorf("create logger: %w", err)
+	}
+	slog.SetDefault(l)
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -43,14 +52,14 @@ func run() error {
 	r.Mount("/jobs", jobs.Routes(pool))
 
 	srv := &http.Server{
-		Addr:              cfg.Addr,
+		Addr:              net.JoinHostPort(cfg.HTTPHost, strconv.Itoa(int(cfg.HTTPPort))),
 		Handler:           r,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
 	serveErr := make(chan error, 1)
 	go func() {
-		slog.Info("server starting", "addr", cfg.Addr)
+		slog.Info("server starting", "addr", srv.Addr)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			serveErr <- err
 		}

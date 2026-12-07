@@ -94,6 +94,20 @@ not yet confirmed).
   placeholders. The server does not load `.env`, so set the variables in the
   shell or the IDE run configuration.
 
+## Logging
+- Log with the `slog` package functions, such as `slog.InfoContext(ctx, ...)`.
+  Use the `Context` variant when a context is available. Never use the `log`
+  package.
+- `cmd/server` builds the logger from `LOG_LEVEL` and `LOG_FORMAT` and sets
+  it as the default once. Do not pass a logger around or store one in a
+  struct or a context.
+- A message is a constant string. Details go into attributes with camelCase
+  keys, such as `"error", err`.
+- The key for an error is always `"error"`. Keys must be listed under
+  `allowed-keys` in `.golangci.yml`. Add a new key there only on purpose.
+- Never log personal data, credentials or connection strings. Candidate data
+  is personal data under GDPR.
+
 ## Code documentation
 - The default is no comment. Add one only when a reader could not learn the
   point from names, types and code: the reason for a choice, a non-obvious

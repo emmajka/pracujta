@@ -38,7 +38,7 @@ func (h *Handler) createJobPosting(w http.ResponseWriter, r *http.Request) {
 
 	posting, err := h.create.Create(r.Context(), cmd)
 	if err != nil {
-		slog.Error("create job posting", "error", err)
+		slog.ErrorContext(r.Context(), "create job posting", "error", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 
 		return
@@ -52,6 +52,6 @@ func (h *Handler) createJobPosting(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	if err := json.NewEncoder(w).Encode(resp); err != nil {
-		slog.Error("write create job posting response", "error", err)
+		slog.ErrorContext(r.Context(), "write create job posting response", "error", err)
 	}
 }
