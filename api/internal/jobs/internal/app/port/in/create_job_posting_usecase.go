@@ -1,4 +1,3 @@
-// Package in holds the inbound ports: what the jobs use cases offer.
 package in
 
 import (
@@ -7,8 +6,7 @@ import (
 	"pracujta/internal/jobs/internal/domain"
 )
 
-// CreateJobPostingCommand is the raw input for creating a job posting.
-// Values are unchecked strings: the domain validates them.
+// CreateJobPostingCommand holds raw, unchecked input.
 type CreateJobPostingCommand struct {
 	Title          string
 	EmployerName   string
@@ -21,13 +19,12 @@ type CreateJobPostingCommand struct {
 	Tags           []string
 }
 
-// CreateJobPostingLocation is one place where the job is done.
 type CreateJobPostingLocation struct {
 	Country string
 	City    string
 }
 
-// CreateJobPostingPay is one pay range. Min and Max are decimal strings.
+// CreateJobPostingPay carries Min and Max as decimal strings.
 type CreateJobPostingPay struct {
 	ContractType string
 	Min          string

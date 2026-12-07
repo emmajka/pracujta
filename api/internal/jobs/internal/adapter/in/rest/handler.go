@@ -1,4 +1,3 @@
-// Package rest exposes the jobs module over HTTP.
 package rest
 
 import (
@@ -11,12 +10,10 @@ import (
 	"pracujta/internal/jobs/internal/app/port/in"
 )
 
-// Handler serves the jobs HTTP routes by calling the inbound ports.
 type Handler struct {
 	create in.CreateJobPostingUseCase
 }
 
-// Routes returns the HTTP routes of the jobs module.
 func Routes(create in.CreateJobPostingUseCase) http.Handler {
 	h := &Handler{create: create}
 	r := chi.NewRouter()

@@ -95,14 +95,20 @@ not yet confirmed).
   shell or the IDE run configuration.
 
 ## Code documentation
-- Comment only what needs more insight: non-obvious behavior, constraints,
-  units, side effects or the reason for a choice. Do not comment every
-  function, field or constant.
-- A comment is at most 2 lines of at most 80 characters, in plain words.
-- Start a doc comment with the name of the thing it describes.
-- Comments mirror the code. When a change touches a commented element
-  (function, method, type, field, constant), check its comment and update
-  it if needed.
+- The default is no comment. Add one only when a reader could not learn the
+  point from names, types and code: the reason for a choice, a non-obvious
+  behavior or constraint, units, or a side effect.
+- Never restate the name or signature. If deleting a comment loses nothing,
+  delete it. This includes constructors, plain types and self-explanatory
+  interfaces.
+- No package comments. The package name and the decision records say what a
+  package is for.
+- Never claim behavior the code does not have yet, planned features included.
+- A comment is at most 2 lines of at most 80 characters, in plain words. A
+  doc comment starts with the name of the thing it describes.
+- When a change touches a commented element, update or delete its comment.
+- Before saying work is done, re-read every comment you added or changed.
+  Delete each one that a new teammate would not miss.
 
 ## Conventions
 - Before saying work is done, run `go build ./...` and `go vet ./...` and

@@ -1,4 +1,3 @@
-// Package usecase implements the inbound ports of the jobs module.
 package usecase
 
 import (
@@ -12,17 +11,15 @@ import (
 
 var _ in.CreateJobPostingUseCase = (*CreateJobPosting)(nil)
 
-// CreateJobPosting stores a new draft. Only the title is used for now.
+// CreateJobPosting saves only the title for now.
 type CreateJobPosting struct {
 	repo out.JobPostingRepo
 }
 
-// NewCreateJobPosting returns the use case, storing through repo.
 func NewCreateJobPosting(repo out.JobPostingRepo) *CreateJobPosting {
 	return &CreateJobPosting{repo: repo}
 }
 
-// Create saves a draft posting and returns it with its assigned ID.
 func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCommand) (domain.JobPosting, error) {
 	draft := domain.JobPosting{
 		Title:  cmd.Title,

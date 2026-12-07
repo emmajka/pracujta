@@ -49,6 +49,9 @@ linters:
         # We do not comment every exported identifier.
         - name: exported
           disabled: true
+        # We do not write package comments.
+        - name: package-comments
+          disabled: true
   exclusions:
     rules:
       - path: _test\.go

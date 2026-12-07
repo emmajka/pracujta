@@ -1,4 +1,3 @@
-// Package db creates database connections for the application.
 package db
 
 import (
@@ -9,7 +8,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// pingTimeout limits how long the first connection check may take.
 const pingTimeout = 5 * time.Second
 
 // NewPostgresPool connects to PostgreSQL and checks the connection with a ping.

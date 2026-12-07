@@ -1,4 +1,3 @@
-// Command server runs the API.
 package main
 
 import (

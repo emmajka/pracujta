@@ -38,8 +38,8 @@ type payRequest struct {
 	Period       string `json:"period"`
 }
 
-// decodeCreateJobPosting reads the body into a command. It rejects unknown
-// fields, trailing data and bodies over maxBodyBytes.
+// decodeCreateJobPosting rejects unknown fields, trailing data and bodies
+// over maxBodyBytes.
 func decodeCreateJobPosting(w http.ResponseWriter, r *http.Request) (in.CreateJobPostingCommand, error) {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
 	dec.DisallowUnknownFields()
