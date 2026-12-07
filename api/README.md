@@ -10,8 +10,8 @@ The product must:
 - treat candidate data (CVs) as personal data under GDPR
 - issue VAT invoices to business customers
 
-Status: early. The API can create a job posting as a draft (`POST /jobs`).
-The rest of the list above is planned.
+Status: early. The API can create a job posting as a draft
+(`POST /api/v1/jobs`). The rest of the list above is planned.
 
 The working rules and the code structure are in `CLAUDE.md`. Decisions are in
 `../docs/decisions/`.

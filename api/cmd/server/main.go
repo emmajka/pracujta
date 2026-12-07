@@ -2,18 +2,13 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"net"
-	"net/http"
 	"os"
 	"os/signal"
 	"strconv"
 	"syscall"
-	"time"
-
-	"github.com/go-chi/chi/v5"
 
 	"pracujta/internal/jobs"
 	"pracujta/internal/platform/db"
@@ -49,32 +44,8 @@ func run() error {
 	}
 	defer pool.Close()
 
-	r := chi.NewRouter()
-	r.Mount("/jobs", jobs.Routes(pool))
-
 	httpAddr := net.JoinHostPort(cfg.HTTPHost, strconv.Itoa(int(cfg.HTTPPort)))
-	srv := httpserver.New(httpAddr, r)
+	srv := httpserver.New(httpAddr, routes(jobs.NewHandlers(pool)))
 
-	serveErr := make(chan error, 1)
-	go func() {
-		slog.Info("server starting", "addr", srv.Addr)
-		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			serveErr <- err
-		}
-	}()
-
-	select {
-	case err := <-serveErr:
-		return fmt.Errorf("serve: %w", err)
-	case <-ctx.Done():
-	}
-	slog.Info("server stopping")
-
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	if err := srv.Shutdown(shutdownCtx); err != nil {
-		return fmt.Errorf("shutdown: %w", err)
-	}
-
-	return nil
+	return httpserver.Run(ctx, srv)
 }

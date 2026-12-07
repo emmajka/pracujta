@@ -10,9 +10,18 @@ import (
 	"pracujta/internal/jobs/internal/app/usecase"
 )
 
-func Routes(pool *pgxpool.Pool) http.Handler {
+// Handlers are the module's endpoints. cmd/server registers each one under
+// its method and path.
+type Handlers struct {
+	CreateJobPosting http.HandlerFunc
+}
+
+func NewHandlers(pool *pgxpool.Pool) Handlers {
 	repo := postgres.NewJobPostingRepo(pool)
 	create := usecase.NewCreateJobPosting(repo)
+	h := rest.NewHandler(create)
 
-	return rest.Routes(create)
+	return Handlers{
+		CreateJobPosting: h.CreateJobPosting,
+	}
 }

@@ -8,8 +8,6 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/go-chi/chi/v5"
-
 	"pracujta/internal/jobs/internal/app/port/in"
 	"pracujta/internal/jobs/internal/domain"
 )
@@ -18,12 +16,8 @@ type Handler struct {
 	create in.CreateJobPostingUseCase
 }
 
-func Routes(create in.CreateJobPostingUseCase) http.Handler {
-	h := &Handler{create: create}
-	r := chi.NewRouter()
-	r.Post("/", h.createJobPosting)
-
-	return r
+func NewHandler(create in.CreateJobPostingUseCase) *Handler {
+	return &Handler{create: create}
 }
 
 type createJobPostingResponse struct {
@@ -32,7 +26,7 @@ type createJobPostingResponse struct {
 	Status string `json:"status"`
 }
 
-func (h *Handler) createJobPosting(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
 	dec.DisallowUnknownFields()
 
