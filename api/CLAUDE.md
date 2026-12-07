@@ -56,6 +56,8 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - Request and response types live in the HTTP adapter, never the domain
   types.
 - Validation rules live in `domain`. The HTTP layer only decodes and maps.
+- Malformed requests return 400, a body over the limit 413, and a broken
+  domain rule 422 with a list of `{field, code}`.
 - No OpenAPI tooling yet. Huma on chi is planned once contract tests or the
   frontend need an API contract.
 

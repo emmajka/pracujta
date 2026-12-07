@@ -1,13 +1,6 @@
 package rest
 
-import (
-	"encoding/json"
-	"errors"
-	"io"
-	"net/http"
-
-	"pracujta/internal/jobs/internal/app/port/in"
-)
+import "pracujta/internal/jobs/internal/app/port/in"
 
 // maxBodyBytes limits the request body to 1 MiB.
 const maxBodyBytes = 1 << 20
@@ -36,23 +29,6 @@ type payRequest struct {
 	Max          string `json:"max"`
 	Currency     string `json:"currency"`
 	Period       string `json:"period"`
-}
-
-// decodeCreateJobPosting rejects unknown fields, trailing data and bodies
-// over maxBodyBytes.
-func decodeCreateJobPosting(w http.ResponseWriter, r *http.Request) (in.CreateJobPostingCommand, error) {
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
-	dec.DisallowUnknownFields()
-
-	var req createJobPostingRequest
-	if err := dec.Decode(&req); err != nil {
-		return in.CreateJobPostingCommand{}, err
-	}
-	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-		return in.CreateJobPostingCommand{}, errors.New("unexpected data after JSON body")
-	}
-
-	return req.command(), nil
 }
 
 func (req createJobPostingRequest) command() in.CreateJobPostingCommand {

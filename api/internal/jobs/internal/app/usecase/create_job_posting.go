@@ -21,9 +21,9 @@ func NewCreateJobPosting(repo out.JobPostingRepo) *CreateJobPosting {
 }
 
 func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCommand) (domain.JobPosting, error) {
-	draft := domain.JobPosting{
-		Title:  cmd.Title,
-		Status: domain.StatusDraft,
+	draft, err := domain.NewDraft(cmd.Title)
+	if err != nil {
+		return domain.JobPosting{}, fmt.Errorf("new job posting: %w", err)
 	}
 
 	saved, err := u.repo.Save(ctx, draft)
