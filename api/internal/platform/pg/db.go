@@ -50,7 +50,7 @@ func NewDatabase(pool *pgxpool.Pool) *Database {
 
 // Executor returns the transaction in ctx if there is one, otherwise the pool.
 func (d *Database) Executor(ctx context.Context) Executor {
-	if tx, ok := d.txFrom(ctx); ok {
+	if tx, ok := d.txFromCtx(ctx); ok {
 		return tx
 	}
 
@@ -60,7 +60,7 @@ func (d *Database) Executor(ctx context.Context) Executor {
 // InTx runs fn in a transaction. It commits when fn returns nil and rolls
 // back when fn fails or panics. It returns ErrNestedTx inside a transaction.
 func (d *Database) InTx(ctx context.Context, fn func(ctx context.Context) error) error {
-	if _, ok := d.txFrom(ctx); ok {
+	if _, ok := d.txFromCtx(ctx); ok {
 		return ErrNestedTx
 	}
 
@@ -83,10 +83,11 @@ func (d *Database) InTx(ctx context.Context, fn func(ctx context.Context) error)
 		_ = tx.Rollback(rollbackCtx)
 	}()
 
-	if err := fn(context.WithValue(ctx, d.key, tx)); err != nil {
+	if err := fn(d.txToCtx(ctx, tx)); err != nil {
 		return err
 	}
 
+	// FIXME: is correct ctx used?
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("commit transaction: %w", err)
 	}
@@ -94,7 +95,11 @@ func (d *Database) InTx(ctx context.Context, fn func(ctx context.Context) error)
 	return nil
 }
 
-func (d *Database) txFrom(ctx context.Context) (pgx.Tx, bool) {
+func (d *Database) txToCtx(ctx context.Context, tx pgx.Tx) context.Context {
+	return context.WithValue(ctx, d.key, tx)
+}
+
+func (d *Database) txFromCtx(ctx context.Context) (pgx.Tx, bool) {
 	tx, ok := ctx.Value(d.key).(pgx.Tx)
 
 	return tx, ok
