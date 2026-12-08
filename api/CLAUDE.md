@@ -73,8 +73,9 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   types.
 - Validation rules live in `domain`. The HTTP layer only decodes and maps.
 - Malformed requests return 400, a body over the limit 413, and a broken
-  domain rule 422 with a list of `{field, code}`. A deadline or
-  `domain.ErrUnavailable` returns 503. Any other error returns 500.
+  domain rule 422 with a list of `{field, code}`. `domain.ErrUnavailable`
+  returns 503, because nothing was saved. A deadline returns 504, and the
+  outcome is unknown. Any other error returns 500.
 - `platform/httpserver` builds the server and runs it with graceful
   shutdown. Middleware for every route lives in
   `platform/httpserver/middleware`.

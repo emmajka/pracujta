@@ -54,9 +54,15 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 		if errors.Is(err, context.Canceled) {
 			return
 		}
-		if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, domain.ErrUnavailable) {
+		if errors.Is(err, domain.ErrUnavailable) {
 			slog.WarnContext(r.Context(), "create job posting unavailable", "error", err)
 			http.Error(w, "service unavailable", http.StatusServiceUnavailable)
+
+			return
+		}
+		if errors.Is(err, context.DeadlineExceeded) {
+			slog.WarnContext(r.Context(), "create job posting timed out", "error", err)
+			http.Error(w, "request timed out", http.StatusGatewayTimeout)
 
 			return
 		}
