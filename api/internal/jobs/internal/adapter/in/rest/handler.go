@@ -67,7 +67,7 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(r.Context(), w, http.StatusCreated, createJobPostingResponse{
-		ID:     posting.ID,
+		ID:     string(posting.ID),
 		Title:  posting.Title,
 		Status: string(posting.Status),
 	})

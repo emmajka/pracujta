@@ -7,6 +7,5 @@ import (
 )
 
 type JobPostingRepo interface {
-	// Save stores a new posting and returns it with its ID assigned.
-	Save(ctx context.Context, posting domain.JobPosting) (domain.JobPosting, error)
+	Save(ctx context.Context, posting domain.JobPosting) error
 }

@@ -22,23 +22,19 @@ func NewJobPostingRepo(pool *pgxpool.Pool) *JobPostingRepo {
 	return &JobPostingRepo{pool: pool}
 }
 
-func (r *JobPostingRepo) Save(ctx context.Context, posting domain.JobPosting) (domain.JobPosting, error) {
+func (r *JobPostingRepo) Save(ctx context.Context, posting domain.JobPosting) error {
 	const query = `
-		INSERT INTO jobs.job_postings (title, status)
-		VALUES ($1, $2)
-		RETURNING id::text`
+		INSERT INTO jobs.job_postings (id, title, status)
+		VALUES ($1, $2, $3)`
 
-	var id string
-	err := r.pool.QueryRow(ctx, query, posting.Title, string(posting.Status)).Scan(&id)
+	_, err := r.pool.Exec(ctx, query, string(posting.ID), posting.Title, string(posting.Status))
 	if err != nil {
 		if _, ok := errors.AsType[*pgconn.ConnectError](err); ok {
-			return domain.JobPosting{}, fmt.Errorf("insert job posting: %w: %w", domain.ErrUnavailable, err)
+			return fmt.Errorf("insert job posting: %w: %w", domain.ErrUnavailable, err)
 		}
 
-		return domain.JobPosting{}, fmt.Errorf("insert job posting: %w", err)
+		return fmt.Errorf("insert job posting: %w", err)
 	}
 
-	posting.ID = id
-
-	return posting, nil
+	return nil
 }

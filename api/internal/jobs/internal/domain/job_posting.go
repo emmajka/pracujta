@@ -5,6 +5,8 @@ import (
 	"unicode/utf8"
 )
 
+type JobPostingID string
+
 type Status string
 
 const StatusDraft Status = "draft"
@@ -12,13 +14,13 @@ const StatusDraft Status = "draft"
 const maxTitleRunes = 200
 
 type JobPosting struct {
-	ID     string
+	ID     JobPostingID
 	Title  string
 	Status Status
 }
 
 // NewDraft trims the title and returns a *ValidationError if a rule fails.
-func NewDraft(title string) (JobPosting, error) {
+func NewDraft(id JobPostingID, title string) (JobPosting, error) {
 	title = strings.TrimSpace(title)
 
 	var fields []FieldError
@@ -32,5 +34,5 @@ func NewDraft(title string) (JobPosting, error) {
 		return JobPosting{}, &ValidationError{Fields: fields}
 	}
 
-	return JobPosting{Title: title, Status: StatusDraft}, nil
+	return JobPosting{ID: id, Title: title, Status: StatusDraft}, nil
 }
