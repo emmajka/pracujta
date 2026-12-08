@@ -34,6 +34,8 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
 - Research: facts with sources, not rumors or guesses. Say what you could
   not verify.
 - No AI features (chatbots etc.) for now.
+- Deferred work, ideas and open questions go to `docs/backlog.md`. Propose
+  an entry when we defer something.
 
 ## Repo map
 - `api/`: Go backend, a modular monolith. See `api/CLAUDE.md`.
