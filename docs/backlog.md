@@ -79,7 +79,7 @@ Source: code review 2026-12-08.
 - `Run` logs "server starting" before the listener is bound.
 - `HTTP_HOST` defaults to `127.0.0.1`. A container needs `0.0.0.0`, and
   `.env.example` does not say so.
-- The warning log for `ErrUnavailable` includes the pgx connect error, which
+- The warning log for an unavailable error includes the pgx connect error, which
   names the database user, name and host.
 - `domain.JobPostingID(id)` is an unchecked conversion in the use case.
 - The use case generates the UUID and the public ID before it validates the
@@ -112,7 +112,7 @@ before the handler, and the use case decides whether the caller may act.
 ### 13. Duplicate requests can exhaust the pool (`build`, high impact)
 Once idempotency exists (entry 2), a request whose key is being created by
 another transaction waits for that transaction. While it waits it holds a
-pool connection, up to the 10s request deadline. `platform/db` sets no pool
+pool connection, up to the 10s request deadline. `platform/pg` sets no pool
 size, so pgx uses the larger of 4 and the number of CPUs (pgx source,
 `pgxpool/pool.go`). A burst of same-key duplicates, such as a retry storm
 from one client, could take every connection and block all other requests.

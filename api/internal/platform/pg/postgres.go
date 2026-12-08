@@ -1,4 +1,4 @@
-package db
+package pg
 
 import (
 	"context"
@@ -18,9 +18,9 @@ const (
 // stay above the request deadline in cmd/server.
 const statementTimeout = 15 * time.Second
 
-// NewPostgresPool connects to PostgreSQL with connect and statement timeouts
+// NewPool connects to PostgreSQL with connect and statement timeouts
 // set, and checks the connection with a ping.
-func NewPostgresPool(ctx context.Context, url string) (*pgxpool.Pool, error) {
+func NewPool(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	cfg, err := pgxpool.ParseConfig(url)
 	if err != nil {
 		return nil, fmt.Errorf("parse database url: %w", err)

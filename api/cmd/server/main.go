@@ -11,9 +11,9 @@ import (
 	"syscall"
 
 	"pracujta/internal/jobs"
-	"pracujta/internal/platform/db"
 	"pracujta/internal/platform/httpserver"
 	"pracujta/internal/platform/logger"
+	"pracujta/internal/platform/pg"
 	"pracujta/internal/platform/publicid"
 	"pracujta/internal/platform/uuid"
 )
@@ -40,7 +40,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := db.NewPostgresPool(ctx, cfg.DatabaseURL)
+	pool, err := pg.NewPool(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return fmt.Errorf("connect to database: %w", err)
 	}

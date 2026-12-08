@@ -5,9 +5,17 @@ import (
 	"strings"
 )
 
-// ErrUnavailable means a dependency of the operation could not be reached
-// and nothing was changed, so a retry is safe.
-var ErrUnavailable = errors.New("unavailable")
+// IsUnavailable reports whether err says a dependency could not be reached
+// and nothing was changed, so a retry is safe. Such an error has an
+// Unavailable method that returns true.
+func IsUnavailable(err error) bool {
+	u, ok := errors.AsType[interface {
+		error
+		Unavailable() bool
+	}](err)
+
+	return ok && u.Unavailable()
+}
 
 const (
 	CodeRequired = "required"

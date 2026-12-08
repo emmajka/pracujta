@@ -28,9 +28,20 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   errors (such as a database's "no rows") into domain errors, and driving
   adapters map domain errors to responses. An error that exists only for a
   port's contract may live in that port's package. This should be rare.
-- A driven adapter returns `domain.ErrUnavailable`, wrapped together with the
-  cause, only when it could not reach its dependency and so changed nothing.
-  Any other failure stays a plain wrapped error. The repo does not log.
+- A driven adapter or platform helper marks an error as unavailable only
+  when it could not reach its dependency and so changed nothing. The error
+  has an `Unavailable() bool` method that returns true, and the module's
+  `domain.IsUnavailable` checks for it. Any other failure stays a plain
+  wrapped error. The repo does not log.
+- A use case that needs several writes to succeed or fail together runs them
+  in `out.TxProvider.InTx`. The transaction travels in the context that the
+  callback gets, and repos take part when they are called with it. A repo
+  gets its connection from `pg.Database.Executor(ctx)`. Calling a repo
+  outside `InTx` runs each statement on its own.
+- Each module builds its own `pg.Database` in its public face, and its repos
+  and its `out.TxProvider` use that one. A `Database` ignores transactions
+  that another one put in the context, so one module's repos never join
+  another module's transaction. A nested `InTx` fails with `pg.ErrNestedTx`.
 - Thin modules may stay flat (a single `app` package) and split into the
   structure above when their logic grows.
 - Adapters are grouped by direction. Driving adapters (such as `rest`)
@@ -73,7 +84,7 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   types.
 - Validation rules live in `domain`. The HTTP layer only decodes and maps.
 - Malformed requests return 400, a body over the limit 413, and a broken
-  domain rule 422 with a list of `{field, code}`. `domain.ErrUnavailable`
+  domain rule 422 with a list of `{field, code}`. An unavailable error
   returns 503, because nothing was saved. A deadline returns 504, and the
   outcome is unknown. Any other error returns 500.
 - `platform/httpserver` builds the server and runs it with graceful
@@ -178,7 +189,7 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   request.
 - Every outbound call has its own timeout. Never use `http.DefaultClient`.
 - Timeout values are constants in code, in `platform/httpserver` and
-  `platform/db`. `writeTimeout` must stay above `readTimeout` plus the
+  `platform/pg`. `writeTimeout` must stay above `readTimeout` plus the
   request deadline, and `statementTimeout` above the request deadline.
 
 ## Naming
