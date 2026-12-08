@@ -75,8 +75,15 @@ this guide disagree, the guide wins and the file is fixed.
 - Use `t.Context()`, not `context.Background()`.
 
 ## Fuzz tests
-- Name a fuzz test `Fuzz<Unit>`. Check invariants only: no panic, the error
-  type, and that the rules hold for any input. Seeds go in code.
+- Fuzz a unit only when all three hold: it takes arbitrary external input
+  (text, bytes, numbers as strings); a property holds for every input and can
+  be stated without repeating the code (it never panics, an accepted value
+  never contains X, `parse(format(x)) == x`, two implementations agree); and
+  a bug would hurt (security, money, personal data) or the input space is
+  large and irregular (Unicode, parsers).
+- Do not fuzz trivial constructors, inputs a table can list, units that do
+  I/O or need mocks, or a property that only copies the code.
+- Name a fuzz test `Fuzz<Unit>`. Check invariants only. Seeds go in code.
 - Go stores a failing input in `testdata/fuzz/<Name>/`. Commit it as a
   regression test.
 - Plain `go test` runs only the seeds and the stored inputs, so it stays fast.

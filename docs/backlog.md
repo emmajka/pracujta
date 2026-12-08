@@ -41,9 +41,8 @@ Source: code review 2026-12-08.
 ### 3. Write the first unit tests (`build`)
 There are no `_test.go` files yet. The approach is settled in 0007: unit tests
 against mockery mocks, and `testing.md` has the style. Order:
-- Domain tests: `NewDraft` (accepted and rejected titles), `ValidationError`,
-  `IsUnavailable`, and a fuzz test for `NewDraft`. Its no-NUL invariant waits
-  for entry 4.
+- Domain tests: `NewDraft` (accepted and rejected titles), `ValidationError`
+  and `IsUnavailable`.
 - Use case tests for `CreateJobPosting`: a saved draft, a retry after a taken
   public ID, giving up after 5 attempts, an error that is not retried, an
   invalid title. Run `make mocks` first.
@@ -55,6 +54,8 @@ Source: code review 2026-12-08.
 bidirectional override characters, and a title made only of zero-width
 characters. A NUL probably fails in PostgreSQL and becomes a 500 (not
 verified against a real database).
+When it is built, add a fuzz test for `NewDraft`: an accepted title never
+contains a NUL, control or bidirectional-override character.
 Source: code review 2026-12-08.
 
 ### 5. The database enforces only the status rule (`build`)
