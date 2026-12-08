@@ -182,6 +182,12 @@ checks the rules inside a module, such as `domain` importing nothing.
 Options: depguard (a golangci-lint linter) or go-arch-lint.
 Source: testing discussion 2026-12-08.
 
+### 19. Automate the test conventions (`build`)
+Two checks are manual today: every `_test.go` file matches a source file, and
+tests can fail. Options: a small script for the first, and mutation testing
+(gremlins) for the second.
+Source: testing discussion 2026-12-08.
+
 ## Done
 
 Nothing yet.

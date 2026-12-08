@@ -218,11 +218,14 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   choice, may carry a longer doc comment on its main type. It gives the
   rationale and the rejected alternatives. Lines stay within 80 characters.
   The owner decides what counts as decision-critical.
+- Exception: in tests, keep the `// Given`, `// When` and `// Then` markers
+  (see Testing). They show structure and explain nothing.
 - When a change touches a commented element, update or delete its comment.
 - Before saying work is done, re-read every comment you added or changed.
   Delete each one that a new teammate would not miss.
 
 ## Testing (per 0007)
+Before writing or changing a test, read `docs/testing.md`.
 - Unit tests only for now. Other test types (adapter, integration, end to
   end) have no rules yet. Ask before choosing an approach.
 - Domain code has no I/O, so its tests need no mocks.
@@ -235,9 +238,31 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   to `.mockery.yml`.
 - An interface is defined in the package that uses it. Never define one beside
   its implementation only to mock it.
-- Tests live in `<name>_test.go` beside the code, in the external test package
-  (such as `package usecase_test`). Assert with testify's `require` and
-  `assert`.
+- The tests of `x.go` live in `x_test.go`, in the external test package (such
+  as `package usecase_test`). Never split them into several files, whatever
+  their size. A file without logic has no test file. One `helpers_test.go` per
+  package may hold helpers that two test files share.
+- Cover each unit's normal path, each error it can return, and its edge cases.
+  Test a rule once, where it lives. A higher layer tests only that the result
+  or error comes through. Before adding a test, read the existing test file
+  and extend a table before adding a function.
+- A plan for a change lists the test cases per unit and the existing tests it
+  found, for the owner to approve.
+- Never change a test's expectation, delete a test or skip one without telling
+  the owner. A changed expectation is a changed contract.
+- A new test must be able to fail. Break the code under test once, see the
+  test fail, restore it and say so. A bug fix starts with a failing test.
+- Tests are deterministic: no sleeps, real time, network or global state. Test
+  data is invented, never real candidate data.
+- Every test function and every table subtest calls `t.Parallel()` first,
+  then a blank line, and shares no mutable state with another test. A test
+  that changes process-wide state (`t.Setenv`, `t.Chdir`, `slog.SetDefault`)
+  is the only exception. It carries `//nolint:paralleltest // <reason>`. Fuzz
+  targets are exempt. `paralleltest` and `tparallel` check this.
+- Name a test `Test<Unit>_<Behavior>` and structure it with `// Given`,
+  `// When` and `// Then`. Tables, subtest names, errors and mocks are in
+  `docs/testing.md`.
+- Assert with testify's `require` and `assert`. `testifylint` checks it.
 
 ## Conventions
 - Before saying work is done, run `go build ./...`, `go vet ./...`,

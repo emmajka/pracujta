@@ -20,8 +20,11 @@ linters:
     - nakedret
     - nlreturn
     - noctx
+    - paralleltest
     - revive
     - sloglint
+    - testifylint
+    - tparallel
     - unconvert
     - unparam
     - whitespace
