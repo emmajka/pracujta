@@ -51,3 +51,5 @@ easily reversible choices.
 | [0002](0002-serve-product-in-several-languages.md) | Serve the product in several languages | accepted | global |
 | [0003](0003-organize-modules-first-with-hexagonal-layers.md) | Organize modules first, with hexagonal layers inside | accepted | api |
 | [0004](0004-use-chi-for-http-routing.md) | Use chi for HTTP routing | accepted | api |
+| [0005](0005-give-each-resource-a-public-id-next-to-its-internal-uuid.md) | Give each resource a public ID next to its internal UUID | accepted | api |
+| [0006](0006-run-transactions-through-the-context.md) | Run transactions through the context | accepted | api |
