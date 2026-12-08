@@ -31,11 +31,11 @@ Source: code review 2026-12-08.
 Options: remove the unsupported fields so the strict decoder answers 400
 (recommended), answer 422 per field, or store them.
 
-### 2. Retried POST creates a duplicate (`decide`)
+### 2. Retried POST creates a duplicate (`build`, postponed)
 Every request generates a new ID, so a client retry after a timeout or a
-504 creates a second posting. Needs an idempotency approach: `PUT` with a
-client-chosen ID, an `Idempotency-Key` header (IETF draft, not an RFC), or
-nothing for now.
+504 creates a second posting. The fix is an `Idempotency-Key` header. It was
+designed and tested, then postponed for the development phase. The design
+is in `idempotency.md`. Build it before production.
 Source: code review 2026-12-08.
 
 ### 3. No tests in the repo (`decide`)
