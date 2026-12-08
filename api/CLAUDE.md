@@ -248,20 +248,22 @@ Before writing or changing a test, read `docs/testing.md`.
   and extend a table before adding a function.
 - A plan for a change lists the test cases per unit and the existing tests it
   found, for the owner to approve.
-- Never change a test's expectation, delete a test or skip one without telling
-  the owner. A changed expectation is a changed contract.
-- A new test must be able to fail. Break the code under test once, see the
-  test fail, restore it and say so. A bug fix starts with a failing test.
+- Never change a test's expectation, delete a test or skip one without the
+  owner's approval. A changed expectation is a changed contract.
+- A new test must be able to fail. Break the code under test once, in a copy
+  under the session scratchpad, never in the repo. See the test fail and say
+  so. A bug fix starts with a failing test.
 - Tests are deterministic: no sleeps, real time, network or global state. Test
   data is invented, never real candidate data.
 - Every test function and every table subtest calls `t.Parallel()` first,
   then a blank line, and shares no mutable state with another test. A test
   that changes process-wide state (`t.Setenv`, `t.Chdir`, `slog.SetDefault`)
   is the only exception. It carries `//nolint:paralleltest // <reason>`. Fuzz
-  targets are exempt. `paralleltest` and `tparallel` check this.
+  targets are exempt. `paralleltest` and `tparallel` check that the calls
+  exist.
 - Name a test `Test<Unit>_<Behavior>` and structure it with `// Given`,
-  `// When` and `// Then`. Tables, subtest names, errors and mocks are in
-  `docs/testing.md`.
+  `// When` and `// Then`, leaving out an empty one. Tables, subtest names,
+  errors and mocks are in `docs/testing.md`.
 - Assert with testify's `require` and `assert`. `testifylint` checks it.
 
 ## Conventions

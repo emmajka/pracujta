@@ -1,13 +1,13 @@
 # Testing
 
 How to write unit tests in `api/`. The short rules are in `api/CLAUDE.md` and
-the decision is 0007. When test files exist, follow them. Until then, this
-guide is the reference.
+the decision is 0007. When test files exist, follow them. If a test file and
+this guide disagree, the guide wins and the file is fixed.
 
 ## What to test
 - For each unit: the normal path, each error it can return or translate, and
   its edge cases (empty, zero, nil, minimum and maximum, duplicates, and
-  non-ASCII text such as Polish letters).
+  non-ASCII text, using single characters such as `ł`, never Polish words).
 - Do not test generated code (the mocks), plain types and constants,
   third-party behavior, private details, log output or error wording.
 - Compare wire and database values (codes, statuses) with literal strings,
@@ -33,10 +33,12 @@ guide is the reference.
   case type. The behavior is a short phrase for the outcome, with the
   condition when it matters, such as
   `TestCreateJobPosting_RetriesWithNewIDsWhenPublicIDTaken`.
-- A table test of a function's normal results is `Test<Func>`. Its failures
-  are `Test<Func>_Rejects`.
-- A subtest name is a short lowercase phrase with no slashes. It names the
-  case, not the input. The runner turns spaces into underscores.
+- A type with several methods uses `Test<Type>_<Method>_<Behavior>`. A use
+  case has one method, so its type names the test.
+- A table test of a function's normal results is `Test<Func>`. Its validation
+  failures are `Test<Func>_Rejects`. Other failures are named by behavior.
+- A subtest name is a short phrase with no slashes. It names the case, not
+  the input. The runner turns spaces into underscores.
 - `-run` is an unanchored regular expression. Anchor it, such as
   `-run '^TestNewDraft_Rejects$/201_runes'`, when names share a prefix.
 
@@ -59,16 +61,30 @@ guide is the reference.
 ## Mocks
 - Match exact arguments, except for the context and arguments that do not
   matter. State the count with `Once()` or `Times(n)`. Do not use `Maybe()`.
-- Assert call order only when the order is the behavior.
+- Assert call order with `NotBefore`, and only when the order is the behavior.
 - A mock `TxProvider` must run its callback with `RunAndReturn`, or the code
   inside the transaction never runs. Put `RunAndReturn` before `Once()`,
-  because `Once()` returns an untyped call.
+  because `Once()` returns the plain `*mock.Call`, which has no typed
+  `RunAndReturn`.
 - `Times(0)` means any number of times, not none. Add the expectation only
   when the count is above zero.
 
+## Helpers
+- A helper takes `*testing.T`, calls `t.Helper()` first, builds things and
+  does not assert outcomes. `thelper` checks the first part.
+- Use `t.Context()`, not `context.Background()`.
+
+## Fuzz tests
+- Name a fuzz test `Fuzz<Unit>`. Check invariants only: no panic, the error
+  type, and that the rules hold for any input. Seeds go in code.
+- Go stores a failing input in `testdata/fuzz/<Name>/`. Commit it as a
+  regression test.
+- Plain `go test` runs only the seeds and the stored inputs, so it stays fast.
+  Run `go test -fuzz` by hand for longer.
+
 ## Parallel tests
 - Call `t.Parallel()` first in every test function and every table subtest.
-  Each iteration has its own `tt`, so no copy is needed.
+  Each iteration has its own `tt` (Go 1.22 and later), so no copy is needed.
 - Parallel tests share no mutable state. Build the mocks, the use case and the
   test data inside the test or the subtest, never in a package-level variable.
 - `t.Setenv` and `t.Chdir` panic in a parallel test, and `slog.SetDefault`
@@ -77,7 +93,8 @@ guide is the reference.
   function.
 - `t.Parallel()` panics inside a `synctest.Test` bubble. Call it before
   `synctest.Test`.
-- Fuzz targets are exempt. `-race` catches shared state that slips through.
+- Fuzz targets are exempt. `-race` can detect data races, not every kind of
+  shared state, so keep tests independent.
 
 ## Determinism and data
 - No sleeps, real time, network or global state, and no dependence on test
@@ -88,8 +105,10 @@ guide is the reference.
 
 ## Checking a test
 - A new test must be able to fail. For each test that protects a rule, break
-  the code once, see the test fail, then restore it. A bug fix starts with a
-  failing test that reproduces it.
+  the code once in a copy under the session scratchpad, never in the repo, and
+  see the test fail. A bug fix starts with a failing test that reproduces it.
 - Show the output of `go test -race -shuffle=on ./...`. Report the branches of
-  the changed code that stay untested (`go test -cover` and
-  `go tool cover -func`). There is no coverage target.
+  the changed code that stay untested: run
+  `go test -coverprofile=coverage.out ./...`, then
+  `go tool cover -func=coverage.out` (`coverage.out` is git-ignored). There is
+  no coverage target.

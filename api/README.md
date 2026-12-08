@@ -43,6 +43,9 @@ regenerate them from `api/` and commit the result:
 ```bash
 make mocks
 ```
+`make mocks` first deletes the old generated files. If generation fails, for
+example because a port does not compile, the mocks stay deleted. Fix the error
+and run it again, or restore them with `git restore`.
 
 ## Database migrations
 Each module owns its migrations: plain SQL files in

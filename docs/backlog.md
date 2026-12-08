@@ -40,11 +40,14 @@ Source: code review 2026-12-08.
 
 ### 3. Write the first unit tests (`build`)
 There are no `_test.go` files yet. The approach is settled in 0007: unit tests
-against mockery mocks. Generate the mocks with `make mocks`, then write the
-use case tests for `CreateJobPosting` (a saved draft, a retry after a taken
-public ID, giving up after 5 attempts, an error that is not retried, an
-invalid title). After that, the handler tests, which cover the status mapping
-in 0004.
+against mockery mocks, and `testing.md` has the style. Order:
+- Domain tests: `NewDraft` (accepted and rejected titles), `ValidationError`,
+  `IsUnavailable`, and a fuzz test for `NewDraft`. Its no-NUL invariant waits
+  for entry 4.
+- Use case tests for `CreateJobPosting`: a saved draft, a retry after a taken
+  public ID, giving up after 5 attempts, an error that is not retried, an
+  invalid title. Run `make mocks` first.
+- Handler tests, which cover the status mapping in 0004.
 Source: code review 2026-12-08.
 
 ### 4. Title validation gaps (`build`)
@@ -183,9 +186,10 @@ Options: depguard (a golangci-lint linter) or go-arch-lint.
 Source: testing discussion 2026-12-08.
 
 ### 19. Automate the test conventions (`build`)
-Two checks are manual today: every `_test.go` file matches a source file, and
-tests can fail. Options: a small script for the first, and mutation testing
-(gremlins) for the second.
+Three checks are manual today: every `_test.go` file matches a source file,
+tests can fail, and the committed mocks are current. Options: a small script
+for the first, mutation testing (gremlins) for the second, and a CI step that
+runs `make mocks` and fails on a diff for the third (needs entry 11).
 Source: testing discussion 2026-12-08.
 
 ## Done
