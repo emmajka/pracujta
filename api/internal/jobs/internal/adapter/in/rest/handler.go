@@ -16,11 +16,11 @@ import (
 const maxBodyBytes = 1 << 20
 
 type Handler struct {
-	create in.CreateJobPostingUseCase
+	createJobPostingUseCase in.CreateJobPostingUseCase
 }
 
-func NewHandler(create in.CreateJobPostingUseCase) *Handler {
-	return &Handler{create: create}
+func NewHandler(createJobPostingUseCase in.CreateJobPostingUseCase) *Handler {
+	return &Handler{createJobPostingUseCase: createJobPostingUseCase}
 }
 
 func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
@@ -44,7 +44,7 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posting, err := h.create.Create(r.Context(), req.command())
+	posting, err := h.createJobPostingUseCase.Create(r.Context(), req.command())
 	if err != nil {
 		if invalid, ok := errors.AsType[*domain.ValidationError](err); ok {
 			writeValidationError(r.Context(), w, invalid)
@@ -73,7 +73,7 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(r.Context(), w, http.StatusCreated, createJobPostingResponse{
-		ID:     string(posting.ID),
+		ID:     string(posting.PublicID),
 		Title:  posting.Title,
 		Status: string(posting.Status),
 	})

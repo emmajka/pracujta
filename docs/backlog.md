@@ -57,16 +57,16 @@ non-empty are checked in code but not in the database.
 Source: code review 2026-12-08.
 
 ### 6. Migration 00001 was edited in place (`decide`)
-The ID default was removed from `00001_create_job_postings.sql` while the
-branch was in progress. Local databases need
-`docker compose down -v && docker compose up -d`. Decide whether to say so in
-the commit message. Also, compose runs `postgres:19` and Cloud SQL offers
-PostgreSQL 18, so versions differ.
+The ID default was removed and the `public_id` column was added in
+`00001_create_job_postings.sql` while the branch was in progress. Local
+databases need `docker compose down -v && docker compose up -d`. Decide
+whether to say so in the commit message. Also, compose runs `postgres:19` and
+Cloud SQL offers PostgreSQL 18, so versions differ.
 Source: code review 2026-12-08.
 
 ### 7. The module's public face leaks infrastructure types (`decide`)
-`jobs.NewHandlers` takes `*pgxpool.Pool` and `*uuid.Generator`, so
-`cmd/server` and the module are tied to those types.
+`jobs.NewHandlers` takes `*pgxpool.Pool`, `*uuid.Generator` and
+`*publicid.Generator`, so `cmd/server` and the module are tied to those types.
 Source: code review 2026-12-08.
 
 ### 8. Timeout rules are only comments (`build`)
@@ -82,7 +82,8 @@ Source: code review 2026-12-08.
 - The warning log for `ErrUnavailable` includes the pgx connect error, which
   names the database user, name and host.
 - `domain.JobPostingID(id)` is an unchecked conversion in the use case.
-- The use case generates the UUID before it validates the title.
+- The use case generates the UUID and the public ID before it validates the
+  title.
 - `gosec` rule G115 is excluded for the whole repo.
 - `trackingWriter` hides `http.Flusher`. Use `http.NewResponseController`.
 

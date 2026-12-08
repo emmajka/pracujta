@@ -8,6 +8,7 @@ import (
 	"pracujta/internal/jobs/internal/adapter/in/rest"
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
 	"pracujta/internal/jobs/internal/app/usecase"
+	"pracujta/internal/platform/publicid"
 	"pracujta/internal/platform/uuid"
 )
 
@@ -17,12 +18,12 @@ type Handlers struct {
 	CreateJobPosting http.HandlerFunc
 }
 
-func NewHandlers(pool *pgxpool.Pool, uuids *uuid.Generator) Handlers {
-	repo := postgres.NewJobPostingRepo(pool)
-	create := usecase.NewCreateJobPosting(repo, uuids)
-	h := rest.NewHandler(create)
+func NewHandlers(pool *pgxpool.Pool, uuidGen *uuid.Generator, publicIDGen *publicid.Generator) Handlers {
+	jobPostingRepo := postgres.NewJobPostingRepo(pool)
+	createJobPosting := usecase.NewCreateJobPosting(jobPostingRepo, uuidGen, publicIDGen)
+	handler := rest.NewHandler(createJobPosting)
 
 	return Handlers{
-		CreateJobPosting: h.CreateJobPosting,
+		CreateJobPosting: handler.CreateJobPosting,
 	}
 }

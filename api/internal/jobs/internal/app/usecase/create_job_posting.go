@@ -13,26 +13,37 @@ var _ in.CreateJobPostingUseCase = (*CreateJobPosting)(nil)
 
 // CreateJobPosting saves only the title for now.
 type CreateJobPosting struct {
-	repo  out.JobPostingRepo
-	uuids out.UUIDGenerator
+	jobPostingRepo out.JobPostingRepo
+	uuidGen        out.UUIDGenerator
+	publicIDGen    out.PublicIDGenerator
 }
 
-func NewCreateJobPosting(repo out.JobPostingRepo, uuids out.UUIDGenerator) *CreateJobPosting {
-	return &CreateJobPosting{repo: repo, uuids: uuids}
+func NewCreateJobPosting(
+	jobPostingRepo out.JobPostingRepo,
+	uuidGen out.UUIDGenerator,
+	publicIDGen out.PublicIDGenerator,
+) *CreateJobPosting {
+	return &CreateJobPosting{
+		jobPostingRepo: jobPostingRepo,
+		uuidGen:        uuidGen,
+		publicIDGen:    publicIDGen,
+	}
 }
 
 func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCommand) (domain.JobPosting, error) {
-	id, err := u.uuids.NewUUID()
+	id, err := u.uuidGen.NewUUID()
 	if err != nil {
 		return domain.JobPosting{}, fmt.Errorf("generate job posting uuid: %w", err)
 	}
 
-	draft, err := domain.NewDraft(domain.JobPostingID(id), cmd.Title)
+	publicID := domain.JobPostingPublicID(u.publicIDGen.NewPublicID())
+
+	draft, err := domain.NewDraft(domain.JobPostingID(id), publicID, cmd.Title)
 	if err != nil {
 		return domain.JobPosting{}, fmt.Errorf("new job posting: %w", err)
 	}
 
-	if err := u.repo.Save(ctx, draft); err != nil {
+	if err := u.jobPostingRepo.Save(ctx, draft); err != nil {
 		return domain.JobPosting{}, fmt.Errorf("save job posting: %w", err)
 	}
 

@@ -14,6 +14,7 @@ import (
 	"pracujta/internal/platform/db"
 	"pracujta/internal/platform/httpserver"
 	"pracujta/internal/platform/logger"
+	"pracujta/internal/platform/publicid"
 	"pracujta/internal/platform/uuid"
 )
 
@@ -45,10 +46,11 @@ func run() error {
 	}
 	defer pool.Close()
 
-	uuids := uuid.NewGenerator()
+	uuidGen := uuid.NewGenerator()
+	publicIDGen := publicid.NewGenerator()
 
 	httpAddr := net.JoinHostPort(cfg.HTTPHost, strconv.Itoa(int(cfg.HTTPPort)))
-	srv := httpserver.New(httpAddr, routes(jobs.NewHandlers(pool, uuids)))
+	srv := httpserver.New(httpAddr, routes(jobs.NewHandlers(pool, uuidGen, publicIDGen)))
 
 	return httpserver.Run(ctx, srv)
 }
