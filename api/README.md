@@ -37,6 +37,13 @@ Run the commands from `api/`.
    go run ./cmd/server
    ```
 
+## Mocks
+mockery generates mocks of the ports, per 0007. After you change a port,
+regenerate them from `api/` and commit the result:
+```bash
+make mocks
+```
+
 ## Database migrations
 Each module owns its migrations: plain SQL files in
 `internal/<module>/migrations/`, applied by goose. A module's applied versions

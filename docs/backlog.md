@@ -38,10 +38,13 @@ designed and tested, then postponed for the development phase. The design
 is in `idempotency.md`. Build it before production.
 Source: code review 2026-12-08.
 
-### 3. No tests in the repo (`decide`)
-There are no `_test.go` files, and the api has no test rules yet. Needs an
-approach: hand-written doubles or generated mocks (`mockery` is installed but
-unused), and repository tests against a real PostgreSQL.
+### 3. Write the first unit tests (`build`)
+There are no `_test.go` files yet. The approach is settled in 0007: unit tests
+against mockery mocks. Generate the mocks with `make mocks`, then write the
+use case tests for `CreateJobPosting` (a saved draft, a retry after a taken
+public ID, giving up after 5 attempts, an error that is not retried, an
+invalid title). After that, the handler tests, which cover the status mapping
+in 0004.
 Source: code review 2026-12-08.
 
 ### 4. Title validation gaps (`build`)
@@ -160,6 +163,24 @@ updates, and an orphan draft from an abandoned attempt must be visible, so it
 can be fixed or removed. Both need authentication (entry 12), to know whose
 drafts they are.
 Source: idempotency design discussion 2026-12-08.
+
+### 17. Test types beyond unit tests (`decide`)
+0007 covers unit tests only. Still open, each needing its own decision:
+- Adapter tests against a real PostgreSQL. Candidate setup: testcontainers-go
+  with one container per test package and a template database per test, not a
+  rolled-back transaction, because a nested `InTx` fails. The Postgres version
+  to test against depends on entry 6.
+- Wiring tests of `routes()` with the real stack, including the idempotency
+  cases from entries 2 and 13.
+- Contract tests once an OpenAPI spec exists (Huma is planned, per 0004).
+- Frontend component tests and end-to-end tests, once a frontend exists.
+Source: testing discussion 2026-12-08.
+
+### 18. Layer rules inside a module are not enforced (`decide`)
+The compiler blocks one module from importing another's layers, but nothing
+checks the rules inside a module, such as `domain` importing nothing.
+Options: depguard (a golangci-lint linter) or go-arch-lint.
+Source: testing discussion 2026-12-08.
 
 ## Done
 

@@ -53,3 +53,4 @@ easily reversible choices.
 | [0004](0004-use-chi-for-http-routing.md) | Use chi for HTTP routing | accepted | api |
 | [0005](0005-give-each-resource-a-public-id-next-to-its-internal-uuid.md) | Give each resource a public ID next to its internal UUID | accepted | api |
 | [0006](0006-run-transactions-through-the-context.md) | Run transactions through the context | accepted | api |
+| [0007](0007-unit-test-with-generated-mocks.md) | Unit test with generated mocks | accepted | api |

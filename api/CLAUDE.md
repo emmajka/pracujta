@@ -222,12 +222,28 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - Before saying work is done, re-read every comment you added or changed.
   Delete each one that a new teammate would not miss.
 
+## Testing (per 0007)
+- Unit tests only for now. Other test types (adapter, integration, end to
+  end) have no rules yet. Ask before choosing an approach.
+- Domain code has no I/O, so its tests need no mocks.
+- Mock only at boundaries. A use case test mocks its `port/out` interfaces. A
+  handler test mocks its `port/in` interface. Use any in-process collaborator
+  for real, never a mock of it.
+- mockery (testify template) generates the mocks into a `mocks` package next
+  to each port package, one file per port file. Never edit them. After a port
+  changes, run `make mocks` and commit the result. A new module adds one entry
+  to `.mockery.yml`.
+- An interface is defined in the package that uses it. Never define one beside
+  its implementation only to mock it.
+- Tests live in `<name>_test.go` beside the code, in the external test package
+  (such as `package usecase_test`). Assert with testify's `require` and
+  `assert`.
+
 ## Conventions
-- Before saying work is done, run `go build ./...`, `go vet ./...` and
-  `golangci-lint run` from `api/`, and show the output.
+- Before saying work is done, run `go build ./...`, `go vet ./...`,
+  `golangci-lint run` and `go test -race -shuffle=on ./...` from `api/`, and
+  show the output.
 - Put a blank line before `return` and before branch statements (`break`,
   `continue`, `goto`, `fallthrough`), unless the statement is alone in its
   block. The `nlreturn` linter checks this.
-- Testing rules for the api are not defined yet. Ask before choosing a
-  test approach.
 - Do not document commands that do not exist yet. Add them when they exist.

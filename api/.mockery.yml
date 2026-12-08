@@ -1,0 +1,14 @@
+# mockery v3 configuration. Regenerate with: make mocks
+# Add one entry per module, at the root of its port packages.
+template: testify
+formatter: goimports
+structname: "{{.Mock}}{{.InterfaceName}}"
+all: true
+dir: "{{.InterfaceDir}}/mocks"
+pkgname: mocks
+filename: "{{.InterfaceFile | base}}"
+
+packages:
+  pracujta/internal/jobs/internal/app/port:
+    config:
+      recursive: true
