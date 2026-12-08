@@ -35,7 +35,9 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
   not verify.
 - No AI features (chatbots etc.) for now.
 - Deferred work, ideas and open questions go to `docs/backlog.md`. Propose
-  an entry when we defer something.
+  an entry when we defer something. A new entry goes at the end of Later
+  with the next number. Numbers are positions, so renumber from 1 when
+  entries are removed or moved, and tell the owner the new numbers.
 
 ## Repo map
 - `api/`: Go backend, a modular monolith. See `api/CLAUDE.md`.
