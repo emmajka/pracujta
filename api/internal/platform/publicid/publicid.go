@@ -24,9 +24,9 @@ const length = 10
 //
 // Collisions: among n IDs the expected number of colliding pairs is
 // n*n / 2^51. That is 0.002 at 2M IDs, 0.04 at 10M and 0.7 at 40M. The
-// UNIQUE constraint job_postings_public_id_key is the safety net. A collision
-// fails the insert, and the client retries with a new ID. If volume ever
-// makes that likely, add a retry in the use case. The schema stays the same.
+// UNIQUE constraint job_postings_public_id_key catches a duplicate. The repo
+// then reports it, and the use case retries with new IDs, up to 5 attempts,
+// before it fails the request.
 //
 // Changes: the database does not check the format, so the application can
 // change it later. Every ID already issued must keep working.

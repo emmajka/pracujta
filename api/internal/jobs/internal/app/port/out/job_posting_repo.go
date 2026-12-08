@@ -2,9 +2,14 @@ package out
 
 import (
 	"context"
+	"errors"
 
 	"pracujta/internal/jobs/internal/domain"
 )
+
+// ErrPublicIDTaken means another posting has the public ID. Nothing was saved,
+// so the caller may retry with a new ID.
+var ErrPublicIDTaken = errors.New("public id taken")
 
 type JobPostingRepo interface {
 	Save(ctx context.Context, posting domain.JobPosting) error

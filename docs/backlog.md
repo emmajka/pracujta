@@ -109,6 +109,58 @@ Source: code review 2026-12-08.
 Approach not chosen. The principle is in `api/CLAUDE.md`: authentication runs
 before the handler, and the use case decides whether the caller may act.
 
+### 13. Duplicate requests can exhaust the pool (`build`, high impact)
+Once idempotency exists (entry 2), a request whose key is being created by
+another transaction waits for that transaction. While it waits it holds a
+pool connection, up to the 10s request deadline. `platform/db` sets no pool
+size, so pgx uses the larger of 4 and the number of CPUs (pgx source,
+`pgxpool/pool.go`). A burst of same-key duplicates, such as a retry storm
+from one client, could take every connection and block all other requests.
+Before production:
+- Set an explicit maximum pool size, and check Cloud SQL's connection limit.
+- Bound the wait on a key, shorter than the request deadline. Both
+  `lock_timeout` and `statement_timeout` cancelled the wait in a scratch test
+  on PostgreSQL 19 (not tried on 18).
+- Load-test parallel same-key requests against a real PostgreSQL.
+- Consider a limit on concurrent requests per client.
+Source: idempotency design discussion 2026-12-08.
+
+### 14. Idempotency keys are never deleted (`decide`)
+Once idempotency exists (entry 2), the plan is to keep keys for the life of
+the posting, so that no old retry can create a duplicate. A key row is about
+200 bytes with its index, so storage is not a concern for years. When it is,
+add a scheduled cleanup (for example Cloud Scheduler or `pg_cron`, neither
+verified for this setup). It deletes keys in batches, only those older than a
+retention far above the retry window, 30 days or more. The key table should
+have a `created_at` column so this stays possible. Deleting a key reopens the
+duplicate window for retries older than the retention.
+Source: idempotency design discussion 2026-12-08.
+
+### 15. Frontend rules for create requests and keys (`decide`)
+An idempotency key only protects a retry of the same request. These rules
+belong in the idempotency decision record, for whoever builds the frontend:
+- A key belongs to one attempt with one payload. The same payload keeps its
+  key.
+- An unknown outcome (network error, timeout, 500, 504) is resolved first:
+  retry the original payload with the same key until the answer is definitive
+  (201, a 4xx, or 503).
+- Edits made meanwhile are applied as an update to the created posting, not
+  as a new create. Fixed content after a definitive failure gets a new key.
+- A new key while the first outcome is unknown can create a second posting,
+  and the server cannot detect it. A tab closed mid-attempt can leave an
+  orphan draft.
+An alternative is to create the draft when the form opens and save every
+edit as an update.
+Source: idempotency design discussion 2026-12-08.
+
+### 16. Edit and list drafts (`decide`)
+There is no way to edit a posting after it is created, or to list drafts.
+Entry 15 needs both. Edits made while a create is unresolved are applied as
+updates, and an orphan draft from an abandoned attempt must be visible, so it
+can be fixed or removed. Both need authentication (entry 12), to know whose
+drafts they are.
+Source: idempotency design discussion 2026-12-08.
+
 ## Done
 
 Nothing yet.

@@ -110,8 +110,9 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - A resource that is shown outside the backend also has a `public_id`: 10
   random characters of lowercase Crockford base32, generated through
   `platform/publicid`. It is `UNIQUE`, never changes and is the `id` in API
-  responses. The database does not check its format. A collision fails the
-  insert, and the client retries.
+  responses. The database does not check its format. On a collision the repo
+  returns `out.ErrPublicIDTaken`, and the use case retries with new IDs, up
+  to 5 attempts.
 - Safety check for public IDs: this is system-critical code. When a change
   touches a `public_id` column or constraint, a table that has one (such as
   `jobs.job_postings`), or anything that creates, stores, parses or exposes
