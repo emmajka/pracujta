@@ -87,7 +87,6 @@ func (d *Database) InTx(ctx context.Context, fn func(ctx context.Context) error)
 		return err
 	}
 
-	// FIXME: is correct ctx used?
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("commit transaction: %w", err)
 	}
