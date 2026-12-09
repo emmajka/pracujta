@@ -53,7 +53,8 @@ Exit check: the first paying employer, and an invoice that passes the
 current rules.
 
 ## Later
-Each becomes an idea file, then an epic when picked up.
+The larger items have an idea file in `ideas/`. The small ones get one when
+picked up. Each becomes an epic when picked up.
 - Candidate applications on the site, with CV storage.
 - Employer to candidate chat after an application.
 - Candidate profiles.
