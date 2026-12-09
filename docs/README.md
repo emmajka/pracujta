@@ -19,7 +19,7 @@ goes here.
 | How to write code or tests in a component | `<component>/docs/` |
 | A concrete task, or a question to settle | `backlog.md` |
 | The vision and the order of epics | `roadmap.md` |
-| Market, supply or SEO research | `research/` (planned) |
+| Market, supply or SEO research | `research/` |
 
 ## Scope
 `global`, a component (`api`, `web`), or `<component>/<module>`, such as
@@ -33,6 +33,11 @@ their folder does not say it.
 - `roadmap.md`: the vision and the order of epics. Not written yet.
 - `backlog.md`: deferred work and open questions.
 - `ideas/`: ideas that are not decided. Read `ideas/README.md` first.
+- `research/`: sourced research, each file with a confidence label per claim.
+  - `market.md`: competitors, owners, prices and what their sites do.
+  - `supply.md`: where the first job postings can come from, and the legal
+    limits.
+  - `seo.md`: Google for Jobs requirements and what competitors publish.
 - `design/idempotency.md`: tested design for idempotent job creation. Not
   built yet.
 - `decisions/`: decision records (ADRs). Read `decisions/README.md` first.

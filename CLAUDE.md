@@ -47,8 +47,10 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
   only the file relevant to the task.
   - `docs/decisions/`: accepted decisions. Read its `README.md` before
     design work, and before creating, changing or relying on a decision.
+  - `docs/research/`: sourced market, supply and SEO research (`market.md`,
+    `supply.md`, `seo.md`). Read only the file relevant to the task.
   - Planned: `docs/epics/` (one file per major capability, created with the
-    first one) and `docs/research/` (`market.md`, `supply.md`, `seo.md`).
+    first one).
 - A component keeps the documents only it needs in its own `docs/` folder,
   such as `api/docs/testing.md`.
 - Only `api/` and `docs/` are in scope for now.
