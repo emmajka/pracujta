@@ -19,14 +19,22 @@ this guide disagree, the guide wins and the file is fixed.
   test, read the test file and extend its table.
 
 ## Structure
-- `t.Parallel()` is the first statement of a test, then a blank line. It is
-  not one of the sections below.
-- `// Given` is the setup: test data, mock expectations and per-row setup in a
-  table loop. `// When` is one call to the unit. `// Then` is the assertions.
-  Leave out an empty section.
+- `t.Parallel()` is the first statement of a test. If the file has a setup
+  struct, its constructor is the next line. Then comes a blank line. Neither
+  is one of the sections below.
+- `// Given` is the scenario: test data and mock expectations, and per-row
+  setup in a table loop. `// When` is one call to the unit. `// Then` is the
+  assertions. Leave out an empty section.
 - A test checks one behavior, with one `When`. In a table test the row data
   is the `Given`, so the loop body starts at `// When` unless a row needs
   setup.
+- Name the result of the call `actual` and the expected value `expected`. In
+  a table, the row fields are `expected`, `expectedTitle`, `expectedErr` and
+  so on.
+- Build an expected value (a struct, a slice, a helper call) in `// Given` as
+  `expected`, so it is independent of the result and a mock expectation can
+  share it. A literal, a constant or a table field goes straight into the
+  assertion, such as `assert.Equal(t, tt.expected, actual)`.
 
 ## Names
 - Name a test `Test<Unit>_<Behavior>`. The unit is the function or the use
@@ -48,8 +56,8 @@ this guide disagree, the guide wins and the file is fixed.
 - Test success and failure in separate functions. One table may mix both only
   when it is a small boundary table, such as the retry limit of the public ID.
 - Add the input to an assertion message when it is short, such as
-  `assert.Equal(t, tt.want, got, "NewDraft(%q)", tt.title)`. Otherwise the row
-  name must say what the input is.
+  `assert.Equal(t, tt.expected, actual, "NewDraft(%q)", tt.title)`.
+  Otherwise the row name must say what the input is.
 
 ## Errors and assertions
 - Check an error by identity or type with `require.ErrorIs` or
@@ -60,7 +68,9 @@ this guide disagree, the guide wins and the file is fixed.
 
 ## Mocks
 - Match exact arguments, except for the context and arguments that do not
-  matter. State the count with `Once()` or `Times(n)`. Do not use `Maybe()`.
+  matter. Match the context with `mock.MatchedBy` when it is the behavior,
+  such as a transaction. State the count with `Once()` or `Times(n)`. Do not
+  use `Maybe()`.
 - Assert call order with `NotBefore`, and only when the order is the behavior.
 - A mock `TxProvider` must run its callback with `RunAndReturn`, or the code
   inside the transaction never runs. Put `RunAndReturn` before `Once()`,
@@ -69,10 +79,42 @@ this guide disagree, the guide wins and the file is fixed.
 - `Times(0)` means any number of times, not none. Add the expectation only
   when the count is above zero.
 
+## Setup
+- A test file that needs mocks has one private struct named `<unit>Test`
+  (`createJobPostingTest`). It holds one field per mock, named `<name>Mock`
+  (`txProviderMock`), then a blank line, then the unit under test as `target`.
+  It has no context. gofmt aligns the two groups separately. The literal that
+  the constructor returns has the same layout.
+- A constructor `new<Unit>TestSetup(t)` builds the mocks and the unit and
+  returns the struct. Call it on the line after `t.Parallel()`, before
+  `// Given`, and name the result `ts`. In a table test, call it the same way
+  inside each subtest.
+- Mocks check their expectations when the test ends, so a mock that a test
+  does not use is harmless.
+
+## Mock imports
+- Import a `mocks` package with an alias: the path under `app/` or `adapter/`,
+  joined and in lowercase, plus `Mocks`. `app/port/out/mocks` is
+  `portoutMocks`, and `app/port/in/mocks` is `portinMocks`.
+- The mock types carry the interface name, so `portoutMocks.TxProvider` and
+  `portoutMocks.NewTxProvider(t)`.
+
 ## Helpers
 - A helper takes `*testing.T`, calls `t.Helper()` first, builds things and
   does not assert outcomes. `thelper` checks the first part.
 - Use `t.Context()`, not `context.Background()`.
+- Extract a constant or helper only at four or more occurrences in the same
+  test file. An occurrence is a place in a test body where the same snippet is
+  written. A table row is not one. Occurrences in other files do not count.
+- At four or more, extract a constant for the same value, or a helper with at
+  most two parameters. Inline a helper again if it needs flags.
+- Never extract assertions, mock expectations or the value a test is about.
+  The setup struct has its own rule and is exempt from the count.
+- A test file never uses another file's helpers or constants. No
+  `helpers_test.go`, no `testutil` package and no shared fixtures.
+- Name a file's helpers and constants after its unit
+  (`createJobPostingDraft`). All test files of a package share one namespace,
+  so generic names collide.
 
 ## Fuzz tests
 - Fuzz a unit only when all three hold: it takes arbitrary external input

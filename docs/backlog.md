@@ -39,14 +39,9 @@ is in `idempotency.md`. Build it before production.
 Source: code review 2026-12-08.
 
 ### 3. Write the first unit tests (`build`)
-There are no `_test.go` files yet. The approach is settled in 0007: unit tests
-against mockery mocks, and `testing.md` has the style. Order:
-- Domain tests: `NewDraft` (accepted and rejected titles), `ValidationError`
-  and `IsUnavailable`.
-- Use case tests for `CreateJobPosting`: a saved draft, a retry after a taken
-  public ID, giving up after 5 attempts, an error that is not retried, an
-  invalid title. Run `make mocks` first.
-- Handler tests, which cover the status mapping in 0004.
+The approach is settled in 0007: unit tests against mockery mocks, and
+`testing.md` has the style. The domain and use case tests exist. Still to
+write: the handler tests, which cover the status mapping in 0004.
 Source: code review 2026-12-08.
 
 ### 4. Title validation gaps (`build`)

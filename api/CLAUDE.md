@@ -240,8 +240,9 @@ Before writing or changing a test, read `docs/testing.md`.
   its implementation only to mock it.
 - The tests of `x.go` live in `x_test.go`, in the external test package (such
   as `package usecase_test`). Never split them into several files, whatever
-  their size. A file without logic has no test file. One `helpers_test.go` per
-  package may hold helpers that two test files share.
+  their size. A file without logic has no test file. Test files share no
+  helpers, constants or fixtures. Never add a `helpers_test.go` or a test
+  utility package.
 - Cover each unit's normal path, each error it can return, and its edge cases.
   Test a rule once, where it lives. A higher layer tests only that the result
   or error comes through. Before adding a test, read the existing test file
@@ -256,15 +257,17 @@ Before writing or changing a test, read `docs/testing.md`.
 - Tests are deterministic: no sleeps, real time, network or global state. Test
   data is invented, never real candidate data.
 - Every test function and every table subtest calls `t.Parallel()` first,
-  then a blank line, and shares no mutable state with another test. A test
-  that changes process-wide state (`t.Setenv`, `t.Chdir`, `slog.SetDefault`)
-  is the only exception. It carries `//nolint:paralleltest // <reason>`. Fuzz
-  targets are exempt. `paralleltest` and `tparallel` check that the calls
-  exist.
+  then the setup constructor where the file has one, then a blank line, and
+  shares no mutable state with another test. A test that changes process-wide
+  state (`t.Setenv`, `t.Chdir`, `slog.SetDefault`) is the only exception. It
+  carries `//nolint:paralleltest // <reason>`. Fuzz targets are exempt.
+  `paralleltest` and `tparallel` check that the calls exist.
 - Name a test `Test<Unit>_<Behavior>` and structure it with `// Given`,
   `// When` and `// Then`, leaving out an empty one. Tables, subtest names,
-  errors and mocks are in `docs/testing.md`.
-- Assert with testify's `require` and `assert`. `testifylint` checks it.
+  errors, mocks, the setup struct, the mock import aliases and when to extract
+  a helper are in `docs/testing.md`.
+- Assert with testify's `require` and `assert`. `testifylint` checks it. Name
+  the result of the call `actual` and the expected value `expected`.
 
 ## Conventions
 - Before saying work is done, run `go build ./...`, `go vet ./...`,

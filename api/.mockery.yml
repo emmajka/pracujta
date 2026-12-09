@@ -2,7 +2,7 @@
 # Add one entry per module, at the root of its port packages.
 template: testify
 formatter: goimports
-structname: "{{.Mock}}{{.InterfaceName}}"
+structname: "{{.InterfaceName}}"
 all: true
 dir: "{{.InterfaceDir}}/mocks"
 pkgname: mocks
