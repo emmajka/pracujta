@@ -41,14 +41,14 @@ func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCo
 			return domain.JobPosting{}, err
 		}
 
-		err = u.jobPostingRepo.Save(ctx, draft)
+		err = u.jobPostingRepo.Create(ctx, draft)
 		if errors.Is(err, out.ErrPublicIDTaken) && attempt < maxPublicIDAttempts {
 			slog.WarnContext(ctx, "public id taken", "attempt", attempt)
 
 			continue
 		}
 		if err != nil {
-			return domain.JobPosting{}, fmt.Errorf("save job posting: %w", err)
+			return domain.JobPosting{}, fmt.Errorf("create job posting: %w", err)
 		}
 
 		return draft, nil

@@ -59,7 +59,7 @@ func TestCreateJobPosting_SavesDraftWithGeneratedIDs(t *testing.T) {
 	expected := createJobPostingDraft("11111111-1111-1111-1111-111111111111", "abcdefghjk")
 	ts.uuidGenMock.EXPECT().NewUUID().Return("11111111-1111-1111-1111-111111111111", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("abcdefghjk").Once()
-	ts.jobPostingRepoMock.EXPECT().Save(mock.Anything, expected).Return(nil).Once()
+	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, expected).Return(nil).Once()
 
 	// When
 	actual, err := ts.target.Create(t.Context(), in.CreateJobPostingCommand{Title: "  Go developer "})
@@ -82,9 +82,9 @@ func TestCreateJobPosting_RetriesWithNewIDsWhenPublicIDTaken(t *testing.T) {
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p2").Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p3").Once()
-	ts.jobPostingRepoMock.EXPECT().Save(mock.Anything, createJobPostingDraft("u1", "p1")).Return(taken).Once()
-	ts.jobPostingRepoMock.EXPECT().Save(mock.Anything, createJobPostingDraft("u2", "p2")).Return(taken).Once()
-	ts.jobPostingRepoMock.EXPECT().Save(mock.Anything, expected).Return(nil).Once()
+	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, createJobPostingDraft("u1", "p1")).Return(taken).Once()
+	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, createJobPostingDraft("u2", "p2")).Return(taken).Once()
+	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, expected).Return(nil).Once()
 
 	// When
 	actual, err := ts.target.Create(t.Context(), in.CreateJobPostingCommand{Title: createJobPostingValidTitle})
@@ -117,10 +117,10 @@ func TestCreateJobPosting_PublicIDRetryLimit(t *testing.T) {
 			ts.uuidGenMock.EXPECT().NewUUID().Return("u", nil).Times(tt.expectedAttempts)
 			ts.publicIDGenMock.EXPECT().NewPublicID().Return("p").Times(tt.expectedAttempts)
 			if tt.taken > 0 {
-				ts.jobPostingRepoMock.EXPECT().Save(mock.Anything, mock.Anything).Return(taken).Times(tt.taken)
+				ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, mock.Anything).Return(taken).Times(tt.taken)
 			}
 			if tt.expectedErr == nil {
-				ts.jobPostingRepoMock.EXPECT().Save(mock.Anything, mock.Anything).Return(nil).Once()
+				ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil).Once()
 			}
 
 			// When
@@ -145,7 +145,7 @@ func TestCreateJobPosting_DoesNotRetryOtherErrors(t *testing.T) {
 	boom := errors.New("boom")
 	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
-	ts.jobPostingRepoMock.EXPECT().Save(mock.Anything, mock.Anything).Return(boom).Once()
+	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, mock.Anything).Return(boom).Once()
 
 	// When
 	_, err := ts.target.Create(t.Context(), in.CreateJobPostingCommand{Title: createJobPostingValidTitle})

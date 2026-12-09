@@ -47,12 +47,12 @@ func (_m *JobPostingRepo) EXPECT() *JobPostingRepo_Expecter {
 	return &JobPostingRepo_Expecter{mock: &_m.Mock}
 }
 
-// Save provides a mock function for the type JobPostingRepo
-func (_mock *JobPostingRepo) Save(ctx context.Context, posting domain.JobPosting) error {
+// Create provides a mock function for the type JobPostingRepo
+func (_mock *JobPostingRepo) Create(ctx context.Context, posting domain.JobPosting) error {
 	ret := _mock.Called(ctx, posting)
 
 	if len(ret) == 0 {
-		panic("no return value specified for Save")
+		panic("no return value specified for Create")
 	}
 
 	var r0 error
@@ -64,19 +64,19 @@ func (_mock *JobPostingRepo) Save(ctx context.Context, posting domain.JobPosting
 	return r0
 }
 
-// JobPostingRepo_Save_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Save'
-type JobPostingRepo_Save_Call struct {
+// JobPostingRepo_Create_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Create'
+type JobPostingRepo_Create_Call struct {
 	*mock.Call
 }
 
-// Save is a helper method to define mock.On call
+// Create is a helper method to define mock.On call
 //   - ctx context.Context
 //   - posting domain.JobPosting
-func (_e *JobPostingRepo_Expecter) Save(ctx any, posting any) *JobPostingRepo_Save_Call {
-	return &JobPostingRepo_Save_Call{Call: _e.mock.On("Save", ctx, posting)}
+func (_e *JobPostingRepo_Expecter) Create(ctx any, posting any) *JobPostingRepo_Create_Call {
+	return &JobPostingRepo_Create_Call{Call: _e.mock.On("Create", ctx, posting)}
 }
 
-func (_c *JobPostingRepo_Save_Call) Run(run func(ctx context.Context, posting domain.JobPosting)) *JobPostingRepo_Save_Call {
+func (_c *JobPostingRepo_Create_Call) Run(run func(ctx context.Context, posting domain.JobPosting)) *JobPostingRepo_Create_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -94,12 +94,12 @@ func (_c *JobPostingRepo_Save_Call) Run(run func(ctx context.Context, posting do
 	return _c
 }
 
-func (_c *JobPostingRepo_Save_Call) Return(err error) *JobPostingRepo_Save_Call {
+func (_c *JobPostingRepo_Create_Call) Return(err error) *JobPostingRepo_Create_Call {
 	_c.Call.Return(err)
 	return _c
 }
 
-func (_c *JobPostingRepo_Save_Call) RunAndReturn(run func(ctx context.Context, posting domain.JobPosting) error) *JobPostingRepo_Save_Call {
+func (_c *JobPostingRepo_Create_Call) RunAndReturn(run func(ctx context.Context, posting domain.JobPosting) error) *JobPostingRepo_Create_Call {
 	_c.Call.Return(run)
 	return _c
 }

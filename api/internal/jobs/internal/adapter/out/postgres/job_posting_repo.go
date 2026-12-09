@@ -21,7 +21,7 @@ func NewJobPostingRepo(pool *pgxpool.Pool) *JobPostingRepo {
 	return &JobPostingRepo{pool: pool}
 }
 
-func (r *JobPostingRepo) Save(ctx context.Context, posting domain.JobPosting) error {
+func (r *JobPostingRepo) Create(ctx context.Context, posting domain.JobPosting) error {
 	// Only a public ID conflict is skipped. Any other conflict stays an error.
 	const query = `
 		INSERT INTO jobs.job_postings (id, public_id, title, status)
