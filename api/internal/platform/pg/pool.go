@@ -18,9 +18,19 @@ const (
 // stay above the request deadline in cmd/server.
 const statementTimeout = 15 * time.Second
 
+// Pool holds the connections to one database. Callers never see the pgx pool,
+// so no other package needs to import pgx to pass it around.
+type Pool struct {
+	pool *pgxpool.Pool
+}
+
+func (p *Pool) Close() {
+	p.pool.Close()
+}
+
 // NewPool connects to PostgreSQL with connect and statement timeouts
 // set, and checks the connection with a ping.
-func NewPool(ctx context.Context, url string) (*pgxpool.Pool, error) {
+func NewPool(ctx context.Context, url string) (*Pool, error) {
 	cfg, err := pgxpool.ParseConfig(url)
 	if err != nil {
 		return nil, fmt.Errorf("parse database url: %w", err)
@@ -41,5 +51,5 @@ func NewPool(ctx context.Context, url string) (*pgxpool.Pool, error) {
 		return nil, fmt.Errorf("ping database: %w", err)
 	}
 
-	return pool, nil
+	return &Pool{pool: pool}, nil
 }

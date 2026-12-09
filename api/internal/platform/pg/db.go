@@ -44,8 +44,8 @@ type Database struct {
 	key  *txKey
 }
 
-func NewDatabase(pool *pgxpool.Pool) *Database {
-	return &Database{pool: pool, key: &txKey{}}
+func NewDatabase(pool *Pool) *Database {
+	return &Database{pool: pool.pool, key: &txKey{}}
 }
 
 // Executor returns the transaction in ctx if there is one, otherwise the pool.

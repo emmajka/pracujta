@@ -3,8 +3,6 @@ package jobs
 import (
 	"net/http"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-
 	"pracujta/internal/jobs/internal/adapter/in/rest"
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
 	"pracujta/internal/jobs/internal/app/usecase"
@@ -19,7 +17,7 @@ type Handlers struct {
 	CreateJobPosting http.HandlerFunc
 }
 
-func NewHandlers(pool *pgxpool.Pool, uuidGen *uuid.Generator, publicIDGen *publicid.Generator) Handlers {
+func NewHandlers(pool *pg.Pool, uuidGen *uuid.Generator, publicIDGen *publicid.Generator) Handlers {
 	database := pg.NewDatabase(pool)
 	jobPostingRepo := postgres.NewJobPostingRepo(database)
 	createJobPosting := usecase.NewCreateJobPosting(database, jobPostingRepo, uuidGen, publicIDGen)

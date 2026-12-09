@@ -77,8 +77,13 @@ verified), so versions could differ.
 Source: code review 2026-12-08.
 
 ### 7. The module's public face leaks infrastructure types (`decide`)
-`jobs.NewHandlers` takes `*pgxpool.Pool`, `*uuid.Generator` and
-`*publicid.Generator`, so `cmd/server` and the module are tied to those types.
+`jobs.NewHandlers` takes `*pg.Pool`, `*uuid.Generator` and
+`*publicid.Generator`. They are our own platform types, which modules may
+import, but they are concrete, so `cmd/server` and the module are tied to
+them. The pgx pool no longer leaks: `pg.Pool` hides it. Open question: when
+the argument list grows (about 4-5, or a second module), pass a `Deps`
+struct. Module-owned wiring stays, because a central root would need the
+module's layers public (see ADRs 0001 and 0003).
 Source: code review 2026-12-08.
 
 ### 8. Timeout rules are only comments (`build`)
