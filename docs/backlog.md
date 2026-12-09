@@ -169,6 +169,12 @@ Source: idempotency design discussion 2026-12-08.
   with one container per test package and a template database per test, not a
   rolled-back transaction, because a nested `InTx` fails. The Postgres version
   to test against depends on entry 6.
+- The cases for `job_posting_repo.go` and `pg.Database`, which only a real
+  database can show: `Save` stores a posting. A duplicate `public_id` returns
+  `out.ErrPublicIDTaken`. A duplicate `id` is an error but not that one. A bad
+  status is rejected by the `CHECK`. An unreachable database gives an error
+  that `domain.IsUnavailable` accepts. `InTx` commits, rolls back on an error
+  and on a panic, and returns `ErrNestedTx` when nested.
 - Wiring tests of `routes()` with the real stack, including the idempotency
   cases from entries 2 and 13.
 - Contract tests once an OpenAPI spec exists (Huma is planned, per 0004).
@@ -187,6 +193,14 @@ tests can fail, and the committed mocks are current. Options: a small script
 for the first, mutation testing (gremlins) for the second, and a CI step that
 runs `make mocks` and fails on a diff for the third (needs entry 11).
 Source: testing discussion 2026-12-08.
+
+### 20. Unit tests for platform code (`build`)
+The platform packages have logic and no tests, and none of it needs a mock:
+the panic recovery and request deadline middlewares with `trackingWriter`,
+the UUID and public ID generators, and `logger.New`. They get direct unit
+tests (`httptest` with a stub handler for the middlewares). `pg.NewPool` needs
+a real database and waits for entry 17.
+Source: testing discussion 2026-12-09.
 
 ## Done
 

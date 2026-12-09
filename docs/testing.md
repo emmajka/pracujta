@@ -18,6 +18,26 @@ this guide disagree, the guide wins and the file is fixed.
 - Two tests that fail for the same defect are redundant. Before adding a
   test, read the test file and extend its table.
 
+## Design for tests
+- A struct receives what it needs from outside (I/O, randomness, time, other
+  modules) through its constructor. Ask of each dependency: would a unit test
+  need to replace it? If yes, it is an interface in the struct's own package.
+  If not (a pure function, a domain type, config, `*slog.Logger`), it stays
+  concrete and is used for real. `CreateJobPosting` calls `domain.NewDraft`
+  directly and mocks its four ports.
+- Prefer a standard interface (`io.Writer`, `http.Handler`) or a function type
+  to a new interface.
+- A struct gets an interface of its own only when another package needs to
+  mock it, and only then. `CreateJobPosting` implements
+  `in.CreateJobPostingUseCase` because the handler mocks it. Go's
+  [code review comments](https://go.dev/wiki/CodeReviewComments) say the same:
+  an interface belongs to its consumer, is not defined on the implementor's
+  side for mocking, and is not defined before it is used.
+- Adapters and the composition root are where abstraction ends: the Postgres
+  repo holds a `*pg.Database` and `jobs.NewHandlers` takes the pool. Code that
+  only talks to an external system stays thin. Its logic is tested against the
+  real system (backlog entry 17), not by mocking the driver.
+
 ## Structure
 - `t.Parallel()` is the first statement of a test. If the file has a setup
   struct, its constructor is the next line. Then comes a blank line. Neither

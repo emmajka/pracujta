@@ -236,8 +236,17 @@ Before writing or changing a test, read `docs/testing.md`.
   to each port package, one file per port file. Never edit them. After a port
   changes, run `make mocks` and commit the result. A new module adds one entry
   to `.mockery.yml`.
-- An interface is defined in the package that uses it. Never define one beside
-  its implementation only to mock it.
+- An interface is defined in the package that uses it, when a test double or a
+  second implementation needs it. Never define one beside its implementation
+  only to mock it, or in advance.
+- Design for testing. A struct receives what it needs from outside (I/O,
+  randomness, time, other modules) through its constructor. A dependency that
+  a unit test would need to replace is an interface in the struct's own
+  package. A pure in-process collaborator stays concrete and is used for real.
+- Code that only talks to an external system (SQL, a network client) stays
+  thin. Its logic is tested against the real system (backlog entry 17), not by
+  mocking the driver.
+- A plan that adds a struct with methods says how it is tested.
 - The tests of `x.go` live in `x_test.go`, in the external test package (such
   as `package usecase_test`). Never split them into several files, whatever
   their size. A file without logic, or with only unexported helpers that an
