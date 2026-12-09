@@ -42,7 +42,8 @@ this guide disagree, the guide wins and the file is fixed.
   condition when it matters, such as
   `TestCreateJobPosting_RetriesWithNewIDsWhenPublicIDTaken`.
 - A type with several methods uses `Test<Type>_<Method>_<Behavior>`. A use
-  case has one method, so its type names the test.
+  case has one method, so its type names the test. A handler type uses the
+  long form too, because it gains a method for every route.
 - A table test of a function's normal results is `Test<Func>`. Its validation
   failures are `Test<Func>_Rejects`. Other failures are named by behavior.
 - A subtest name is a short phrase with no slashes. It names the case, not
@@ -91,6 +92,21 @@ this guide disagree, the guide wins and the file is fixed.
   inside each subtest.
 - Mocks check their expectations when the test ends, so a mock that a test
   does not use is harmless.
+
+## Handlers
+- Call the handler method directly with `httptest.NewRequestWithContext` and
+  `httptest.NewRecorder`, and mock the `port/in` interface. Routing, methods
+  and middleware belong to the wiring tests (backlog entry 17).
+- For each route, test the success response, how the request maps to the
+  command, each rejected request, each use case error and the status it maps
+  to, and that no error text reaches the response.
+- Compare statuses with literal numbers and JSON bodies with `assert.JSONEq`
+  and literal strings. Check `Content-Type` only on JSON responses. Do not
+  assert the text of `http.Error` or any log output.
+- A request body that is a boundary, such as a size limit, is built in the
+  test from the limit's literal value, never from the constant in the code.
+- A source file with only unexported helpers, such as `response.go`, has no
+  test file. Test it through the exported handler that uses it.
 
 ## Mock imports
 - Import a `mocks` package with an alias: the path under `app/` or `adapter/`,

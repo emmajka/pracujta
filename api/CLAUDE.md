@@ -240,7 +240,8 @@ Before writing or changing a test, read `docs/testing.md`.
   its implementation only to mock it.
 - The tests of `x.go` live in `x_test.go`, in the external test package (such
   as `package usecase_test`). Never split them into several files, whatever
-  their size. A file without logic has no test file. Test files share no
+  their size. A file without logic, or with only unexported helpers that an
+  exported unit in another file uses, has no test file. Test files share no
   helpers, constants or fixtures. Never add a `helpers_test.go` or a test
   utility package.
 - Cover each unit's normal path, each error it can return, and its edge cases.
