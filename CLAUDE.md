@@ -42,9 +42,9 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
 
 ## Repo map
 - `api/`: Go backend, a modular monolith. See `api/CLAUDE.md`.
-- `docs/`: cross-cutting documents: workflow, roadmap, backlog, ideas,
-  designs and decisions. Index and placement rules: `docs/README.md`. Read
-  only the file relevant to the task.
+- `docs/`: cross-cutting documents: workflow, vision, roadmap, backlog,
+  ideas, research, designs and decisions. Index and placement rules:
+  `docs/README.md`. Read only the file relevant to the task.
   - `docs/decisions/`: accepted decisions. Read its `README.md` before
     design work, and before creating, changing or relying on a decision.
   - `docs/research/`: sourced research, one file per topic. The list is in

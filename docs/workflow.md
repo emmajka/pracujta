@@ -29,7 +29,8 @@ places. A dropped idea stays in `ideas/` with its reason.
 
 ## Statuses
 - Idea: `idea`, `dropped`.
-- Roadmap: `not written`, until it is written.
+- Vision and roadmap: `draft` until the owner approves them, then
+  `accepted`.
 - Epic: `draft`, `shaped`, `in progress`, `built`, `dropped`. It is `shaped`
   once the owner has approved it.
 - Design document: `not built`, `built`, `dropped`.

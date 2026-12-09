@@ -18,8 +18,9 @@ goes here.
 | How to build one tricky thing | `design/` if it spans components, else `<component>/docs/` |
 | How to write code or tests in a component | `<component>/docs/` |
 | A concrete task, or a question to settle | `backlog.md` |
-| The vision and the order of epics | `roadmap.md` |
-| Market, supply or SEO research | `research/` |
+| Why we build this, for whom, what we bet on | `vision.md` |
+| The order of work, as milestones and epics | `roadmap.md` |
+| Sourced research: market, supply, SEO, verification, marketing | `research/` |
 
 ## Scope
 `global`, a component (`api`, `web`), or `<component>/<module>`, such as
@@ -30,7 +31,9 @@ their folder does not say it.
 ## Index
 - `workflow.md`: how work moves from an idea to done, with an exit check per
   stage.
-- `roadmap.md`: the vision and the order of epics. Not written yet.
+- `vision.md`: why we build this, for whom, the hypotheses we bet on, what we
+  will not do and the risks. Draft.
+- `roadmap.md`: the order of work as milestones with exit checks. Draft.
 - `backlog.md`: deferred work and open questions.
 - `ideas/`: ideas that are not decided. Read `ideas/README.md` first.
 - `research/`: sourced research, each file with a confidence label per claim.
