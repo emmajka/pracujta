@@ -229,6 +229,9 @@ Before writing or changing a test, read `api/docs/testing.md`. It holds the
 rules for what to test, structure, names, tables, mocks and helpers.
 - Unit tests only for now. Other test types (adapter, integration, end to
   end) have no rules yet. Ask before choosing an approach.
+- Tests live in the external package (`x_test`), which the `testpackage`
+  linter checks. The one exception is `export_test.go` (see
+  `api/docs/testing.md`).
 - mockery (testify template) generates the mocks into a `mocks` package next
   to each port package, one file per port file. Never edit them. After a port
   changes, run `make mocks` and commit the result. A new module adds one entry
@@ -247,9 +250,9 @@ rules for what to test, structure, names, tables, mocks and helpers.
   so. A bug fix starts with a failing test.
 
 ## Conventions
-- Before saying work is done, run `go build ./...`, `go vet ./...`,
-  `golangci-lint run` and `go test -race -shuffle=on ./...` from `api/`, and
-  show the output.
+- Before saying work is done, run `make check` from `api/`, and show the
+  output. It runs `go build ./...`, `go vet ./...`, `golangci-lint run` and
+  `go test -race -shuffle=on ./...`.
 - Put a blank line before `return` and before branch statements (`break`,
   `continue`, `goto`, `fallthrough`), unless the statement is alone in its
   block. The `nlreturn` linter checks this.

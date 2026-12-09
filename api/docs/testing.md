@@ -61,6 +61,12 @@ this guide disagree, the guide wins and the file is fixed.
   as `package usecase_test`). Never split them into several files, whatever
   their size. A file without logic, or with only unexported helpers that an
   exported unit in another file uses, has no test file.
+- A package may have one `export_test.go` in the package itself (`package
+  pg`, not `pg_test`). It holds only exported aliases or one-line wrappers of
+  unexported names that an external test needs, with no logic and no tests.
+  Each export needs the owner's approval, and its doc comment names the test
+  that needs it. The `testpackage` linter rejects any other test file in the
+  package under test.
 
 ## Names
 - Name a test `Test<Unit>_<Behavior>`. The unit is the function or the use

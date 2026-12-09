@@ -29,14 +29,25 @@ Run the commands from `api/`.
    ```
    DATABASE_URL=postgres://pracujta:pracujta@127.0.0.1:5432/pracujta?sslmode=disable
    ```
-3. Load `.env` into your shell. The server does not read `.env` itself.
+3. Start the server. Stop it with Ctrl+C. The server does not read `.env`
+   itself, so `make run` loads it into the environment first.
    ```bash
-   set -a; source .env; set +a
+   make run
    ```
-4. Start the server. Stop it with Ctrl+C.
-   ```bash
-   go run ./cmd/server
-   ```
+
+## Commands
+Run them from `api/`.
+
+| Command | What it does |
+|---|---|
+| `make build` | Builds the server into `api/server`. |
+| `make run` | Loads `.env` and starts the server. |
+| `make test` | Runs the tests with `-race` and `-shuffle=on`. |
+| `make vet` | Runs `go vet`. |
+| `make lint` | Runs `golangci-lint`. |
+| `make check` | Builds, vets, lints and tests, in that order. |
+| `make mocks` | Regenerates the mocks, see Mocks. |
+| `make migration name=<name>` | Creates a migration, see Database migrations. |
 
 ## Mocks
 mockery generates mocks of the ports, per 0007. After you change a port,

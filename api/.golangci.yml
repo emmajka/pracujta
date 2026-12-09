@@ -24,6 +24,7 @@ linters:
     - revive
     - sloglint
     - testifylint
+    - testpackage
     - thelper
     - tparallel
     - unconvert
@@ -54,6 +55,9 @@ linters:
         - addr
         - stack
         - attempt
+    testpackage:
+      # Only export_test.go may share the package under test.
+      skip-regexp: export_test\.go
     nlreturn:
       # A blank line before return, except when it is alone in its block.
       block-size: 1
