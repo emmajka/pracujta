@@ -20,9 +20,10 @@ easily reversible choices.
   8 wrapped lines, about 640 characters. Headings and the Status, Date,
   Scope and Supersedes fields do not count. The title is at most 80
   characters. URLs, code spans and the index table may exceed the line limit.
-- If the body does not fit, move the detail into a document under `docs/`
-  and link it from the decision. The decision must still stand on its own:
-  state the decision and its main reason in the body.
+- If the body does not fit, move the detail into a document in `docs/design/`
+  or in a component's `docs/` folder, and link it from the decision. The
+  decision must still stand on its own: state the decision and its main
+  reason in the body.
 - Related decisions are referenced as "per NNNN".
 
 ## Statuses

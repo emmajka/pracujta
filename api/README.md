@@ -5,7 +5,8 @@ and is designed to add other fields later, such as chemistry or medicine.
 Planned model: employers pay to post jobs, and candidates apply to them.
 
 The product must:
-- show pay information on every job, as Polish pay-transparency rules require
+- show pay information on every job (what Polish rules require is unverified,
+  see backlog entry 21)
 - work in Polish and English, and in more languages later
 - treat candidate data (CVs) as personal data under GDPR
 - issue VAT invoices to business customers

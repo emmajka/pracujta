@@ -109,18 +109,19 @@ Code to add:
   local to one database, a simpler approach works. We use the simpler one.
   https://brandur.org/idempotency-keys
 - AWS Builders' Library, "Making retries safe with idempotent APIs": a
-  client token, atomic recording, a mismatch is an error, the response
-  reflects current state, retention is the resource lifetime plus an
-  interval.
+  client token, atomic recording, a mismatch is an error, a retry returns a
+  semantically equivalent response. Its EC2 example keeps records for the
+  resource lifetime plus an interval, and it says requirements vary by
+  service.
   https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
 - PostgreSQL docs: `INSERT` and `ON CONFLICT`, unique index checks, Read
   Committed.
   https://www.postgresql.org/docs/current/sql-insert.html
 - RFC 9110 section 9.2.2: `POST` is not idempotent. Not re-read when this
   file was written. https://www.rfc-editor.org/rfc/rfc9110.html
-- Go `net/http` transport: replays a `POST` only when it has an
-  `Idempotency-Key` header. Cloud Run: a 504 on timeout does not stop the
-  instance, so the first request may still finish.
+- Go `net/http` transport: retries a `POST` only when it has an
+  `Idempotency-Key` or `X-Idempotency-Key` header and the body can be read
+  again. The Cloud Run claim is under "Not verified".
 
 ## What was tested
 A scratch implementation of plan A ran against a throwaway PostgreSQL 19,
@@ -148,8 +149,11 @@ when the first transaction commits or aborts, and that `lock_timeout` and
 `statement_timeout` cancel the wait.
 
 ## Not verified
-- PostgreSQL 18 (Cloud SQL offers 18, compose runs 19). `ON CONFLICT DO
-  SELECT` is new in 19, so do not rely on it.
+- PostgreSQL 18. Compose runs 19, and the Cloud SQL versions on offer were
+  not checked (backlog entry 6 assumes 18). `ON CONFLICT DO SELECT` is new
+  in 19, so do not rely on it.
+- Cloud Run: that a 504 on timeout leaves the first request running, so it
+  may still finish. Assumed, not checked.
 - Load: a burst of same-key requests holds pool connections while they wait.
   See "Duplicate requests can exhaust the pool" in the backlog.
 - Whether a Google load balancer retries a `POST`, and whether browsers

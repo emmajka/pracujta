@@ -61,8 +61,8 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
 ## Docs
 - Docs may only claim what the code actually does. When behavior changes,
   check the docs that describe it. Exception: a document with the status
-  `idea`, `draft`, `shaped`, `not built` or `not written` describes a plan,
-  and says so in its header.
+  `idea`, `draft`, `shaped`, `in progress`, `not built` or `not written`
+  describes a plan, and says so in its header.
 - Scope is `global`, a component (`api`, `web`) or `<component>/<module>`.
   See `docs/README.md`.
 
@@ -73,5 +73,6 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
 
 ## Context
 - Polish market. Candidate data (CVs) is personal data under GDPR.
-- Employers must show pay information under Polish pay-transparency rules.
+- Pay-transparency rules apply to Polish employers. What they require of a
+  job posting is unverified (backlog entry 21).
 - B2B customers need VAT invoices.

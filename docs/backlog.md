@@ -71,8 +71,9 @@ Source: code review 2026-12-08.
 The ID default was removed and the `public_id` column was added in
 `00001_create_job_postings.sql` while the branch was in progress. Local
 databases need `docker compose down -v && docker compose up -d`. Decide
-whether to say so in the commit message. Also, compose runs `postgres:19` and
-Cloud SQL offers PostgreSQL 18, so versions differ.
+whether to say so in the commit message. Also, compose runs `postgres:19`,
+and the production version is not chosen. Cloud SQL may offer only 18 (not
+verified), so versions could differ.
 Source: code review 2026-12-08.
 
 ### 7. The module's public face leaks infrastructure types (`decide`)
@@ -97,6 +98,11 @@ Source: code review 2026-12-08.
   title.
 - `gosec` rule G115 is excluded for the whole repo.
 - `trackingWriter` hides `http.Flusher`. Use `http.NewResponseController`.
+- `PanicRecovery` does not track `Flush`. A handler that flushes through
+  `http.NewResponseController` before its first write and then panics gets
+  status 200 with the body `internal error`, not an aborted connection. A
+  flush after a write is fine. Found 2026-12-09 in a scratch copy. The fix
+  starts with a failing test.
 
 Source: code review 2026-12-08.
 
@@ -210,6 +216,26 @@ the UUID and public ID generators, and `logger.New`. They get direct unit
 tests (`httptest` with a stub handler for the middlewares). `pg.NewPool` needs
 a real database and waits for entry 17.
 Source: testing discussion 2026-12-09.
+
+### 21. Verify the Polish legal obligations (`decide`)
+Unverified: what Polish law requires of a job board today. Research on
+2026-12-09 found conflicting sources:
+- Pay transparency: the main law is still a draft and its 7 June 2026
+  deadline was missed. Labour Code changes for hiring are reported in force
+  since 24 December 2025, but sources disagree on dates and scope.
+- KSeF e-invoicing: reported mandatory for domestic B2B since 1 February 2026
+  (large taxpayers) and 1 April 2026 (others). Penalty dates conflict.
+- Retention of candidate data under UODO guidance: not found.
+Get each from the official source or a lawyer before the first epic that
+depends on it (job posting lifecycle, payments, applications).
+Source: docs audit 2026-12-09.
+
+### 22. Context passed to the transaction commit (`decide`)
+`platform/pg/db.go` has `// FIXME: is correct ctx used?` on `tx.Commit(ctx)`.
+Decide whether the commit should use the request context, which can be
+cancelled while the commit is in flight, or one that is detached with a
+short timeout.
+Source: docs audit 2026-12-09.
 
 ## Done
 
