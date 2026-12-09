@@ -17,20 +17,17 @@ const maxPublicIDAttempts = 5
 
 // CreateJobPosting saves only the title for now.
 type CreateJobPosting struct {
-	txProvider     out.TxProvider
 	jobPostingRepo out.JobPostingRepo
 	uuidGen        out.UUIDGenerator
 	publicIDGen    out.PublicIDGenerator
 }
 
 func NewCreateJobPosting(
-	txProvider out.TxProvider,
 	jobPostingRepo out.JobPostingRepo,
 	uuidGen out.UUIDGenerator,
 	publicIDGen out.PublicIDGenerator,
 ) *CreateJobPosting {
 	return &CreateJobPosting{
-		txProvider:     txProvider,
 		jobPostingRepo: jobPostingRepo,
 		uuidGen:        uuidGen,
 		publicIDGen:    publicIDGen,
@@ -44,9 +41,7 @@ func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCo
 			return domain.JobPosting{}, err
 		}
 
-		err = u.txProvider.InTx(ctx, func(ctx context.Context) error {
-			return u.jobPostingRepo.Save(ctx, draft)
-		})
+		err = u.jobPostingRepo.Save(ctx, draft)
 		if errors.Is(err, out.ErrPublicIDTaken) && attempt < maxPublicIDAttempts {
 			slog.WarnContext(ctx, "public id taken", "attempt", attempt)
 

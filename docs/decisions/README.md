@@ -53,5 +53,6 @@ easily reversible choices.
 | [0003](0003-organize-modules-first-with-hexagonal-layers.md) | Organize modules first, with hexagonal layers inside | accepted | api |
 | [0004](0004-use-chi-for-http-routing.md) | Use chi for HTTP routing | accepted | api |
 | [0005](0005-give-each-resource-a-public-id-next-to-its-internal-uuid.md) | Give each resource a public ID next to its internal UUID | accepted | api |
-| [0006](0006-run-transactions-through-the-context.md) | Run transactions through the context | accepted | api |
+| [0006](0006-run-transactions-through-the-context.md) | Run transactions through the context | superseded by 0008 | api |
 | [0007](0007-unit-test-with-generated-mocks.md) | Unit test with generated mocks | accepted | api |
+| [0008](0008-defer-database-transactions.md) | Defer database transactions | accepted | api |

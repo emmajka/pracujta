@@ -32,16 +32,13 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   when it could not reach its dependency and so changed nothing. The error
   has an `Unavailable() bool` method that returns true, and the module's
   `domain.IsUnavailable` checks for it. Any other failure stays a plain
-  wrapped error. The repo does not log.
-- A use case that needs several writes to succeed or fail together runs them
-  in `out.TxProvider.InTx` (per 0006). The transaction travels in the context
-  that the callback gets, and repos take part when they are called with it. A
-  repo gets its connection from `pg.Database.Executor(ctx)`. Calling a repo
-  outside `InTx` runs each statement on its own.
-- Each module builds its own `pg.Database` in its public face, and its repos
-  and its `out.TxProvider` use that one. A `Database` ignores transactions
-  that another one put in the context, so one module's repos never join
-  another module's transaction. A nested `InTx` fails with `pg.ErrNestedTx`.
+  wrapped error. The repo does not log. A repo passes every database error
+  through `pg.WrapError`, which marks a failed connection as unavailable.
+- `cmd/server` builds each database pool with `pg.NewPool` and passes it to
+  the module's public face. A module never builds infrastructure itself. A
+  second module that needs its own pool gets its own, built the same way.
+- There are no transactions yet (per 0008). Repos use the pool directly. The
+  parked design is in `docs/design/transactions.md`.
 - Thin modules may stay flat (a single `app` package) and split into the
   structure above when their logic grows.
 - Adapters are grouped by direction. Driving adapters (such as `rest`)

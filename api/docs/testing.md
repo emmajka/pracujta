@@ -36,7 +36,7 @@ this guide disagree, the guide wins and the file is fixed.
   an interface belongs to its consumer, is not defined on the implementor's
   side for mocking, and is not defined before it is used.
 - Adapters and the composition root are where abstraction ends: the Postgres
-  repo holds a `*pg.Database` and `jobs.NewHandlers` takes the pool. Code that
+  repo holds a `*pgxpool.Pool` and `jobs.NewHandlers` takes the pool. Code that
   only talks to an external system stays thin. Its logic is tested against the
   real system (backlog entry 17), not by mocking the driver.
 
@@ -103,20 +103,16 @@ this guide disagree, the guide wins and the file is fixed.
 ## Mocks
 - Match exact arguments, except for the context and arguments that do not
   matter. Match the context with `mock.MatchedBy` when it is the behavior,
-  such as a transaction. State the count with `Once()` or `Times(n)`. Do not
-  use `Maybe()`.
+  such as a value the code adds to it. State the count with `Once()` or
+  `Times(n)`. Do not use `Maybe()`.
 - Assert call order with `NotBefore`, and only when the order is the behavior.
-- A mock `TxProvider` must run its callback with `RunAndReturn`, or the code
-  inside the transaction never runs. Put `RunAndReturn` before `Once()`,
-  because `Once()` returns the plain `*mock.Call`, which has no typed
-  `RunAndReturn`.
 - `Times(0)` means any number of times, not none. Add the expectation only
   when the count is above zero.
 
 ## Setup
 - A test file that needs mocks has one private struct named `<unit>Test`
   (`createJobPostingTest`). It holds one field per mock, named `<name>Mock`
-  (`txProviderMock`), then a blank line, then the unit under test as `target`.
+  (`uuidGenMock`), then a blank line, then the unit under test as `target`.
   It has no context. gofmt aligns the two groups separately. The literal that
   the constructor returns has the same layout.
 - A constructor `new<Unit>TestSetup(t)` builds the mocks and the unit and
@@ -145,8 +141,8 @@ this guide disagree, the guide wins and the file is fixed.
 - Import a `mocks` package with an alias: the path under `app/` or `adapter/`,
   joined and in lowercase, plus `Mocks`. `app/port/out/mocks` is
   `portoutMocks`, and `app/port/in/mocks` is `portinMocks`.
-- The mock types carry the interface name, so `portoutMocks.TxProvider` and
-  `portoutMocks.NewTxProvider(t)`.
+- The mock types carry the interface name, so `portoutMocks.UUIDGenerator` and
+  `portoutMocks.NewUUIDGenerator(t)`.
 
 ## Helpers
 - A helper takes `*testing.T`, calls `t.Helper()` first, builds things and

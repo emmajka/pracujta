@@ -46,6 +46,8 @@ their folder does not say it.
   - `marketing.md`: legal limits of outreach, SEO pages, salary reports.
 - `design/idempotency.md`: tested design for idempotent job creation. Not
   built yet.
+- `design/transactions.md`: the parked design for database transactions. Not
+  built.
 - `decisions/`: decision records (ADRs). Read `decisions/README.md` first.
   Template: `decisions/template.md`.
 - `../api/docs/testing.md`: how to write unit tests in `api/`: what to test,

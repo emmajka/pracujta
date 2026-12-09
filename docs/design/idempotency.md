@@ -6,7 +6,8 @@
 Postponed on 2026-12-08 for the development phase.
 Nothing in the code does this yet, so a retried create makes a duplicate
 draft. This file holds the researched and tested design, so it can be built
-later without redoing the work. Build it before production. Related
+later without redoing the work. Build it before production. It needs
+database transactions, which are parked (`transactions.md`). Related
 backlog entries: 2, 13, 14, 15 and 16.
 
 ## Problem
@@ -51,7 +52,7 @@ CREATE TABLE jobs.idempotency_keys (
 The foreign key is deferred, because the key row is inserted before the
 posting row. `created_at` keeps a later cleanup possible.
 
-Flow, in the use case, inside one `TxProvider.InTx`:
+Flow, in the use case, inside one transaction (see `transactions.md`):
 1. Validate the key and the title. Build a draft with fresh IDs.
 2. Claim: `INSERT INTO jobs.idempotency_keys ... ON CONFLICT (key) DO
    NOTHING`. One row affected means the key is new.

@@ -77,13 +77,13 @@ verified), so versions could differ.
 Source: code review 2026-12-08.
 
 ### 7. The module's public face leaks infrastructure types (`decide`)
-`jobs.NewHandlers` takes `*pg.Pool`, `*uuid.Generator` and
-`*publicid.Generator`. They are our own platform types, which modules may
-import, but they are concrete, so `cmd/server` and the module are tied to
-them. The pgx pool no longer leaks: `pg.Pool` hides it. Open question: when
-the argument list grows (about 4-5, or a second module), pass a `Deps`
-struct. Module-owned wiring stays, because a central root would need the
-module's layers public (see ADRs 0001 and 0003).
+`jobs.NewHandlers` takes `*pgxpool.Pool`, `*uuid.Generator` and
+`*publicid.Generator`. They are concrete types, so `cmd/server` and the
+module are tied to them, pgx included. Accepted on 2026-12-09: `cmd/server`
+builds the pool and passes it in, and the opaque `pg.Pool` wrapper was
+dropped. Open question: when the argument list grows (about 4-5, or a second
+module), pass a `Deps` struct. Module-owned wiring stays, because a central
+root would need the module's layers public (see ADRs 0001 and 0003).
 Source: code review 2026-12-08.
 
 ### 8. Timeout rules are only comments (`build`)
@@ -186,15 +186,15 @@ Source: idempotency design discussion 2026-12-08.
 ### 17. Test types beyond unit tests (`decide`)
 0007 covers unit tests only. Still open, each needing its own decision:
 - Adapter tests against a real PostgreSQL. Candidate setup: testcontainers-go
-  with one container per test package and a template database per test, not a
-  rolled-back transaction, because a nested `InTx` fails. The Postgres version
-  to test against depends on entry 6.
-- The cases for `job_posting_repo.go` and `pg.Database`, which only a real
+  with one container per test package and a template database per test. A
+  rolled-back transaction per test fails once transactions exist, see
+  `design/transactions.md`. The Postgres version to test against depends on
+  entry 6.
+- The cases for `job_posting_repo.go` and `pg.NewPool`, which only a real
   database can show: `Save` stores a posting. A duplicate `public_id` returns
   `out.ErrPublicIDTaken`. A duplicate `id` is an error but not that one. A bad
-  status is rejected by the `CHECK`. An unreachable database gives an error
-  that `domain.IsUnavailable` accepts. `InTx` commits, rolls back on an error
-  and on a panic, and returns `ErrNestedTx` when nested.
+  status is rejected by the `CHECK`. `NewPool` sets the statement timeout. The
+  transaction cases are listed in `design/transactions.md`.
 - Wiring tests of `routes()` with the real stack, including the idempotency
   cases from entries 2 and 13.
 - Contract tests once an OpenAPI spec exists (Huma is planned, per 0004).

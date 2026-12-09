@@ -1,6 +1,6 @@
 # 0006: Run transactions through the context
 
-- Status: accepted
+- Status: superseded by 0008
 - Date: 2026-12-08
 - Scope: api
 - Supersedes: none

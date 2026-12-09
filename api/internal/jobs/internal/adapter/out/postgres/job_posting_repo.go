@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"pracujta/internal/jobs/internal/app/port/out"
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/platform/pg"
@@ -12,11 +14,11 @@ import (
 var _ out.JobPostingRepo = (*JobPostingRepo)(nil)
 
 type JobPostingRepo struct {
-	database *pg.Database
+	pool *pgxpool.Pool
 }
 
-func NewJobPostingRepo(database *pg.Database) *JobPostingRepo {
-	return &JobPostingRepo{database: database}
+func NewJobPostingRepo(pool *pgxpool.Pool) *JobPostingRepo {
+	return &JobPostingRepo{pool: pool}
 }
 
 func (r *JobPostingRepo) Save(ctx context.Context, posting domain.JobPosting) error {
@@ -26,12 +28,12 @@ func (r *JobPostingRepo) Save(ctx context.Context, posting domain.JobPosting) er
 		VALUES ($1, $2, $3, $4)
 		ON CONFLICT (public_id) DO NOTHING`
 
-	tag, err := r.database.Executor(ctx).Exec(
+	tag, err := r.pool.Exec(
 		ctx, query,
 		string(posting.ID), string(posting.PublicID), posting.Title, string(posting.Status),
 	)
 	if err != nil {
-		return fmt.Errorf("insert job posting: %w", err)
+		return fmt.Errorf("insert job posting: %w", pg.WrapError(err))
 	}
 	if tag.RowsAffected() == 0 {
 		return fmt.Errorf("insert job posting: %w", out.ErrPublicIDTaken)
