@@ -34,28 +34,37 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
 - Research: facts with sources, not rumors or guesses. Say what you could
   not verify.
 - No AI features (chatbots etc.) for now.
-- Deferred work, ideas and open questions go to `docs/backlog.md`. Propose
-  an entry when we defer something. A new entry goes at the end of Later
-  with the next number. Numbers are positions, so renumber from 1 when
-  entries are removed or moved, and tell the owner the new numbers.
+- Deferred work and open questions go to `docs/backlog.md`. Ideas that are
+  not decided go to `docs/ideas/`. Propose an entry when we defer something.
+  A new backlog entry goes at the end of Later with the next number. A
+  number is an ID: never reuse or renumber it. A finished entry moves to
+  Done, a dropped one to Dropped, and keeps its number.
 
 ## Repo map
 - `api/`: Go backend, a modular monolith. See `api/CLAUDE.md`.
-- `docs/`: research and decisions. Index: `docs/README.md`. Read only the
-  file relevant to the task.
+- `docs/`: cross-cutting documents: workflow, roadmap, backlog, ideas,
+  designs and decisions. Index and placement rules: `docs/README.md`. Read
+  only the file relevant to the task.
   - `docs/decisions/`: accepted decisions. Read its `README.md` before
     design work, and before creating, changing or relying on a decision.
-  - Planned: `market.md`, `features.md`, `supply.md`, `seo.md`,
-    `workflow.md`.
+  - Planned: `docs/epics/` (one file per major capability, created with the
+    first one) and `docs/research/` (`market.md`, `supply.md`, `seo.md`).
+- A component keeps the documents only it needs in its own `docs/` folder,
+  such as `api/docs/testing.md`.
 - Only `api/` and `docs/` are in scope for now.
 
 ## Workflow
-- Features will follow `docs/workflow.md` (planned, not written yet): spec,
-  plan, owner approval, implementation, review against the spec.
+- Work follows `docs/workflow.md`: idea, shape, design, plan, build, verify.
+  Each stage has an exit check, and the owner approves the plan before the
+  build.
 
 ## Docs
 - Docs may only claim what the code actually does. When behavior changes,
-  check the docs that describe it.
+  check the docs that describe it. Exception: a document with the status
+  `idea`, `draft`, `shaped`, `not built` or `not written` describes a plan,
+  and says so in its header.
+- Scope is `global`, a component (`api`, `web`) or `<component>/<module>`.
+  See `docs/README.md`.
 
 ## Glossary
 - job: a published position. employer: a company that posts jobs.

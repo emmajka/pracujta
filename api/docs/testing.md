@@ -1,5 +1,7 @@
 # Testing
 
+- Scope: api
+
 How to write unit tests in `api/`. The short rules are in `api/CLAUDE.md` and
 the decision is 0007. When test files exist, follow them. If a test file and
 this guide disagree, the guide wins and the file is fixed.
@@ -55,6 +57,10 @@ this guide disagree, the guide wins and the file is fixed.
   `expected`, so it is independent of the result and a mock expectation can
   share it. A literal, a constant or a table field goes straight into the
   assertion, such as `assert.Equal(t, tt.expected, actual)`.
+- The tests of `x.go` live in `x_test.go`, in the external test package (such
+  as `package usecase_test`). Never split them into several files, whatever
+  their size. A file without logic, or with only unexported helpers that an
+  exported unit in another file uses, has no test file.
 
 ## Names
 - Name a test `Test<Unit>_<Behavior>`. The unit is the function or the use
@@ -85,7 +91,8 @@ this guide disagree, the guide wins and the file is fixed.
   `require.ErrorAs`, never by its text. Only the test of an `Error()` method
   compares text.
 - Use `require` when a failure would make the next line panic or mislead, and
-  `assert` for the rest. Testify takes the expected value first.
+  `assert` for the rest. Testify takes the expected value first, and
+  `testifylint` checks it.
 
 ## Mocks
 - Match exact arguments, except for the context and arguments that do not
@@ -180,6 +187,7 @@ this guide disagree, the guide wins and the file is fixed.
   `synctest.Test`.
 - Fuzz targets are exempt. `-race` can detect data races, not every kind of
   shared state, so keep tests independent.
+- The `paralleltest` and `tparallel` linters check that the calls exist.
 
 ## Determinism and data
 - No sleeps, real time, network or global state, and no dependence on test

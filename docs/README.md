@@ -1,11 +1,41 @@
 # Docs
 
-Index of the project documents. Only documents that exist are listed. When
-you add a document, add one line here.
+Cross-cutting project documents. A document that only one component needs
+lives in that component's own `docs/` folder, such as `api/docs/`. When you
+add a document, add one line to the index below.
 
-- `backlog.md`: deferred work, ideas and open questions, grouped by when.
-- `idempotency.md`: tested design for idempotent job creation. Not built yet.
-- `testing.md`: how to write unit tests in `api/`: what to test, structure,
-  names, tables, errors and mocks.
+## Where does it go
+A document lives at the narrowest scope that contains its subject. If one
+component is its only audience, it goes inside that component. Otherwise it
+goes here.
+
+| It is | It goes to |
+|-------|------------|
+| A rule to follow while coding | `CLAUDE.md`: the root one for global rules, `<component>/CLAUDE.md` for one component |
+| Why we chose something, hard to reverse | `decisions/` |
+| A vague thought, a maybe | `ideas/` |
+| A major capability: scope, flows, open questions | `epics/` (planned, created with the first epic) |
+| How to build one tricky thing | `design/` if it spans components, else `<component>/docs/` |
+| How to write code or tests in a component | `<component>/docs/` |
+| A concrete task, or a question to settle | `backlog.md` |
+| The vision and the order of epics | `roadmap.md` |
+| Market, supply or SEO research | `research/` (planned) |
+
+## Scope
+`global`, a component (`api`, `web`), or `<component>/<module>`, such as
+`api/jobs`. A component is a top-level folder. A module is a unit inside one.
+Decision records, designs, ideas and epics carry a `Scope:` line, because
+their folder does not say it.
+
+## Index
+- `workflow.md`: how work moves from an idea to done, with an exit check per
+  stage.
+- `roadmap.md`: the vision and the order of epics. Not written yet.
+- `backlog.md`: deferred work and open questions.
+- `ideas/`: ideas that are not decided. Read `ideas/README.md` first.
+- `design/idempotency.md`: tested design for idempotent job creation. Not
+  built yet.
 - `decisions/`: decision records (ADRs). Read `decisions/README.md` first.
   Template: `decisions/template.md`.
+- `../api/docs/testing.md`: how to write unit tests in `api/`: what to test,
+  structure, names, tables, errors and mocks.

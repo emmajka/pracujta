@@ -1,16 +1,25 @@
 # Backlog
 
-Work that is deferred, undecided or only an idea. Rules live in `CLAUDE.md`
-files, decisions in `decisions/`. This file holds what is still to do.
+Work that is deferred or undecided. Rules live in `CLAUDE.md` files,
+decisions in `decisions/`, ideas in `ideas/`. This file holds what is still
+to do.
 
 How to use it:
 - Add an entry when we defer something. The owner approves each change.
-- Each entry has a short title, why it matters, where it came from, and a
-  tag: `decide` (needs a discussion first) or `build` (clear enough to do).
-- Move an entry to Done with the commit or PR when it is finished. A decision
-  that comes out of an entry becomes a record in `decisions/`.
-- Entries in Later are numbered from 1 so we can refer to them. A number is
-  only a position: it can change when entries are added, moved or removed.
+- Each entry has a number, a short title, why it matters, where it came
+  from, and a tag: `decide` (needs a discussion first) or `build` (clear
+  enough to do). An entry may name its epic on an `Epic:` line. One that
+  fits a single commit needs none.
+- A number is an ID. Never reuse it, renumber it or delete the entry, so
+  other files can refer to it. Write "entry 17" in prose, never a bare
+  number. The position in the file is the priority.
+- A new entry takes the highest number in the file plus one. Find it with
+  `grep -o '^### [0-9]*' docs/backlog.md | cut -d' ' -f2 | sort -n | tail -1`.
+- Move an entry to Done with the commit or PR when it is finished. Move a
+  dropped one to Dropped with a one-line reason. Both keep their number. A
+  decision that comes out of an entry becomes a record in `decisions/`.
+- When the first entry that is not about `api` is added, add `Scope: api` to
+  every existing entry in the same change. Until then there is no scope line.
 - Keep the text short. Move an entry to GitHub Issues if this file gets
   unwieldy.
 
@@ -35,13 +44,13 @@ Options: remove the unsupported fields so the strict decoder answers 400
 Every request generates a new ID, so a client retry after a timeout or a
 504 creates a second posting. The fix is an `Idempotency-Key` header. It was
 designed and tested, then postponed for the development phase. The design
-is in `idempotency.md`. Build it before production.
+is in `design/idempotency.md`. Build it before production.
 Source: code review 2026-12-08.
 
 ### 3. Write the first unit tests (`build`)
 The approach is settled in 0007: unit tests against mockery mocks, and
-`testing.md` has the style. The domain and use case tests exist. Still to
-write: the handler tests, which cover the status mapping in 0004.
+`api/docs/testing.md` has the style. The domain and use case tests exist.
+Still to write: the handler tests, which cover the status mapping in 0004.
 Source: code review 2026-12-08.
 
 ### 4. Title validation gaps (`build`)
@@ -203,5 +212,9 @@ a real database and waits for entry 17.
 Source: testing discussion 2026-12-09.
 
 ## Done
+
+Nothing yet.
+
+## Dropped
 
 Nothing yet.

@@ -1,12 +1,13 @@
 # Idempotency for creating a job posting
 
-Status: not implemented. Postponed on 2026-12-08 for the development phase.
+- Status: not built
+- Scope: global
+
+Postponed on 2026-12-08 for the development phase.
 Nothing in the code does this yet, so a retried create makes a duplicate
 draft. This file holds the researched and tested design, so it can be built
 later without redoing the work. Build it before production. Related
-backlog entries (by title): "Retried POST creates a duplicate", "Duplicate
-requests can exhaust the pool", "Idempotency keys are never deleted",
-"Frontend rules for create requests and keys", "Edit and list drafts".
+backlog entries: 2, 13, 14, 15 and 16.
 
 ## Problem
 `POST` creates a new posting on every call, and the server cannot tell a
