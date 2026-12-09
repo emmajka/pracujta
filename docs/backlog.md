@@ -242,6 +242,14 @@ cancelled while the commit is in flight, or one that is detached with a
 short timeout.
 Source: docs audit 2026-12-09.
 
+### 23. Legal advice before scaled outreach (`decide`)
+Polish rules for cold email to businesses are unclear: sources conflict on
+whether consent is needed even for B2B, and named work addresses are personal
+data. See `docs/research/marketing.md`. Get a lawyer's opinion before any
+outreach beyond people the owner already knows. Phone, LinkedIn and contact
+forms are not researched.
+Source: marketing research 2026-12-09.
+
 ## Done
 
 Nothing yet.

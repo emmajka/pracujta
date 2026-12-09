@@ -38,6 +38,9 @@ their folder does not say it.
   - `supply.md`: where the first job postings can come from, and the legal
     limits.
   - `seo.md`: Google for Jobs requirements and what competitors publish.
+  - `verification.md`: how to check that an employer is real, and which
+    Polish registers can help.
+  - `marketing.md`: legal limits of outreach, SEO pages, salary reports.
 - `design/idempotency.md`: tested design for idempotent job creation. Not
   built yet.
 - `decisions/`: decision records (ADRs). Read `decisions/README.md` first.
