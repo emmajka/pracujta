@@ -14,7 +14,7 @@ goes here.
 | A rule to follow while coding | `CLAUDE.md`: the root one for global rules, `<component>/CLAUDE.md` for one component |
 | Why we chose something, hard to reverse | `decisions/` |
 | A vague thought, a maybe | `ideas/` |
-| A major capability: scope, flows, open questions | `epics/` (planned, created with the first epic) |
+| A major capability: scope, flows, open questions | `epics/` |
 | How to build one tricky thing | `design/` if it spans components, else `<component>/docs/` |
 | How to write code or tests in a component | `<component>/docs/` |
 | A concrete task, or a question to settle | `backlog.md` |
@@ -44,6 +44,10 @@ their folder does not say it.
   - `verification.md`: how to check that an employer is real, and which
     Polish registers can help.
   - `marketing.md`: legal limits of outreach, SEO pages, salary reports.
+- `epics/`: one file per major capability, with its flows, requirements and
+  open questions.
+  - `job-posting-lifecycle.md`: the journey of a posting from draft to its
+    end, including review and checkout. Draft.
 - `design/idempotency.md`: tested design for idempotent job creation. Not
   built yet.
 - `design/transactions.md`: the parked design for database transactions. Not

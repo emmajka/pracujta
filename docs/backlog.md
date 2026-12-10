@@ -256,6 +256,14 @@ outreach beyond people the owner already knows. Phone, LinkedIn and contact
 forms are not researched.
 Source: marketing research 2026-12-09.
 
+### 24. Invoice per posting for agencies (`decide`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Recruitment agencies or outsourcing firms may post for clients and need a
+separate invoice per posting. A pack gets one invoice. Whether a spent credit
+can carry its own invoice is unverified (tax and KSeF). Decide before packs
+are built.
+Source: payments discussion 2026-12-10.
+
 ## Done
 
 Nothing yet.

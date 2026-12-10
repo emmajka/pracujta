@@ -2,11 +2,11 @@
 
 - Status: draft
 - Scope: global
-- Date: 2026-12-09
+- Date: 2026-12-10
 
 The order of work, as milestones with exit checks. No dates. The reasons are
-in `vision.md`. Epic files are written when an epic is next (see
-`workflow.md`). Until then, the epic names below are the working list.
+in `vision.md`. One epic is written: `epics/job-posting-lifecycle.md`. For
+the others, the names below are the working list.
 
 ## Where we are
 The API can create a job posting as a draft, with a title only
@@ -18,15 +18,19 @@ Invited employers post jobs that the public can see. The owner reviews every
 employer by hand.
 - Employer account and verification: a registration request, automatic
   checks, manual review, trust levels.
-- Job posting lifecycle: create, edit, close, expire, with `pending review`.
-  Required fields include company, location or remote, pay range and expiry.
+- Job posting lifecycle (`epics/job-posting-lifecycle.md`): draft, review,
+  checkout, publish, renew, close, expire. Checkout exists from the start,
+  at price 0 in the free launch, paid with grant credits from a credit
+  ledger. Required fields include company, location or remote, pay range
+  and duration.
 - Public job pages with Google job markup and correct expiry.
 - Admin: a review queue for registration requests and postings.
 - Authentication, idempotent create (entries 12 and 2), deploy, CI, backups,
   monitoring (entry 11).
 
-Exit check: invited employers can register, get approved, post and close a
-job, and the job shows on a public page that Google accepts.
+Exit check: invited employers can register, get approved, publish a job
+through checkout and close it, and the job shows on a public page that
+Google accepts.
 
 ## M2. Public launch, free
 Open to candidates once there are enough live postings. The number is set
@@ -36,19 +40,20 @@ with data from M1.
   per posting, shown to the employer.
 - Saved search with email alerts, double opt-in.
 - Privacy policy, terms, cookie consent.
-- A plan field on postings, set to "free launch", so billing can start later
-  without a migration.
 
 Exit check: a launch checklist (security, backups, monitoring, legal pages,
 load test) is done and the legal questions of entries 21 and 23 are settled.
 
 ## M3. Monetization
 Employers pay after the announced free period.
-- Payments, invoices and e-invoicing, durations and renewals, refunds.
+- Checkout and credits already exist from M1. M3 puts money behind them: a
+  price catalog by duration and quantity, packs and pay now, a payment
+  provider and webhooks, invoices and e-invoicing, renewals charged,
+  refunds and dispute handling.
 - Pricing, with a founding-employer price for early users.
 
-Precondition: the legal facts in entry 21 are known, and a registered
-business exists.
+Precondition: the legal facts in entries 21 and 24 are known, and a
+registered business exists.
 Exit check: the first paying employer, and an invoice that passes the
 current rules.
 
@@ -66,18 +71,21 @@ picked up. Each becomes an epic when picked up.
   counters.
 
 ## Working list of epics
-In the order I would take them. Not yet written as epic files.
+In the order I would take them. Only the lifecycle epic is written.
 1. Employer account and verification.
-2. Job posting lifecycle.
+2. Job posting lifecycle, including checkout and the credit ledger
+   (written).
 3. Admin and moderation.
 4. Public job pages and search.
 5. Apply links and employer counters.
 6. Alerts.
 7. Production readiness: a checklist, not an epic.
-8. Payments.
+8. Payments: catalog, orders, provider, invoices (the money behind
+   checkout).
 
 ## Open items that gate the roadmap
 - Backlog entry 21: pay transparency and e-invoicing rules.
 - Backlog entry 23: legal advice on outreach.
+- Backlog entry 24: invoice per posting for agencies.
 - A registered business, and the GUS register key.
 - The brand name and domain.
