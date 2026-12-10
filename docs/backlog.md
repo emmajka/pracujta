@@ -335,6 +335,16 @@ decoder that comes with an OpenAPI tool (0004). Confirmed in a scratch
 program on 2026-12-10.
 Source: unit test review 2026-12-10.
 
+### 34. Bulk posting: create, submit and publish (`decide`)
+Epic: job-posting-lifecycle
+A trusted employer may want to add or publish many postings at once. Three
+approaches are written in `ideas/bulk-posting.md`. None is chosen. Come back
+to this while the lifecycle API is designed, before idempotency (entry 2),
+transactions (entry 27), the caps and checkout are fixed, because each of
+them shapes what bulk can be. Decide it together with open question 2 of the
+epic (all or nothing) and entry 31 (Google quota).
+Source: bulk posting discussion 2026-12-10.
+
 ## Done
 
 ### 3. Write the first unit tests (`build`)

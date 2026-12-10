@@ -169,7 +169,9 @@ into the same checkout.
   (`../ideas/subscriptions-and-postpaid-billing.md`).
 - Agency accounts that post for client companies
   (`../ideas/agency-accounts.md`).
-- Creating many postings at once (`../ideas/employer-authorized-import.md`).
+- Importing postings from a careers page or feed
+  (`../ideas/employer-authorized-import.md`). Bulk creation and submit: open
+  question 17.
 
 ## Open questions
 1. Editing a published posting: proposed in `../design/job-posting-storage.md`
@@ -200,13 +202,17 @@ into the same checkout.
     This belongs with the employer verification epic.
 16. Draft deletion: hard delete when never submitted, or keep a record? The
     draft cap and the published cap values.
+17. Bulk creation and submit for trusted employers. Three approaches are in
+    `../ideas/bulk-posting.md`, none chosen (backlog entry 34). Proposed:
+    design create, submit and checkout so that none of the three is blocked,
+    for example per-item idempotency and set-based transitions.
 
 ## Stories
 Written when the owner approves the shape.
 
 ## Related
 `../vision.md`, `../roadmap.md`, `../design/job-posting-storage.md`,
-`../research/payments.md`, backlog entries 21, 24 and 26 to 31, and
+`../research/payments.md`, backlog entries 21, 24, 26 to 31 and 34, and
 `../design/transactions.md`. The lifecycle needs a state change and its log
 entry to commit together, which is one of the triggers for reviving it
 (entry 27).
