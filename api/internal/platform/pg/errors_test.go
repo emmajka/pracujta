@@ -23,6 +23,55 @@ func isUnavailable(err error) bool {
 	return ok && u.Unavailable()
 }
 
+func TestIsUniqueViolation(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		err      error
+		expected bool
+	}{
+		{
+			name:     "same constraint",
+			err:      &pgconn.PgError{Code: "23505", ConstraintName: "job_postings_public_id_key"},
+			expected: true,
+		},
+		{
+			name:     "same constraint wrapped",
+			err:      fmt.Errorf("insert: %w", &pgconn.PgError{Code: "23505", ConstraintName: "job_postings_public_id_key"}),
+			expected: true,
+		},
+		{
+			name:     "other constraint",
+			err:      &pgconn.PgError{Code: "23505", ConstraintName: "job_postings_pkey"},
+			expected: false,
+		},
+		{
+			name:     "no constraint name",
+			err:      &pgconn.PgError{Code: "23505"},
+			expected: false,
+		},
+		{
+			name:     "same name but another error code",
+			err:      &pgconn.PgError{Code: "23503", ConstraintName: "job_postings_public_id_key"},
+			expected: false,
+		},
+		{name: "plain error", err: errors.New("boom"), expected: false},
+		{name: "no error", err: nil, expected: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual := pg.IsUniqueViolation(tt.err, "job_postings_public_id_key")
+
+			// Then
+			assert.Equal(t, tt.expected, actual)
+		})
+	}
+}
+
 func TestWrapError_MarksAFailedConnectionAsUnavailable(t *testing.T) {
 	t.Parallel()
 

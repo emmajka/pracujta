@@ -192,7 +192,13 @@ Source: idempotency design discussion 2026-12-08.
   entry 6.
 - The cases for `job_posting_repo.go` and `pg.NewPool`, which only a real
   database can show: `Create` stores a posting. A duplicate `public_id` returns
-  `out.ErrPublicIDTaken`. A duplicate `id` is an error but not that one. A bad
+  `out.ErrPublicIDTaken`, which also guards `publicIDConstraint` in the repo
+  against a renamed constraint. A duplicate `id` is an error but not that one.
+  A row that breaks both: PostgreSQL 18.0 and 19.0 reported
+  `job_postings_pkey`, so `Create` returned a plain error and the use case did
+  not retry. The docs do not say which violation comes first, so pin only the
+  invariant: an error, no second row stored, and not an unavailable error.
+  Either result ends in an error, because a retry reuses the same `id`. A bad
   status is rejected by the `CHECK`. `NewPool` sets the statement timeout. The
   transaction cases are listed in `design/transactions.md`.
 - Wiring tests of `routes()` with the real stack, including the idempotency

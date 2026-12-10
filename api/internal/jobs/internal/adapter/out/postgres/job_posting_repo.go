@@ -13,6 +13,10 @@ import (
 
 var _ out.JobPostingRepo = (*JobPostingRepo)(nil)
 
+// publicIDConstraint is the unique constraint on job_postings.public_id. It is
+// named in the migration, so the name here must match it.
+const publicIDConstraint = "job_postings_public_id_key"
+
 type JobPostingRepo struct {
 	pool *pgxpool.Pool
 }
@@ -22,21 +26,24 @@ func NewJobPostingRepo(pool *pgxpool.Pool) *JobPostingRepo {
 }
 
 func (r *JobPostingRepo) Create(ctx context.Context, posting domain.JobPosting) error {
-	// Only a public ID conflict is skipped. Any other conflict stays an error.
 	const query = `
 		INSERT INTO jobs.job_postings (id, public_id, title, status)
-		VALUES ($1, $2, $3, $4)
-		ON CONFLICT (public_id) DO NOTHING`
+		VALUES ($1, $2, $3, $4)`
 
-	tag, err := r.pool.Exec(
+	_, err := r.pool.Exec(
 		ctx, query,
 		string(posting.ID), string(posting.PublicID), posting.Title, string(posting.Status),
 	)
+	// Only a broken public ID constraint means a retry with a new ID can work.
+	// Any other violation, such as a duplicate id, stays a plain error. A row
+	// that breaks both constraints returns the primary key error, because
+	// PostgreSQL reported that one first (observed on 18 and 19, not
+	// documented). Either way the result is an error.
+	if pg.IsUniqueViolation(err, publicIDConstraint) {
+		return fmt.Errorf("insert job posting: %w", out.ErrPublicIDTaken)
+	}
 	if err != nil {
 		return fmt.Errorf("insert job posting: %w", pg.WrapError(err))
-	}
-	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("insert job posting: %w", out.ErrPublicIDTaken)
 	}
 
 	return nil

@@ -53,6 +53,16 @@ claim and the posting insert must commit together.
   cancellation (`context.WithoutCancel`) and a 5 second timeout. After a
   successful commit it does nothing, and it also runs on a panic.
 
+## Insert conflicts
+`JobPostingRepo.Create` is a plain `INSERT`. It detects a public ID collision
+by the error: code 23505 and the constraint name `job_postings_public_id_key`.
+A failed statement aborts the surrounding transaction in PostgreSQL, so when
+a use case calls `Create` inside `InTx`, a collision poisons the transaction
+and the retry loop cannot continue in it. Use a savepoint around the insert,
+or go back to `ON CONFLICT (public_id) DO NOTHING` and check `RowsAffected`.
+The conflict target names one constraint, so any other violation still
+raises an error.
+
 ## Cross-module calls
 A call to another module inside `InTx` takes a second pool connection when
 that module has its own `Database`. Under load many requests could each hold
