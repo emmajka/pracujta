@@ -191,7 +191,7 @@ Source: idempotency design discussion 2026-12-08.
   `design/transactions.md`. The Postgres version to test against depends on
   entry 6.
 - The cases for `job_posting_repo.go` and `pg.NewPool`, which only a real
-  database can show: `Save` stores a posting. A duplicate `public_id` returns
+  database can show: `Create` stores a posting. A duplicate `public_id` returns
   `out.ErrPublicIDTaken`. A duplicate `id` is an error but not that one. A bad
   status is rejected by the `CHECK`. `NewPool` sets the statement timeout. The
   transaction cases are listed in `design/transactions.md`.
