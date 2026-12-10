@@ -72,10 +72,12 @@ comparing with the saved row would break after the posting is edited.
 
 Concurrency: a second claim of the same key waits for the first transaction
 to end. If the first commits, the claim affects zero rows and the second
-request replays. If the first aborts, the second claims the key itself. Each
-conflict statement has one target, so a result of zero rows always means the
-same thing. The primary key collision of a posting stays an error and is
-not retried.
+request replays. If the first aborts, the second claims the key itself. The
+key claim has one conflict target, so zero rows always means the same thing.
+The posting insert is a plain `INSERT`: the repo recognizes a public ID
+collision by its constraint name, and a failed insert aborts the transaction
+(see `transactions.md`, "Insert conflicts"). The primary key collision of a
+posting stays an error and is not retried.
 
 Code to add:
 - Domain: an `IdempotencyKey` type with its check, the fingerprint
@@ -126,7 +128,9 @@ Code to add:
 
 ## What was tested
 A scratch implementation of plan A ran against a throwaway PostgreSQL 19,
-through the real handler. It was not kept in the repo. All of these passed,
+through the real handler. It was not kept in the repo. Its posting insert
+used `ON CONFLICT (public_id) DO NOTHING`, and `Create` is a plain `INSERT`
+now, so rerun the collision cases when this is built. All of these passed,
 also five repeats with the race detector:
 - A new key creates one posting and one key, and answers 201.
 - The same key and content replays the same ID and body, with no new row.

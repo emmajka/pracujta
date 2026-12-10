@@ -10,6 +10,7 @@ import (
 
 	"pracujta/internal/jobs/internal/app/port/in"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/platform/errs"
 )
 
 // maxBodyBytes limits the request body to 1 MiB.
@@ -54,7 +55,7 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 		if errors.Is(err, context.Canceled) {
 			return
 		}
-		if domain.IsUnavailable(err) {
+		if errors.Is(err, errs.ErrUnavailable) {
 			slog.WarnContext(r.Context(), "create job posting unavailable", "error", err)
 			http.Error(w, "service unavailable", http.StatusServiceUnavailable)
 

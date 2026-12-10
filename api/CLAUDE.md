@@ -20,20 +20,30 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - Adapters either implement an outbound port (database, email, another
   module) or call an inbound port (HTTP). An adapter never imports `usecase`.
 - Dependencies point inward: `domain` imports nothing, ports import
-  `domain`, `usecase` imports ports and `domain`, adapters import ports and
-  `domain`.
+  `domain`, `usecase` imports ports and `domain`, adapters import ports,
+  `domain` and `platform`.
 - A port needed by several use cases is defined once. Do not add a port
   before it is needed.
 - Errors live in `domain` by default. Driven adapters translate outside
   errors (such as a database's "no rows") into domain errors, and driving
   adapters map domain errors to responses. An error that exists only for a
   port's contract may live in that port's package. This should be rare.
-- A driven adapter or platform helper marks an error as unavailable only
-  when it could not reach its dependency and so changed nothing. The error
-  has an `Unavailable() bool` method that returns true, and the module's
-  `domain.IsUnavailable` checks for it. Any other failure stays a plain
-  wrapped error. The repo does not log. A repo passes every database error
-  through `pg.WrapError`, which marks a failed connection as unavailable.
+- One exception to the rule above: `errs.ErrUnavailable`, in `platform/errs`,
+  says a dependency could not be reached. It is technical and cross-cutting,
+  so every module shares it. A driven adapter or platform helper returns
+  `errs.Unavailable(reason, err)` only when the connection failed and so
+  nothing was changed. A call that timed out after the request was sent may
+  have changed something and never carries it. The handler checks it with
+  `errors.Is`.
+- `errs.Unavailable` prints only the reason, so the reason must be safe to
+  log: no user, database name, password, URL or token. The cause stays in the
+  chain for `errors.Is`, `errors.As` and a debugger, and is never printed.
+  Any other failure stays a plain wrapped error. The repo does not log. A repo
+  passes every database error through `pg.WrapError`, which marks a failed
+  connection as unavailable.
+- `platform/errs` is only for technical errors that two or more modules
+  share, one file per error. A module's own business errors stay in its
+  `domain`.
 - `cmd/server` builds each database pool with `pg.NewPool` and passes it to
   the module's public face. A module never builds infrastructure itself. A
   second module that needs its own pool gets its own, built the same way.
@@ -81,8 +91,8 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   types.
 - Validation rules live in `domain`. The HTTP layer only decodes and maps.
 - Malformed requests return 400, a body over the limit 413, and a broken
-  domain rule 422 with a list of `{field, code}`. An unavailable error
-  returns 503, because nothing was saved. A deadline returns 504, and the
+  domain rule 422 with a list of `{field, code}`. `errs.ErrUnavailable` returns
+  503, because nothing was saved. A deadline returns 504, and the
   outcome is unknown. Any other error returns 500.
 - `platform/httpserver` builds the server and runs it with graceful
   shutdown. Middleware for every route lives in

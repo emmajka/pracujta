@@ -49,8 +49,8 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
     design work, and before creating, changing or relying on a decision.
   - `docs/research/`: sourced research, one file per topic. The list is in
     `docs/README.md`. Read only the file relevant to the task.
-  - Planned: `docs/epics/` (one file per major capability, created with the
-    first one).
+  - `docs/epics/`: one file per major capability. The list is in
+    `docs/README.md`.
 - A component keeps the documents only it needs in its own `docs/` folder,
   such as `api/docs/testing.md`.
 - Only `api/` and `docs/` are in scope for now.

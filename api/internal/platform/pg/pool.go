@@ -15,7 +15,7 @@ const (
 )
 
 // statementTimeout stops queries that outlive a cancelled request. It must
-// stay above the request deadline in cmd/server.
+// stay above the request deadline in platform/httpserver.
 const statementTimeout = 15 * time.Second
 
 // NewPool connects to PostgreSQL with connect and statement timeouts

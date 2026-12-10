@@ -47,12 +47,6 @@ designed and tested, then postponed for the development phase. The design
 is in `design/idempotency.md`. Build it before production.
 Source: code review 2026-12-08.
 
-### 3. Write the first unit tests (`build`)
-The approach is settled in 0007: unit tests against mockery mocks, and
-`api/docs/testing.md` has the style. The domain and use case tests exist.
-Still to write: the handler tests, which cover the status mapping in 0004.
-Source: code review 2026-12-08.
-
 ### 4. Title validation gaps (`build`)
 `domain.NewDraft` accepts a NUL character, control characters and newlines,
 bidirectional override characters, and a title made only of zero-width
@@ -96,13 +90,10 @@ Source: code review 2026-12-08.
 - `Run` logs "server starting" before the listener is bound.
 - `HTTP_HOST` defaults to `127.0.0.1`. A container needs `0.0.0.0`, and
   `.env.example` does not say so.
-- The warning log for an unavailable error includes the pgx connect error, which
-  names the database user, name and host.
 - `domain.JobPostingID(id)` is an unchecked conversion in the use case.
 - The use case generates the UUID and the public ID before it validates the
   title.
 - `gosec` rule G115 is excluded for the whole repo.
-- `trackingWriter` hides `http.Flusher`. Use `http.NewResponseController`.
 - `PanicRecovery` does not track `Flush`. A handler that flushes through
   `http.NewResponseController` before its first write and then panics gets
   status 200 with the body `internal error`, not an aborted connection. A
@@ -220,14 +211,6 @@ for the first, mutation testing (gremlins) for the second, and a CI step that
 runs `make mocks` and fails on a diff for the third (needs entry 11).
 Source: testing discussion 2026-12-08.
 
-### 20. Unit tests for platform code (`build`)
-The platform packages have logic and no tests, and none of it needs a mock:
-the panic recovery and request deadline middlewares with `trackingWriter`,
-the UUID and public ID generators, and `logger.New`. They get direct unit
-tests (`httptest` with a stub handler for the middlewares). `pg.NewPool` needs
-a real database and waits for entry 17.
-Source: testing discussion 2026-12-09.
-
 ### 21. Verify the Polish legal obligations (`decide`)
 Unverified: what Polish law requires of a job board today. Research on
 2026-12-09 found conflicting sources:
@@ -239,13 +222,6 @@ Unverified: what Polish law requires of a job board today. Research on
 - Retention of candidate data under UODO guidance: not found.
 Get each from the official source or a lawyer before the first epic that
 depends on it (job posting lifecycle, payments, applications).
-Source: docs audit 2026-12-09.
-
-### 22. Context passed to the transaction commit (`decide`)
-`platform/pg/db.go` has `// FIXME: is correct ctx used?` on `tx.Commit(ctx)`.
-Decide whether the commit should use the request context, which can be
-cancelled while the commit is in flight, or one that is detached with a
-short timeout.
 Source: docs audit 2026-12-09.
 
 ### 23. Legal advice before scaled outreach (`decide`)
@@ -264,10 +240,26 @@ can carry its own invoice is unverified (tax and KSeF). Decide before packs
 are built.
 Source: payments discussion 2026-12-10.
 
+### 25. A body over the limit can answer 400 (`decide`)
+A valid JSON object followed by more than 1 MiB of extra bytes returns 400,
+not 413. The size limit trips on the handler's second `Decode`, which treats
+every error except EOF as a bad body. `api/CLAUDE.md` says a body over the
+limit returns 413. Options: answer 413 when that second error is a
+`*http.MaxBytesError` (with a test), or document the edge. Confirmed in a
+scratch program outside the repo.
+Source: docs audit 2026-12-10.
+
 ## Done
 
-Nothing yet.
+### 3. Write the first unit tests (`build`)
+Done in `5edbb21` (handler tests). The domain and use case tests came before.
+
+### 20. Unit tests for platform code (`build`)
+Done in `5cb77ec`: the middlewares, the generators, `logger.New` and the
+server. `pg.NewPool` needs a real database and waits for entry 17.
 
 ## Dropped
 
-Nothing yet.
+### 22. Context passed to the transaction commit (`decide`)
+Transactions are parked (0008) and `platform/pg/db.go` is gone. The question
+lives on in `design/transactions.md`, under "Which context is used where".

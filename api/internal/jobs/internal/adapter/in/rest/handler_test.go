@@ -16,6 +16,7 @@ import (
 	"pracujta/internal/jobs/internal/app/port/in"
 	portinMocks "pracujta/internal/jobs/internal/app/port/in/mocks"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/platform/errs"
 )
 
 const (
@@ -24,13 +25,6 @@ const (
 	// never reach a response.
 	handlerLeakMarker = "secret-host"
 )
-
-// handlerUnavailableError is a dependency error that reports itself as
-// unavailable, like a failed database connection.
-type handlerUnavailableError struct{}
-
-func (handlerUnavailableError) Error() string     { return "dependency unreachable" }
-func (handlerUnavailableError) Unavailable() bool { return true }
 
 type handlerTest struct {
 	createJobPostingUseCaseMock *portinMocks.CreateJobPostingUseCase
@@ -292,13 +286,13 @@ func TestHandler_CreateJobPosting_MapsUseCaseErrorToStatus(t *testing.T) {
 		err      error
 		expected int
 	}{
-		{name: "unavailable", err: handlerUnavailableError{}, expected: 503},
-		{name: "wrapped unavailable", err: fmt.Errorf("save: %w", handlerUnavailableError{}), expected: 503},
+		{name: "unavailable", err: errs.ErrUnavailable, expected: 503},
+		{name: "wrapped unavailable", err: fmt.Errorf("save: %w", errs.ErrUnavailable), expected: 503},
 		{name: "deadline exceeded", err: context.DeadlineExceeded, expected: 504},
 		{name: "wrapped deadline exceeded", err: fmt.Errorf("save: %w", context.DeadlineExceeded), expected: 504},
 		{
 			name:     "unavailable wins over deadline exceeded",
-			err:      errors.Join(handlerUnavailableError{}, context.DeadlineExceeded),
+			err:      errors.Join(errs.ErrUnavailable, context.DeadlineExceeded),
 			expected: 503,
 		},
 		{name: "other error", err: errors.New("boom"), expected: 500},
@@ -331,7 +325,7 @@ func TestHandler_CreateJobPosting_WritesNothingWhenCanceled(t *testing.T) {
 	}{
 		{name: "canceled", err: context.Canceled},
 		{name: "wrapped canceled", err: fmt.Errorf("save: %w", context.Canceled)},
-		{name: "canceled wins over unavailable", err: errors.Join(handlerUnavailableError{}, context.Canceled)},
+		{name: "canceled wins over unavailable", err: errors.Join(errs.ErrUnavailable, context.Canceled)},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -361,7 +355,7 @@ func TestHandler_CreateJobPosting_DoesNotLeakErrorDetails(t *testing.T) {
 		name string
 		err  error
 	}{
-		{name: "unavailable", err: fmt.Errorf("%s: %w", handlerLeakMarker, handlerUnavailableError{})},
+		{name: "unavailable", err: fmt.Errorf("%s: %w", handlerLeakMarker, errs.ErrUnavailable)},
 		{name: "deadline exceeded", err: fmt.Errorf("%s: %w", handlerLeakMarker, context.DeadlineExceeded)},
 		{name: "other error", err: errors.New(handlerLeakMarker + " refused")},
 	}

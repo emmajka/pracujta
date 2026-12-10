@@ -11,17 +11,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"pracujta/internal/platform/errs"
 	"pracujta/internal/platform/pg"
 )
-
-func isUnavailable(err error) bool {
-	u, ok := errors.AsType[interface {
-		error
-		Unavailable() bool
-	}](err)
-
-	return ok && u.Unavailable()
-}
 
 func TestIsUniqueViolation(t *testing.T) {
 	t.Parallel()
@@ -86,8 +78,15 @@ func TestWrapError_MarksAFailedConnectionAsUnavailable(t *testing.T) {
 	actual := pg.WrapError(fmt.Errorf("insert: %w", dialErr))
 
 	// Then
-	assert.True(t, isUnavailable(actual))
+	require.ErrorIs(t, actual, errs.ErrUnavailable)
 	require.ErrorIs(t, actual, dialErr)
+	connErr, ok := errors.AsType[*pgconn.ConnectError](actual)
+	require.True(t, ok, "the full error stays reachable")
+	assert.Equal(t, "user", connErr.Config.User)
+	// The text is what gets logged: the host stays, the user and name go.
+	assert.Contains(t, actual.Error(), "127.0.0.1:1")
+	assert.NotContains(t, actual.Error(), "user=")
+	assert.NotContains(t, actual.Error(), "database=")
 }
 
 func TestWrapError_ReturnsOtherErrorsUnchanged(t *testing.T) {
@@ -112,7 +111,7 @@ func TestWrapError_ReturnsOtherErrorsUnchanged(t *testing.T) {
 
 			// Then
 			assert.Equal(t, tt.err, actual)
-			assert.False(t, isUnavailable(actual))
+			assert.NotErrorIs(t, actual, errs.ErrUnavailable)
 		})
 	}
 }
