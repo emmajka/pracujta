@@ -206,13 +206,15 @@ into the same checkout.
     `../ideas/bulk-posting.md`, none chosen (backlog entry 34). Proposed:
     design create, submit and checkout so that none of the three is blocked,
     for example per-item idempotency and set-based transitions.
+18. Add-ons (boosts, extra locations): separate catalog items with a kind,
+    or tiers? Backlog entry 36.
 
 ## Stories
 Written when the owner approves the shape.
 
 ## Related
 `../vision.md`, `../roadmap.md`, `../design/job-posting-storage.md`,
-`../research/payments.md`, backlog entries 21, 24, 26 to 31 and 34, and
+`../research/payments.md`, backlog entries 21, 24, 26 to 31, 34 and 36, and
 `../design/transactions.md`. The lifecycle needs a state change and its log
 entry to commit together, which is one of the triggers for reviving it
 (entry 27).

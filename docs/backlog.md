@@ -225,7 +225,10 @@ Unverified: what Polish law requires of a job board today. Research on
 2026-12-09 found conflicting sources:
 - Pay transparency: the main law is still a draft and its 7 June 2026
   deadline was missed. Labour Code changes for hiring are reported in force
-  since 24 December 2025, but sources disagree on dates and scope.
+  since 24 December 2025, but sources disagree on dates and scope. Secondary
+  sources (2026-12-10): the duty is the employer's, with pay in the ad or
+  before the interview if the ad has none, so pay in the ad may be a product
+  choice (`research/revenue.md`).
 - KSeF e-invoicing: reported mandatory for domestic B2B since 1 February 2026
   (large taxpayers) and 1 April 2026 (others). Penalty dates conflict.
 - Retention of candidate data under UODO guidance: not found.
@@ -235,6 +238,12 @@ Unverified: what Polish law requires of a job board today. Research on
   refund rights under the payment services law.
 - Retention of posting history snapshots and the contact data in them (see
   `design/job-posting-storage.md`).
+- Employment agency rules (added 2026-12-10): whether a board that only
+  publishes ads is an agency under the 2025 labour market act, and whether
+  fees from candidates are barred. It matters for any candidate-paid or
+  recruiting service.
+- EU platform rules: the DSA Article 19 exemption and the hosting duties
+  that stay, cookie rules for ads, and consent for CV search products.
 Get each from the official source or a lawyer before the first epic that
 depends on it (job posting lifecycle, payments, applications).
 Source: docs audit 2026-12-09, payments and storage discussions 2026-12-10.
@@ -360,6 +369,25 @@ wait in review. Decide whether a `new` employer may create drafts and submit
 before the owner's review, or must wait. It shapes the registration flow and
 the lifecycle epic.
 Source: accounts discussion 2026-12-10.
+
+### 36. Add-ons and tiers in the price catalog (`decide`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+The catalog is duration times quantity. Competitors also sell tiers with
+extra locations and boosts (`research/market.md`). Adding them later changes
+the catalog and the meaning of a credit. Proposed: a credit stays one
+posting, and add-ons are separate catalog items with a `kind`, spent on a
+posting. Decide before the catalog is built.
+Source: revenue discussion 2026-12-10.
+
+### 37. Revenue beyond postings: when to pick it up (`decide`)
+Analysis is in `research/revenue.md`. Nothing is planned. Revisit after the
+first paying employers: add-ons and a subscription
+(`ideas/subscriptions-and-postpaid-billing.md`). When posting data exists: a
+sponsored pay report. When traffic exists: click billing and ads. Parked: an
+ATS and a CV database (GDPR, size). Proposed to reject: fees from candidates
+and recruiting services, unless the legal questions in entry 21 say it is
+safe.
+Source: revenue discussion 2026-12-10.
 
 ## Done
 

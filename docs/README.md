@@ -20,7 +20,7 @@ goes here.
 | A concrete task, or a question to settle | `backlog.md` |
 | Why we build this, for whom, what we bet on | `vision.md` |
 | The order of work, as milestones and epics | `roadmap.md` |
-| Sourced research: market, supply, SEO, verification, marketing, payments | `research/` |
+| Sourced research: market, supply, SEO, verification, marketing, payments, revenue | `research/` |
 
 ## Scope
 `global`, a component (`api`, `web`), or `<component>/<module>`, such as
@@ -46,6 +46,8 @@ their folder does not say it.
   - `marketing.md`: legal limits of outreach, SEO pages, salary reports.
   - `payments.md`: how competitors take payment, which methods the payer can
     reverse, and what that means for checkout.
+  - `revenue.md`: how job boards earn, what limits each option in Poland and
+    the EU, and what it means for the catalog.
 - `epics/`: one file per major capability, with its flows, requirements and
   open questions.
   - `job-posting-lifecycle.md`: the journey of a posting from draft to its

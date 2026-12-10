@@ -73,6 +73,8 @@ published.
 - AI features, for now.
 - CV storage and on-site applications in the first version.
 - A freelance and small jobs marketplace in the first version.
+- Fees from candidates, and recruiting services such as placement or
+  headhunting.
 - The medicine and veterinary domains in the first version. The design only
   keeps them possible.
 - Reviews of companies. A possible later idea about the application process
