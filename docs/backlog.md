@@ -124,6 +124,9 @@ Source: code review 2026-12-08.
 ### 12. Authentication (`decide`)
 Approach not chosen. The principle is in `api/CLAUDE.md`: authentication runs
 before the handler, and the use case decides whether the caller may act.
+The model is in `design/accounts-and-roles.md`. This entry stays about the
+sign-in method: build, managed provider or self-hosted provider, and sessions
+or tokens.
 
 ### 13. Duplicate requests can exhaust the pool (`build`, high impact)
 Once idempotency exists (entry 2), a request whose key is being created by
@@ -291,7 +294,9 @@ over `payments`, a minor point); module communication (direct calls through
 public interfaces, in-process events for side effects, no outbox until a
 flow needs guaranteed delivery); an admin module that composes other
 modules' public interfaces, with authorization checked in the use case by
-actor and role. Entry 18 covers the rules that are not enforced.
+actor and role; the login identity kept apart from employer, candidate and
+staff capacities, with roles on memberships (`design/accounts-and-roles.md`).
+Entry 18 covers the rules that are not enforced.
 Source: lifecycle discussions 2026-12-09 and 2026-12-10.
 
 ### 30. Background jobs and employer emails (`decide`)
@@ -344,6 +349,14 @@ transactions (entry 27), the caps and checkout are fixed, because each of
 them shapes what bulk can be. Decide it together with open question 2 of the
 epic (all or nothing) and entry 31 (Google quota).
 Source: bulk posting discussion 2026-12-10.
+
+### 35. May a new employer draft before the manual review? (`decide`)
+`vision.md` says only verified employers post, and the owner reviews each
+employer by hand. `research/verification.md` says a new employer's postings
+wait in review. Decide whether a `new` employer may create drafts and submit
+before the owner's review, or must wait. It shapes the registration flow and
+the lifecycle epic.
+Source: accounts discussion 2026-12-10.
 
 ## Done
 

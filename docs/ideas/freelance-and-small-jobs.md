@@ -21,3 +21,7 @@ Open questions:
 - Whether we ever take payments. The lean is no.
 - The legal and tax status of people who post without a business.
 - Whether it is a section of the same site or a separate product.
+- Whether a freelance section makes us an online platform under DSA Article
+  30. It would need ID copies, payment details and checks of traders, kept
+  six months after the contract. Not verified. See
+  `../design/accounts-and-roles.md`.

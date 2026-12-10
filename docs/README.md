@@ -56,6 +56,8 @@ their folder does not say it.
   built yet.
 - `design/transactions.md`: the parked design for database transactions. Not
   built.
+- `design/accounts-and-roles.md`: users, employers and roles. Not built,
+  proposals only.
 - `decisions/`: decision records (ADRs). Read `decisions/README.md` first.
   Template: `decisions/template.md`.
 - `../api/docs/testing.md`: how to write unit tests in `api/`: what to test,

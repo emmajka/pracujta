@@ -72,6 +72,7 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
 - job: a published position. employer: a company that posts jobs.
 - candidate: a person who applies. application: one candidate's submission
   to one job.
+- user: a person who can sign in. member: a user's role at one employer.
 
 ## Context
 - Polish market. Candidate data (CVs) is personal data under GDPR.
