@@ -42,12 +42,31 @@ Run them from `api/`.
 |---|---|
 | `make build` | Builds the server into `api/server`. |
 | `make run` | Loads `.env` and starts the server. |
-| `make test` | Runs the tests with `-race` and `-shuffle=on`. |
-| `make vet` | Runs `go vet`. |
-| `make lint` | Runs `golangci-lint`. |
-| `make check` | Builds, vets, lints and tests, in that order. |
+| `make test` | Runs the unit tests with `-race` and `-shuffle=on`. |
+| `make test-integration` | Runs all tests, including the integration tests, see Integration tests. |
+| `make vet` | Runs `go vet`, also over the integration tests. |
+| `make lint` | Runs `golangci-lint`, also over the integration tests. |
+| `make check` | Builds, vets, lints and runs the unit tests, in that order. |
 | `make mocks` | Regenerates the mocks, see Mocks. |
 | `make migration name=<name>` | Creates a migration, see Database migrations. |
+
+## Integration tests
+Tests of the database adapters run against a real PostgreSQL, per 0009. They
+carry the build tag `integration`, so `go test ./...` and `make test` skip
+them, and `make check` only compiles and lints them.
+```bash
+make test-integration
+```
+The target starts a disposable PostgreSQL from `docker-compose.yml` (profile
+`test`, port 5433) and runs every test. Each test gets its own database,
+cloned from a template with the migrations. Pick the version with
+`PG_TEST_VERSION=18 make test-integration` (the default is 19). Stop the test
+database with `docker compose --profile test down`.
+
+To use another server, such as a service container in CI, set
+`TEST_DATABASE_URL` to a superuser URL. The target then does not start
+Docker. If your editor greys out the test files, add the build tag
+`integration` to its settings.
 
 ## Mocks
 mockery generates mocks of the ports, per 0007. After you change a port,

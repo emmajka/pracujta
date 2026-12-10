@@ -1,7 +1,9 @@
-# Local development database and migrations.
-# The credentials are for local use only.
-# Connection URL:
+# Local development database and migrations, and a database for the
+# integration tests (profile test). The credentials are for local use only.
+# Connection URL of the development database:
 #   postgres://pracujta:pracujta@127.0.0.1:5432/pracujta?sslmode=disable
+# Connection URL of the test database:
+#   postgres://postgres:postgres@127.0.0.1:5433/postgres?sslmode=disable
 services:
   postgres:
     image: postgres:19
@@ -19,6 +21,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # The integration tests create and drop databases here, so it needs a
+  # superuser. It keeps no data and skips fsync, because it is disposable.
+  postgres-test:
+    profiles: ["test"]
+    image: postgres:${PG_TEST_VERSION:-19}
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:5433:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
 
   migrate-jobs:
     image: ghcr.io/pressly/goose:v3.30.2

@@ -2,9 +2,18 @@
 
 - Scope: api
 
-How to write unit tests in `api/`. The short rules are in `api/CLAUDE.md` and
-the decision is 0007. When test files exist, follow them. If a test file and
-this guide disagree, the guide wins and the file is fixed.
+How to write tests in `api/`: unit tests, and tests of database adapters
+against a real PostgreSQL. The short rules are in `api/CLAUDE.md` and the
+decisions are 0007 and 0009. When test files exist, follow them. If a test
+file and this guide disagree, the guide wins and the file is fixed.
+
+## Where tests live
+| Kind | Where | Why |
+|---|---|---|
+| Unit | next to the code, `x_test.go` | The Go convention. |
+| Adapter, real database | next to the adapter, `x_integration_test.go` | It needs the module's `internal` packages, which a root test directory cannot import. |
+| Module component (public face, HTTP, database) | next to the public face, such as `internal/jobs/jobs_test.go` | It moves with the module. No rules yet. |
+| System black box (routes, contract, end to end) | a root `api/tests/` directory | Only public faces are visible there. No rules yet. |
 
 ## What to test
 - For each unit: the normal path, each error it can return or translate, and
@@ -60,7 +69,9 @@ this guide disagree, the guide wins and the file is fixed.
 - The tests of `x.go` live in `x_test.go`, in the external test package (such
   as `package usecase_test`). Never split them into several files, whatever
   their size. A file without logic, or with only unexported helpers that an
-  exported unit in another file uses, has no test file.
+  exported unit in another file uses, has no test file. The one exception is
+  `x_integration_test.go` for the tests of the same unit against a real
+  database (see Integration tests).
 - A package may have one `export_test.go` in the package itself (`package
   pg`, not `pg_test`). It holds only exported aliases or one-line wrappers of
   unexported names that an external test needs, with no logic and no tests.
@@ -192,11 +203,39 @@ this guide disagree, the guide wins and the file is fixed.
 - The `paralleltest` and `tparallel` linters check that the calls exist.
 
 ## Determinism and data
-- No sleeps, real time, network or global state, and no dependence on test
-  order, because the tests run shuffled. Use `testing/synctest` for code that
-  depends on time, and the generator ports for random values.
+- No sleeps, real time, network (unit tests only, see Integration tests) or
+  global state, and no dependence on test order, because the tests run
+  shuffled. Use `testing/synctest` for code that depends on time, and the
+  generator ports for random values.
 - Test data is invented. Never use real candidate data (names, emails, phone
   numbers, CVs): it is personal data under GDPR.
+
+## Integration tests
+For a database adapter, per 0009. They test what a mock cannot show: the SQL,
+the constraint names the code relies on, the migrations and the database's own
+rules.
+- What to test: each method stores what it should, text that must come back
+  unchanged, each constraint it translates into an error (and one that it must
+  not translate, checked by constraint name), a `CHECK` rule, a context that
+  ended (never reported as unavailable), and a race the code relies on, such
+  as two creates of the same public ID. Never business logic, which belongs
+  in a use case unit test.
+- File: `x_integration_test.go` beside `x.go`, in the external package, and
+  its first line is `//go:build integration`. A case that needs no database,
+  such as a dead pool, stays in `x_test.go` so `go test` runs it.
+- Run: `make test-integration`. `go test ./...` and `make test` do not compile
+  these files. `make check` vets and lints them with the tag but does not run
+  them. A missing database fails the run, it never skips.
+- Database: one per test, cloned from a template that holds the migrations
+  (pgdbtemplate). The adapter's own test file has the `TestMain` that builds
+  the template, a setup constructor named after the unit, and the cleanup.
+  Never the development database. The URL comes from `TEST_DATABASE_URL`,
+  default the compose service `postgres-test`.
+- Tests may use `t.Parallel()`, because each has its own database.
+- Compare stored values with literal strings, as for the wire values. Check
+  the count of rows when a case must store nothing.
+- A test whose result depends on which of two constraints PostgreSQL reports
+  first asserts only what holds either way.
 
 ## Checking a test
 - A new test must be able to fail. For each test that protects a rule, break

@@ -231,11 +231,16 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - Before saying work is done, re-read every comment you added or changed.
   Delete each one that a new teammate would not miss.
 
-## Testing (per 0007)
+## Testing (per 0007 and 0009)
 Before writing or changing a test, read `api/docs/testing.md`. It holds the
 rules for what to test, structure, names, tables, mocks and helpers.
-- Unit tests only for now. Other test types (adapter, integration, end to
-  end) have no rules yet. Ask before choosing an approach.
+- Unit tests per 0007. Tests of a database adapter run against a real
+  PostgreSQL per 0009: they carry the build tag `integration` and live in
+  `x_integration_test.go`. Wiring, contract and end-to-end tests have no rules
+  yet. Ask before choosing an approach.
+- `make test-integration` runs every test and starts the test database in
+  Docker, so ask first. Run it after a change to a repo, a migration or
+  `platform/pg`.
 - Tests live in the external package (`x_test`), which the `testpackage`
   linter checks. The one exception is `export_test.go` (see
   `api/docs/testing.md`).
@@ -258,8 +263,9 @@ rules for what to test, structure, names, tables, mocks and helpers.
 
 ## Conventions
 - Before saying work is done, run `make check` from `api/`, and show the
-  output. It runs `go build ./...`, `go vet ./...`, `golangci-lint run` and
-  `go test -race -shuffle=on ./...`.
+  output. It runs `go build ./...`, `go vet -tags integration ./...`,
+  `golangci-lint run` and `go test -race -shuffle=on ./...`. It compiles and
+  lints the integration tests but does not run them.
 - Put a blank line before `return` and before branch statements (`break`,
   `continue`, `goto`, `fallthrough`), unless the statement is alone in its
   block. The `nlreturn` linter checks this.

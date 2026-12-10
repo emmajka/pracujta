@@ -3,6 +3,8 @@ module pracujta
 go 1.27.4
 
 require (
+	github.com/andrei-polukhin/pgdbtemplate v1.0.4
+	github.com/andrei-polukhin/pgdbtemplate-pgx v1.1.2
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/gofrs/uuid/v5 v5.5.1

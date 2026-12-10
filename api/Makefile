@@ -1,7 +1,7 @@
 # Module that owns the new migration. Override with MODULE=<module>.
 MODULE ?= jobs
 
-.PHONY: build run test vet lint check mocks migration
+.PHONY: build run test test-integration vet lint check mocks migration
 
 # Builds the server binary into api/server, which git ignores.
 build:
@@ -16,8 +16,17 @@ run:
 test:
 	go test -race -shuffle=on ./...
 
+# Runs every test, including the integration tests (build tag integration).
+# It starts the test database from docker-compose.yml unless TEST_DATABASE_URL
+# is set, as it is in CI. PG_TEST_VERSION=18 picks the PostgreSQL version.
+test-integration:
+ifndef TEST_DATABASE_URL
+	docker compose --profile test up -d --wait postgres-test
+endif
+	go test -tags integration -race -shuffle=on -count=1 ./...
+
 vet:
-	go vet ./...
+	go vet -tags integration ./...
 
 lint:
 	golangci-lint run
@@ -25,7 +34,7 @@ lint:
 # The checks that must pass before work is done. It stops at the first failure.
 check:
 	go build ./...
-	go vet ./...
+	go vet -tags integration ./...
 	golangci-lint run
 	go test -race -shuffle=on ./...
 

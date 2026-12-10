@@ -4,6 +4,9 @@ version: "2"
 
 run:
   timeout: 5m
+  # Lint the integration test files too.
+  build-tags:
+    - integration
 
 linters:
   # The standard set: errcheck, govet, ineffassign, staticcheck, unused.
