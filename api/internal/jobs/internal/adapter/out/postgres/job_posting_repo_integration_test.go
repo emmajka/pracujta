@@ -12,8 +12,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrei-polukhin/pgdbtemplate"
-	pgdbtemplatepgx "github.com/andrei-polukhin/pgdbtemplate-pgx"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/stretchr/testify/assert"
@@ -23,63 +21,19 @@ import (
 	"pracujta/internal/jobs/internal/app/port/out"
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/platform/errs"
+	"pracujta/internal/platform/pg/pgtest"
 )
 
 const (
-	//nolint:gosec // The local test database in docker-compose.yml.
-	jobPostingRepoDefaultAdminURL = "postgres://postgres:postgres@127.0.0.1:5433/postgres?sslmode=disable"
-	jobPostingRepoMigrationsDir   = "../../../../migrations"
+	jobPostingRepoMigrationsDir = "../../../../migrations"
 
 	jobPostingRepoFirstID        = "0190a000-0000-7000-8000-000000000001"
 	jobPostingRepoFirstPublicID  = "aaaaaaaaaa"
 	jobPostingRepoSecondPublicID = "bbbbbbbbbb"
 )
 
-var (
-	jobPostingRepoAdminURL  string
-	jobPostingRepoTemplates *pgdbtemplate.TemplateManager
-)
-
 func TestMain(m *testing.M) {
-	os.Exit(runJobPostingRepoTests(m))
-}
-
-func runJobPostingRepoTests(m *testing.M) int {
-	ctx := context.Background()
-
-	jobPostingRepoAdminURL = os.Getenv("TEST_DATABASE_URL")
-	if jobPostingRepoAdminURL == "" {
-		jobPostingRepoAdminURL = jobPostingRepoDefaultAdminURL
-	}
-
-	provider := pgdbtemplatepgx.NewConnectionProvider(func(database string) string {
-		return pgdbtemplate.ReplaceDatabaseInConnectionString(jobPostingRepoAdminURL, database)
-	})
-	defer provider.Close()
-
-	templates, err := pgdbtemplate.NewTemplateManager(pgdbtemplate.Config{
-		ConnectionProvider: provider,
-		MigrationRunner: pgdbtemplate.NewFileMigrationRunner(
-			[]string{jobPostingRepoMigrationsDir}, pgdbtemplate.AlphabeticalMigrationFilesSorting),
-	})
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "create template manager:", err)
-
-		return 1
-	}
-	if err := templates.Initialize(ctx); err != nil {
-		fmt.Fprintln(os.Stderr, "prepare the test database (is it running? try make test-integration):", err)
-
-		return 1
-	}
-	defer func() {
-		if err := templates.Cleanup(ctx); err != nil {
-			fmt.Fprintln(os.Stderr, "clean up the test database:", err)
-		}
-	}()
-	jobPostingRepoTemplates = templates
-
-	return m.Run()
+	os.Exit(pgtest.Run(m, jobPostingRepoMigrationsDir))
 }
 
 type jobPostingRepoTest struct {
@@ -91,17 +45,7 @@ type jobPostingRepoTest struct {
 func newJobPostingRepoTestSetup(t *testing.T) jobPostingRepoTest {
 	t.Helper()
 
-	conn, name, err := jobPostingRepoTemplates.CreateTestDatabase(t.Context())
-	require.NoError(t, err)
-	require.NoError(t, conn.Close())
-	t.Cleanup(func() {
-		assert.NoError(t, jobPostingRepoTemplates.DropTestDatabase(context.Background(), name))
-	})
-
-	pool, err := pgxpool.New(t.Context(),
-		pgdbtemplate.ReplaceDatabaseInConnectionString(jobPostingRepoAdminURL, name))
-	require.NoError(t, err)
-	t.Cleanup(pool.Close)
+	pool := pgtest.NewPool(t)
 
 	return jobPostingRepoTest{
 		pool: pool,

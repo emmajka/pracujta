@@ -1,0 +1,35 @@
+package jobs_test
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"pracujta/internal/jobs"
+	"pracujta/internal/platform/publicid"
+	"pracujta/internal/platform/uuid"
+)
+
+func TestHandlers_CreateJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
+	require.NoError(t, err)
+	t.Cleanup(pool.Close)
+	target := jobs.NewHandlers(pool, uuid.NewGenerator(), publicid.NewGenerator())
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs",
+		strings.NewReader(`{"title":"Go developer"}`))
+	recorder := httptest.NewRecorder()
+
+	// When
+	target.CreateJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 503, recorder.Code)
+}

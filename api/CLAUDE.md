@@ -236,11 +236,12 @@ Before writing or changing a test, read `api/docs/testing.md`. It holds the
 rules for what to test, structure, names, tables, mocks and helpers.
 - Unit tests per 0007. Tests of a database adapter run against a real
   PostgreSQL per 0009: they carry the build tag `integration` and live in
-  `x_integration_test.go`. Wiring, contract and end-to-end tests have no rules
-  yet. Ask before choosing an approach.
+  `x_integration_test.go`. Module wiring tests live beside the public face (see
+  `api/docs/testing.md`). Contract and end-to-end tests have no rules yet. Ask
+  before choosing an approach.
 - `make test-integration` runs every test and starts the test database in
-  Docker, so ask first. Run it after a change to a repo, a migration or
-  `platform/pg`.
+  Docker, so ask first. `make test-db-clean` removes it, so ask first too. Run it after a change to a repo, a migration,
+  `platform/pg` or a module's wiring.
 - Tests live in the external package (`x_test`), which the `testpackage`
   linter checks. The one exception is `export_test.go` (see
   `api/docs/testing.md`).

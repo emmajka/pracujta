@@ -190,8 +190,10 @@ Source: idempotency design discussion 2026-12-08.
 built: the cases of `job_posting_repo.go` and `pg.NewPool`, on PostgreSQL 18.0
 and 19.0. For a row that breaks both the `id` and the `public_id` constraint,
 both versions reported `job_postings_pkey` in a scratch test. The docs do not
-say which comes first, so no permanent test pins that case. Still open, each
-needing its own decision:
+say which comes first, so no permanent test pins that case. The jobs module's
+handlers are also tested through `jobs.NewHandlers` against a real database
+(`internal/jobs/jobs_integration_test.go`), which includes the check that the
+request context reaches the repo. Still open, each needing its own decision:
 - Migration upgrade-path tests, once a second migration exists. The
   transaction cases are listed in `design/transactions.md`.
 - Wiring tests of `routes()` with the real stack, including the idempotency
@@ -329,8 +331,9 @@ Source: storage discussion 2026-12-10.
 
 ### 32. Remaining unit test gaps (`build`)
 Found in the unit test review of 2026-12-10. Each is small:
-- `CreateJobPosting` does not check that its context reaches the repo. A copy
-  that passes `context.Background()` instead survives the tests.
+- `CreateJobPosting` does not check that its context reaches the repo: its
+  unit test matches the context with `mock.Anything`. The wiring test in
+  `internal/jobs/jobs_integration_test.go` catches it, but not at unit level.
 - `loadConfig` has no test. It needs `t.Setenv`, so it cannot run in
   parallel. `routes()` waits for the wiring tests in entry 17.
 - Handler body rows are missing: `null` (it decodes to an empty title, so 422,

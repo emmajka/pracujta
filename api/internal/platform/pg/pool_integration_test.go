@@ -3,31 +3,20 @@
 package pg_test
 
 import (
-	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/platform/pg"
+	"pracujta/internal/platform/pg/pgtest"
 )
-
-//nolint:gosec // The local test database in docker-compose.yml.
-const poolDefaultAdminURL = "postgres://postgres:postgres@127.0.0.1:5433/postgres?sslmode=disable"
-
-func poolAdminURL() string {
-	if value := os.Getenv("TEST_DATABASE_URL"); value != "" {
-		return value
-	}
-
-	return poolDefaultAdminURL
-}
 
 func TestNewPool_AppliesStatementTimeout(t *testing.T) {
 	t.Parallel()
 
 	// When
-	pool, err := pg.NewPool(t.Context(), poolAdminURL())
+	pool, err := pg.NewPool(t.Context(), pgtest.AdminURL())
 
 	// Then
 	require.NoError(t, err)

@@ -1,0 +1,153 @@
+//go:build integration
+
+package jobs_test
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"pracujta/internal/jobs"
+	"pracujta/internal/jobs/internal/app/port/out"
+	portoutMocks "pracujta/internal/jobs/internal/app/port/out/mocks"
+	"pracujta/internal/platform/pg/pgtest"
+	"pracujta/internal/platform/publicid"
+	"pracujta/internal/platform/uuid"
+)
+
+func TestMain(m *testing.M) {
+	os.Exit(pgtest.Run(m, "migrations"))
+}
+
+type jobsTest struct {
+	pool *pgxpool.Pool
+
+	target jobs.Handlers
+}
+
+func newJobsTestSetup(t *testing.T, publicIDGen out.PublicIDGenerator) jobsTest {
+	t.Helper()
+
+	pool := pgtest.NewPool(t)
+
+	return jobsTest{
+		pool: pool,
+
+		target: jobs.NewHandlers(pool, uuid.NewGenerator(), publicIDGen),
+	}
+}
+
+func jobsCreateRequest(ctx context.Context, body string) *http.Request {
+	return httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/jobs", strings.NewReader(body))
+}
+
+func jobsCount(t *testing.T, pool *pgxpool.Pool) int {
+	t.Helper()
+
+	var count int
+	require.NoError(t, pool.QueryRow(t.Context(), "SELECT count(*) FROM jobs.job_postings").Scan(&count))
+
+	return count
+}
+
+func TestHandlers_CreateJobPosting_Returns201AndStoresPosting(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer"}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	require.Equal(t, 201, recorder.Code)
+	assert.Equal(t, "application/json", recorder.Header().Get("Content-Type"))
+	var body struct {
+		ID     string `json:"id"`
+		Title  string `json:"title"`
+		Status string `json:"status"`
+	}
+	require.NoError(t, json.Unmarshal(recorder.Body.Bytes(), &body))
+	assert.Equal(t, "Go developer", body.Title)
+	assert.Equal(t, "draft", body.Status)
+	require.Equal(t, 1, jobsCount(t, ts.pool))
+	var id, publicID, title, status string
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT id::text, public_id, title, status FROM jobs.job_postings").Scan(&id, &publicID, &title, &status))
+	assert.Equal(t, body.ID, publicID)
+	assert.Equal(t, "Go developer", title)
+	assert.Equal(t, "draft", status)
+	assert.NotContains(t, recorder.Body.String(), id)
+}
+
+func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenTitleIsEmpty(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	request := jobsCreateRequest(t.Context(), `{"title":""}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 422, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"field":"title","code":"required"}]}`, recorder.Body.String())
+	assert.Zero(t, jobsCount(t, ts.pool))
+}
+
+func TestHandlers_CreateJobPosting_RetriesWhenPublicIDIsTaken(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	publicIDGenMock := portoutMocks.NewPublicIDGenerator(t)
+	publicIDGenMock.EXPECT().NewPublicID().Return("aaaaaaaaaa").Once()
+	publicIDGenMock.EXPECT().NewPublicID().Return("bbbbbbbbbb").Once()
+	ts := newJobsTestSetup(t, publicIDGenMock)
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000001', 'aaaaaaaaaa', 'Seeded', 'draft')")
+	require.NoError(t, err)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer"}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	require.Equal(t, 201, recorder.Code)
+	assert.JSONEq(t, `{"id":"bbbbbbbbbb","title":"Go developer","status":"draft"}`, recorder.Body.String())
+	assert.Equal(t, 2, jobsCount(t, ts.pool))
+	var title string
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT title FROM jobs.job_postings WHERE public_id = 'bbbbbbbbbb'").Scan(&title))
+	assert.Equal(t, "Go developer", title)
+}
+
+func TestHandlers_CreateJobPosting_StoresNothingWhenRequestContextIsCanceled(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	request := jobsCreateRequest(ctx, `{"title":"Go developer"}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	assert.Empty(t, recorder.Body.String())
+	assert.Zero(t, jobsCount(t, ts.pool))
+}

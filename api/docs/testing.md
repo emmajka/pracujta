@@ -12,7 +12,7 @@ file and this guide disagree, the guide wins and the file is fixed.
 |---|---|---|
 | Unit | next to the code, `x_test.go` | The Go convention. |
 | Adapter, real database | next to the adapter, `x_integration_test.go` | It needs the module's `internal` packages, which a root test directory cannot import. |
-| Module component (public face, HTTP, database) | next to the public face, such as `internal/jobs/jobs_test.go` | It moves with the module. No rules yet. |
+| Module wiring (public face to database) | next to the public face: `internal/jobs/jobs_test.go`, and `jobs_integration_test.go` with a real database | It moves with the module. It calls the handlers directly, so routes and middleware are not covered. |
 | System black box (routes, contract, end to end) | a root `api/tests/` directory | Only public faces are visible there. No rules yet. |
 
 ## What to test
@@ -121,6 +121,8 @@ file and this guide disagree, the guide wins and the file is fixed.
   when the count is above zero.
 
 ## Setup
+- A setup constructor may take the one collaborator that the tests vary, such
+  as a mock built in `// Given` (see `internal/jobs/jobs_integration_test.go`).
 - A test file that needs mocks has one private struct named `<unit>Test`
   (`createJobPostingTest`). It holds one field per mock, named `<name>Mock`
   (`uuidGenMock`), then a blank line, then the unit under test as `target`.
@@ -227,10 +229,13 @@ rules.
   these files. `make check` vets and lints them with the tag but does not run
   them. A missing database fails the run, it never skips.
 - Database: one per test, cloned from a template that holds the migrations
-  (pgdbtemplate). The adapter's own test file has the `TestMain` that builds
-  the template, a setup constructor named after the unit, and the cleanup.
-  Never the development database. The URL comes from `TEST_DATABASE_URL`,
+  (pgdbtemplate), through `platform/pg/pgtest`. Each package's
+  `TestMain` calls `pgtest.Run` with its migrations directory, and a setup
+  constructor named after the unit calls `pgtest.NewPool(t)`. The pool and the
+  database go away with the test. Never the development database. The URL comes from `TEST_DATABASE_URL`,
   default the compose service `postgres-test`.
+- A killed run (such as the IDE stop button) leaves its databases behind. They
+  are harmless, and `make test-db-clean` removes them.
 - Tests may use `t.Parallel()`, because each has its own database.
 - Compare stored values with literal strings, as for the wire values. Check
   the count of rows when a case must store nothing.

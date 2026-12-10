@@ -44,6 +44,7 @@ Run them from `api/`.
 | `make run` | Loads `.env` and starts the server. |
 | `make test` | Runs the unit tests with `-race` and `-shuffle=on`. |
 | `make test-integration` | Runs all tests, including the integration tests, see Integration tests. |
+| `make test-db-clean` | Removes the test database container and its data, see Integration tests. |
 | `make vet` | Runs `go vet`, also over the integration tests. |
 | `make lint` | Runs `golangci-lint`, also over the integration tests. |
 | `make check` | Builds, vets, lints and runs the unit tests, in that order. |
@@ -60,8 +61,9 @@ make test-integration
 The target starts a disposable PostgreSQL from `docker-compose.yml` (profile
 `test`, port 5433) and runs every test. Each test gets its own database,
 cloned from a template with the migrations. Pick the version with
-`PG_TEST_VERSION=18 make test-integration` (the default is 19). Stop the test
-database with `docker compose --profile test down`.
+`PG_TEST_VERSION=18 make test-integration` (the default is 19). Remove the test
+database, and any databases that a killed run left behind, with
+`make test-db-clean`.
 
 To use another server, such as a service container in CI, set
 `TEST_DATABASE_URL` to a superuser URL. The target then does not start

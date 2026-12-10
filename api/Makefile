@@ -1,7 +1,7 @@
 # Module that owns the new migration. Override with MODULE=<module>.
 MODULE ?= jobs
 
-.PHONY: build run test test-integration vet lint check mocks migration
+.PHONY: build run test test-integration test-db-clean vet lint check mocks migration
 
 # Builds the server binary into api/server, which git ignores.
 build:
@@ -24,6 +24,14 @@ ifndef TEST_DATABASE_URL
 	docker compose --profile test up -d --wait postgres-test
 endif
 	go test -tags integration -race -shuffle=on -count=1 ./...
+
+# Removes the test database container and its data, including databases that
+# a killed test run left behind. The next test-integration starts a fresh one.
+# It does nothing when TEST_DATABASE_URL is set, because there is no container.
+test-db-clean:
+ifndef TEST_DATABASE_URL
+	docker compose --profile test down -v
+endif
 
 vet:
 	go vet -tags integration ./...
