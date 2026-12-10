@@ -50,10 +50,12 @@ Source: code review 2026-12-08.
 ### 4. Title validation gaps (`build`)
 `domain.NewDraft` accepts a NUL character, control characters and newlines,
 bidirectional override characters, and a title made only of zero-width
-characters. A NUL probably fails in PostgreSQL and becomes a 500 (not
-verified against a real database).
+characters. A NUL fails in PostgreSQL with error 22021, so it becomes a 500
+(verified on 19.0 on 2026-12-10 by the adapter test `RejectsTitleWithNUL`).
 When it is built, add a fuzz test for `NewDraft`: an accepted title never
-contains a NUL, control or bidirectional-override character.
+contains a NUL, control or bidirectional-override character. Then the NUL
+rule is a domain rule, and that adapter test no longer says anything the
+domain does not already guarantee.
 Source: code review 2026-12-08.
 
 ### 5. The database enforces only the status rule (`build`)
@@ -67,7 +69,8 @@ The ID default was removed and the `public_id` column was added in
 databases need `docker compose down -v && docker compose up -d`. Decide
 whether to say so in the commit message. Also, compose runs `postgres:19`,
 and the production version is not chosen. Cloud SQL may offer only 18 (not
-verified), so versions could differ.
+verified), so versions could differ. The adapter tests pass on both 18.0 and
+19.0 (2026-12-10).
 Source: code review 2026-12-08.
 
 ### 7. The module's public face leaks infrastructure types (`decide`)
@@ -116,7 +119,9 @@ Source: code review 2026-12-08.
 
 ### 11. Platform and operations (`decide`)
 - Database roles: a migrator role and an app role with limited privileges.
-- `Dockerfile` and CI.
+- `Dockerfile` and CI. CI runs `make test-integration` with
+  `TEST_DATABASE_URL` set to a service container, so the target does not start
+  Docker.
 - `govulncheck`.
 - Rate limiting and DDoS protection (for example Cloud Armor) in front of
   the API.
@@ -181,25 +186,18 @@ drafts they are.
 Source: idempotency design discussion 2026-12-08.
 
 ### 17. Test types beyond unit tests (`decide`)
-0007 covers unit tests only. Still open, each needing its own decision:
-- Adapter tests against a real PostgreSQL. Candidate setup: testcontainers-go
-  with one container per test package and a template database per test. A
-  rolled-back transaction per test fails once transactions exist, see
-  `design/transactions.md`. The Postgres version to test against depends on
-  entry 6.
-- The cases for `job_posting_repo.go` and `pg.NewPool`, which only a real
-  database can show: `Create` stores a posting. A duplicate `public_id` returns
-  `out.ErrPublicIDTaken`, which also guards `publicIDConstraint` in the repo
-  against a renamed constraint. A duplicate `id` is an error but not that one.
-  A row that breaks both: PostgreSQL 18.0 and 19.0 reported
-  `job_postings_pkey`, so `Create` returned a plain error and the use case did
-  not retry. The docs do not say which violation comes first, so pin only the
-  invariant: an error, no second row stored, and not an unavailable error.
-  Either result ends in an error, because a retry reuses the same `id`. A bad
-  status is rejected by the `CHECK`. `NewPool` sets the statement timeout. The
+0007 covers unit tests and 0009 covers database adapter tests, which are
+built: the cases of `job_posting_repo.go` and `pg.NewPool`, on PostgreSQL 18.0
+and 19.0. For a row that breaks both the `id` and the `public_id` constraint,
+both versions reported `job_postings_pkey` in a scratch test. The docs do not
+say which comes first, so no permanent test pins that case. Still open, each
+needing its own decision:
+- Migration upgrade-path tests, once a second migration exists. The
   transaction cases are listed in `design/transactions.md`.
 - Wiring tests of `routes()` with the real stack, including the idempotency
-  cases from entries 2 and 13.
+  cases from entries 2 and 13. `routes()` is in `package main`, so no external
+  test package can import it. Move the route registration into an importable
+  package, or accept an in-package test, when they are built.
 - Contract tests once an OpenAPI spec exists (Huma is planned, per 0004).
 - Frontend component tests and end-to-end tests, once a frontend exists.
 Source: testing discussion 2026-12-08.
@@ -215,6 +213,11 @@ Three checks are manual today: every `_test.go` file matches a source file,
 tests can fail, and the committed mocks are current. Options: a small script
 for the first, mutation testing (gremlins) for the second, and a CI step that
 runs `make mocks` and fails on a diff for the third (needs entry 11).
+Two more checks are manual since 0009. Every `_integration_test.go` file must
+start with `//go:build integration`, or plain `go test` runs it without a
+database (the `filebuildtag` linter is one option, not evaluated). No
+migration may contain `-- +goose Down`, because the test database runs the
+whole SQL file, so a Down block would undo the Up block in the template.
 Source: testing discussion 2026-12-08.
 
 ### 21. Verify the Polish legal obligations (`decide`)

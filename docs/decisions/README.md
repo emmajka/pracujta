@@ -56,3 +56,4 @@ easily reversible choices.
 | [0006](0006-run-transactions-through-the-context.md) | Run transactions through the context | superseded by 0008 | api |
 | [0007](0007-unit-test-with-generated-mocks.md) | Unit test with generated mocks | accepted | api |
 | [0008](0008-defer-database-transactions.md) | Defer database transactions | accepted | api |
+| [0009](0009-test-database-adapters-against-a-real-postgresql.md) | Test database adapters against a real PostgreSQL | accepted | api |
