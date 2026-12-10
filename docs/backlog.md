@@ -94,6 +94,9 @@ Source: code review 2026-12-08.
 - The use case generates the UUID and the public ID before it validates the
   title.
 - `gosec` rule G115 is excluded for the whole repo.
+- The reason text of an unavailable error can hold several lines when several
+  dial attempts fail. Not reproduced here, where there is one address, so
+  `pg.WrapError` does not flatten it. slog escapes newlines.
 - `PanicRecovery` does not track `Flush`. A handler that flushes through
   `http.NewResponseController` before its first write and then panics gets
   status 200 with the body `internal error`, not an aborted connection. A
@@ -220,9 +223,15 @@ Unverified: what Polish law requires of a job board today. Research on
 - KSeF e-invoicing: reported mandatory for domestic B2B since 1 February 2026
   (large taxpayers) and 1 April 2026 (others). Penalty dates conflict.
 - Retention of candidate data under UODO guidance: not found.
+- Payments (added 2026-12-10, all unverified, see `research/payments.md`):
+  VAT treatment of prepaid credits (possibly vouchers), invoices for advance
+  payments, KSeF corrections, and whether business payers have chargeback or
+  refund rights under the payment services law.
+- Retention of posting history snapshots and the contact data in them (see
+  `design/job-posting-storage.md`).
 Get each from the official source or a lawyer before the first epic that
 depends on it (job posting lifecycle, payments, applications).
-Source: docs audit 2026-12-09.
+Source: docs audit 2026-12-09, payments and storage discussions 2026-12-10.
 
 ### 23. Legal advice before scaled outreach (`decide`)
 Polish rules for cold email to businesses are unclear: sources conflict on
@@ -248,6 +257,83 @@ limit returns 413. Options: answer 413 when that second error is a
 `*http.MaxBytesError` (with a test), or document the edge. Confirmed in a
 scratch program outside the repo.
 Source: docs audit 2026-12-10.
+
+### 26. Posting field list and description format (`decide`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Not decided: which fields a posting has (company, locations, remote, pay
+range, employment type, apply link, description and others) and the
+description format (plain text, Markdown or HTML). The frozen fields, the
+snapshot schema and the Google markup (`research/seo.md`) depend on it.
+Entry 1 (request fields accepted but dropped) is part of this.
+Source: storage discussion 2026-12-10.
+
+### 27. Revive database transactions for the lifecycle (`decide`)
+A state change and its history row must commit together, and so must a
+credit spend and a publish. ADR 0008 defers transactions, and
+`design/transactions.md` holds the parked design. Decide when to revive it,
+before the lifecycle build starts. Idempotency (entries 2 and 13) and the
+commit context question (in `design/transactions.md`) depend on the same
+work.
+Source: storage discussion 2026-12-10.
+
+### 28. Payment provider and payment risk controls (`decide`)
+Not researched: dispute, settlement and fee terms of Przelewy24, PayU and
+Paynow. Open: limiting a new employer's first purchase to pay-by-link or bank
+transfer (proposed), an exposure cap, and handling of dispute webhooks. See
+`research/payments.md`. Decide before M3 in the roadmap.
+Source: payments discussion 2026-12-10.
+
+### 29. Decision records to write once the lifecycle epic is shaped (`decide`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Candidates, each needing the owner's approval: the state set and checkout
+after approval; a separate money module (the recommended name is `billing`
+over `payments`, a minor point); module communication (direct calls through
+public interfaces, in-process events for side effects, no outbox until a
+flow needs guaranteed delivery); an admin module that composes other
+modules' public interfaces, with authorization checked in the use case by
+actor and role. Entry 18 covers the rules that are not enforced.
+Source: lifecycle discussions 2026-12-09 and 2026-12-10.
+
+### 30. Background jobs and employer emails (`decide`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+The journeys need work that no request starts: expiring postings, ending the
+approval window, expiring credits, issuing monthly grants, renewal
+reminders. They also need email to employers (approved, rejected, expiring,
+payment confirmed). Neither mechanism is chosen. Entry 14 mentions Cloud
+Scheduler and `pg_cron`, neither verified for this setup.
+Source: lifecycle discussion 2026-12-10.
+
+### 31. Notify Google in batches (`build`, later)
+The Indexing API default quota is 200 publish and delete requests a day for
+the whole project (`research/seo.md`). Edits, expiry and removals must be
+batched, with sitemaps as the fallback. Whether the quota can be raised is
+unverified. Belongs to the public job pages epic.
+Source: storage discussion 2026-12-10.
+
+### 32. Remaining unit test gaps (`build`)
+Found in the unit test review of 2026-12-10. Each is small:
+- `CreateJobPosting` does not check that its context reaches the repo. A copy
+  that passes `context.Background()` instead survives the tests.
+- `loadConfig` has no test. It needs `t.Setenv`, so it cannot run in
+  parallel. `routes()` waits for the wiring tests in entry 17.
+- Handler body rows are missing: `null` (it decodes to an empty title, so 422,
+  not 400), an array or a string (400), `{"title":null}` (422) and a leading
+  BOM (400). The case and duplicate key rows wait for entry 33.
+- `httpserver.Run`: the shutdown error and the `http.ErrServerClosed` branch
+  are untested, because the listener cannot be replaced. It needs a seam.
+- A fuzz test for `NewDraft` belongs to entry 4.
+Source: unit test review 2026-12-10.
+
+### 33. JSON keys are case-insensitive and duplicates are accepted (`decide`)
+`encoding/json` matches keys without regard to case, so `{"TITLE":"a"}` fills
+`title`. With a duplicate key the last one wins, also across cases:
+`{"title":"a","TITLE":"b"}` gives `b`. The strict decoder rejects unknown
+fields but not these. Low impact today with one field. A client can send a
+body that another parser reads differently. Options: accept and document it,
+reject it with a check of the key tokens (extra code), or leave it to the
+decoder that comes with an OpenAPI tool (0004). Confirmed in a scratch
+program on 2026-12-10.
+Source: unit test review 2026-12-10.
 
 ## Done
 

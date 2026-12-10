@@ -27,6 +27,17 @@ https://developers.google.com/search/docs/appearance/structured-data/job-posting
   markup. Ignoring expired jobs may lead to a manual action.
 - The Indexing API is recommended for job URLs because it prompts a faster
   crawl, and it can ask for a removal. Sitemaps are still advised.
+- Indexing API details, read on 2026-12-10 from its pages (the quota page
+  lists the limits): it works only for pages with `JobPosting` markup (or
+  broadcast events). It can update a URL, remove one, read the status, and
+  send batches of up to 100. A removal needs the URL to answer 404 or 410, or
+  carry `noindex`, first. The default quota is 200 publish requests a day
+  per project, for updates and removals together, plus 380 requests a minute
+  in total. A batch counts per URL. Use is free.
+  https://developers.google.com/search/apis/indexing-api/v3/quota-pricing
+- Do not change `datePosted` when the posting has not changed, and keep it
+  genuine. Wrong or misleading job details in a posting or its markup are not
+  allowed. https://developers.google.com/search/blog/2021/07/job-posting-updates
 - `directApply` means the user can apply on the job's own page or follow the
   employer's own instructions. Google says it is still developing its use,
   so there may be no visible effect.
@@ -75,7 +86,7 @@ This is analysis, to be decided in design, not a decision.
 
 ## Not verified
 - The tail of Google's guide, and any ranking effect of `directApply`.
-- Indexing API scope and quotas.
+- Whether the Indexing API quota can be raised, and how.
 - Whether Google accepts aggregator pages.
 - Which competitor pages actually appear in Google for Jobs, and how
   traffic splits between Google and direct visits.

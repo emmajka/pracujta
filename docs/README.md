@@ -20,7 +20,7 @@ goes here.
 | A concrete task, or a question to settle | `backlog.md` |
 | Why we build this, for whom, what we bet on | `vision.md` |
 | The order of work, as milestones and epics | `roadmap.md` |
-| Sourced research: market, supply, SEO, verification, marketing | `research/` |
+| Sourced research: market, supply, SEO, verification, marketing, payments | `research/` |
 
 ## Scope
 `global`, a component (`api`, `web`), or `<component>/<module>`, such as
@@ -44,10 +44,14 @@ their folder does not say it.
   - `verification.md`: how to check that an employer is real, and which
     Polish registers can help.
   - `marketing.md`: legal limits of outreach, SEO pages, salary reports.
+  - `payments.md`: how competitors take payment, which methods the payer can
+    reverse, and what that means for checkout.
 - `epics/`: one file per major capability, with its flows, requirements and
   open questions.
   - `job-posting-lifecycle.md`: the journey of a posting from draft to its
     end, including review and checkout. Draft.
+- `design/job-posting-storage.md`: how a posting is stored, versioned and
+  edited, with the edit rules. Not built, proposals only.
 - `design/idempotency.md`: tested design for idempotent job creation. Not
   built yet.
 - `design/transactions.md`: the parked design for database transactions. Not

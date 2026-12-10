@@ -141,13 +141,22 @@ into the same checkout.
 10. A renewal extends from the current expiry, up to 3 times.
 11. There are no pro-rata refunds. An early close returns nothing.
 12. Every state change is written to an append-only lifecycle log with the
-    actor and the reason. A snapshot of the approved content is kept.
+    actor and the reason. A snapshot of the approved content is kept. See
+    `../design/job-posting-storage.md`.
 13. The use case checks the actor's role. The admin panel is another driving
     adapter and gets no privileges of its own.
 14. A credit is returned when we remove a posting for our own error
     (proposed).
 15. A promo grant of 10 free postings a month for the first 100 employers is
     a credit grant. This is the owner's plan.
+16. An approval names the revision the admin reviewed, and is refused if the
+    posting changed since (owner's idea).
+17. While a posting is published, the fields that define which job it is
+    are frozen (proposed). Which fields: open question 9.
+18. The number of content edits to a live posting per run is capped
+    (proposed). The value and whether it flags or refuses: open question 11.
+19. Snapshots are taken at lifecycle moments only, never for draft saves
+    (proposed). Details: `../design/job-posting-storage.md`.
 
 ## Out of scope
 - Choosing a payment provider, and the invoice and KSeF implementation. They
@@ -156,11 +165,16 @@ into the same checkout.
 - Employer registration and verification, which is its own epic. This epic
   only reads the trust level.
 - Search, public pages, apply links and alerts.
-- Subscriptions and postpaid invoicing.
+- Subscriptions and postpaid invoicing
+  (`../ideas/subscriptions-and-postpaid-billing.md`).
+- Agency accounts that post for client companies
+  (`../ideas/agency-accounts.md`).
+- Creating many postings at once (`../ideas/employer-authorized-import.md`).
 
 ## Open questions
-1. Editing a published posting: are small edits live at once and big ones
-   sent back to review?
+1. Editing a published posting: proposed in `../design/job-posting-storage.md`
+   (frozen identity fields, other edits capped and snapshotted). Not
+   decided.
 2. Bulk publishing: all or nothing, or publish the credit-covered postings
    first?
 3. Does republishing unchanged content need review?
@@ -171,11 +185,28 @@ into the same checkout.
    a plain block with a message until payments exist.
 8. Are credits shared by several users of one employer? Several users are
    later work.
+9. Which fields define a posting's identity and are frozen once it is
+   published? The apply link is a likely one. Depends on the field list
+   (backlog entry 26).
+10. May the employer edit a posting under review, or must it be withdrawn
+    first? Proposed: withdraw first. The revision check applies either way.
+11. The cap on live edits per run: its value, whether it flags or refuses,
+    and whether a renewal resets it.
+12. Over the cap: refuse (proposed) or queue the edit for review? Who may
+    grant an exception?
+13. May an employer schedule a start date for a posting?
+14. May a published posting be paused or hidden, and does its clock stop?
+15. Which checks let a trusted employer's posting be approved automatically?
+    This belongs with the employer verification epic.
+16. Draft deletion: hard delete when never submitted, or keep a record? The
+    draft cap and the published cap values.
 
 ## Stories
 Written when the owner approves the shape.
 
 ## Related
-`../vision.md`, `../roadmap.md`, backlog entries 21 and 24, and
+`../vision.md`, `../roadmap.md`, `../design/job-posting-storage.md`,
+`../research/payments.md`, backlog entries 21, 24 and 26 to 31, and
 `../design/transactions.md`. The lifecycle needs a state change and its log
-entry to commit together, which is one of the triggers for reviving it.
+entry to commit together, which is one of the triggers for reviving it
+(entry 27).

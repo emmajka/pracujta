@@ -88,6 +88,20 @@ Analysis (our reading, not a fact):
   pracuj.pl. A free first period alone does not set us apart.
 - The planned 129 to 159 PLN is about a tenth of the justjoin.it list price.
 
+## Edits and moderation
+Read on 2026-12-10. One board with a published policy, so a thin sample. We
+did not check where Get on Board operates. Secondary, from summaries of its
+help pages:
+- A published job can be edited "without sending it back to moderation".
+  Editing a rejected job resubmits it. A policy-breaking edit can be rejected
+  without notice, and a job may be rejected, changed or suspended even after
+  approval. It allows one role per ad. https://www.getonbrd.com/help/job-moderation-policy
+  and https://www.getonbrd.com/help/que-pasa-si-edito-un-anuncio-vuelve-a-moderacion
+  (the second URL returned the English article).
+- Not read: its "what can I edit in a published job" article, a Platzi page
+  on the same question (it did not load), and any edit limit.
+- Nothing found on the edit rules of justjoin.it, pracuj.pl or the others.
+
 ## What the sites do
 Hands-on audit on 2026-12-09, signed out, public pages only. Counts are
 one-day snapshots, and each site counts differently.
