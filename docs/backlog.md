@@ -277,12 +277,15 @@ Source: docs audit 2026-12-10.
 
 ### 26. Posting field list and description format (`decide`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
-Not decided: which fields a posting has (company, locations, remote, pay
-range, employment type, apply link, description and others) and the
-description format (plain text, Markdown or HTML). The frozen fields, the
-snapshot schema and the Google markup (`research/seo.md`) depend on it.
-Entry 1 (request fields accepted but dropped) is part of this.
-Source: storage discussion 2026-12-10.
+Partly decided on 2026-12-11, see `design/job-posting-fields.md`: the fields
+follow the search result card, pay is mandatory per contract type with a
+mandatory minimum, a posting has up to 10 locations and counts once, and the
+description is required plain text for now. Still to decide: the description
+format and editor, and the open questions listed in that file (contract types,
+seniority and skills lists, remote eligibility, the pay sanity rule). The
+frozen fields, the snapshot schema and the Google markup (`research/seo.md`)
+depend on it. Entry 1 (request fields accepted but dropped) is part of this.
+Source: storage discussion 2026-12-10, fields discussion 2026-12-11.
 
 ### 27. Revive database transactions for the lifecycle (`decide`)
 A state change and its history row must commit together, and so must a
@@ -446,6 +449,17 @@ Decide per section what moves, one concern per change. Rules that must never
 break are advice in a `CLAUDE.md`. Entry 19 covers checks that enforce some of
 them.
 Source: documentation review 2026-12-11.
+
+### 42. Visibility in Poland without Google's job panel (`decide`)
+Poland is not on Google's list of regions for its job search experience, and
+one search on google.pl showed no job panel (`research/seo.md`). The job
+markup may have little visible effect here. Decide what the plan for being
+found relies on instead (landing pages, sitemaps, page speed, what Search
+Console shows), and whether to keep the markup and the Indexing API, which
+works only for pages that carry it (quota in entry 31). Check again once a
+public page exists (the open items in `research/seo.md`) and when the region
+list changes. It belongs with entry 39.
+Source: fields discussion 2026-12-11.
 
 ## Done
 

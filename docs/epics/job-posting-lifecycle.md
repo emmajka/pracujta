@@ -157,6 +157,10 @@ into the same checkout.
     (proposed). The value and whether it flags or refuses: open question 11.
 19. Snapshots are taken at lifecycle moments only, never for draft saves
     (proposed). Details: `../design/job-posting-storage.md`.
+20. A posting counts once, however many locations it has (up to 10). Lists
+    and counters count postings, never locations (owner, 2026-12-11). Whether
+    extra locations are priced is open (question 18). Fields:
+    `../design/job-posting-fields.md`.
 
 ## Out of scope
 - Choosing a payment provider, and the invoice and KSeF implementation. They
@@ -214,6 +218,7 @@ Written when the owner approves the shape.
 
 ## Related
 `../vision.md`, `../roadmap.md`, `../design/job-posting-storage.md`,
+`../design/job-posting-fields.md`,
 `../research/payments.md`, backlog entries 21, 24, 26 to 31, 34 and 36, and
 `../design/transactions.md`. The lifecycle needs a state change and its log
 entry to commit together, which is one of the triggers for reviving it

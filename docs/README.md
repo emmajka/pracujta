@@ -45,8 +45,9 @@ their folder does not say it.
   - `market.md`: competitors, owners, prices and what their sites do.
   - `supply.md`: where the first job postings can come from, and the legal
     limits.
-  - `seo.md`: Google for Jobs requirements, what competitors publish, and how
-    competitors build search and landing page URLs.
+  - `seo.md`: Google for Jobs requirements, where Google shows jobs, what
+    competitors publish, and how competitors build search and landing page
+    URLs.
   - `search.md`: how competitors search and filter, which engines could
     power search, and what speed and caching rules apply.
   - `verification.md`: how to check that an employer is real, and which
@@ -64,6 +65,8 @@ their folder does not say it.
     end, including review and checkout. Draft.
 - `design/job-posting-storage.md`: how a posting is stored, versioned and
   edited, with the edit rules. Not built, proposals only.
+- `design/job-posting-fields.md`: the fields of a posting, the rule for
+  locations and pay, and how they map to Google's markup. Not built.
 - `design/idempotency.md`: tested design for idempotent job creation. Not
   built yet.
 - `design/transactions.md`: the parked design for database transactions. Not

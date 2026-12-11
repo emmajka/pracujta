@@ -1,7 +1,7 @@
 # Market research
 
 - Scope: global
-- Last checked: 2026-12-09
+- Last checked: 2026-12-11
 
 Who we compete with, what they charge and what their sites do. Written
 before the vision, so the vision can be tested against facts.
@@ -120,9 +120,11 @@ Observations:
 - justjoin.it is already broad. Its categories include sales, project
   management, ERP and support, and it lists student and physical-work jobs.
 - justjoin.it filters: text and location, category, salary only, publication
-  date, working mode, contract type, work type, seven experience levels,
-  language, tools, professional skills, soft skills and requirements. Paid
-  highlights ("Super offer", "Live status") and days left are shown.
+  date, working mode, contract type, work type, seven experience levels (six on 2026-12-11),
+  language, tools, professional skills, soft skills and requirements. A
+  "Super offer" highlight and days left are shown. "Live status" is not an
+  offer status: its tooltip says that after applying, the candidate sees
+  live updates on the application, taken from the employer (2026-12-11).
 - solid.jobs states that all its offers have disclosed pay ranges, with a
   salary slider filter. justjoin.it does not require pay, and many of its
   offers say "Undisclosed Salary".
@@ -135,8 +137,49 @@ Observations:
   recruitment process, gallery, active offers, follow).
 - Job markup for Google is covered in `seo.md`. Search and filter behavior
   is in `search.md`, and search URLs in `seo.md`.
-- No Fluff Jobs returned HTTP 403 to the browser on 2026-12-09 and again on
-  2026-12-10, and was not audited.
+- No Fluff Jobs returned HTTP 403 to the browser on 2026-12-09, 2026-12-10
+  and 2026-12-11, and was not audited.
+
+## Search result cards
+Read on 2026-12-11, signed out, as text from the first page of results of a
+default list (justjoin.it, solid.jobs) or of a Java search (the others). Card
+fields only, not detail pages and not mobile.
+
+| | justjoin.it | theprotocol.it | pracuj.pl | solid.jobs | Bulldogjob |
+|--|-------------|----------------|-----------|------------|------------|
+| Title, company | yes | yes | yes | yes | yes |
+| Logo | yes | yes | yes | not checked | not checked |
+| Location | city, "+4 Locations" | city and district, "Multiple locations (n)" | city and district | separate cards per city, seen for one employer | cities, "+9" |
+| Work model | remote or hybrid seen, office in the filter | remote, hybrid or office, several allowed | hybrid with office days per week | remote shown inline as "100% remote" (in Polish), hybrid and office not shown in the text | "Remote" shown as a location, no hybrid seen |
+| Pay | range with unit, or "Undisclosed Salary" | range with unit and contract, optional | range with net, VAT and unit, optional | always shown (the site states it) | range, optional |
+| Seniority | yes | no | yes | not in the text | yes |
+| Contract type | yes | inside the pay | yes | yes | yes |
+| Full or part time | yes | no | yes | no | no |
+| Skill chips | up to about 10 in the page text | none | about 10 and "+N" | about 6 hashtags | 3 |
+| Time | days left, "New" | "new" | published date | none | none |
+
+Other items seen: theprotocol.it shows "quick apply" and "start ASAP", and
+two pay lines when an offer has two contract types. pracuj.pl shows a
+"Super offer" label (in Polish) under "featured offers" and a teaser of the
+description.
+solid.jobs shows "Popular offer" and "High interest" (what triggers them is
+not known). The meaning of the "(1)" and "(2)" on theprotocol.it cards is
+not known.
+
+How justjoin.it counts offers (checked 2026-12-11 with its own listing API,
+in three small categories). The page counter equals the sum of the locations
+of all offers in the category, not the number of offers:
+
+| Category | Page counter | Distinct offers | Sum of locations |
+|----------|--------------|-----------------|------------------|
+| Ruby | 20 | 9 | 20 |
+| Scala | 45 | 12 | 45 |
+| Game | 50 | 22 | 50 |
+
+- So the counter counts each location as an offer.
+- The site-wide counter and the "Offers seen" figures above were not checked
+  and may count the same way.
+- Each location of an offer has its own URL (see `seo.md`).
 
 ## Employer expectations
 One source, sponsored by Grupa Pracuj (marked as product placement), so not
@@ -146,6 +189,7 @@ offers carry a pay range (company research, no method given):
 https://spidersweb.pl/2026/06/pracodawcy-nowoczesny-jobboard-it-widelki-ai.html
 
 ## Not verified
+- The site-wide offer counts of justjoin.it (see the counting above).
 - No Fluff Jobs, Bulldogjob, theprotocol.it, OLX Praca, LinkedIn and current
   pracuj.pl employer prices, from their own pages.
 - Owners of Bulldogjob and solid.jobs. Anything about GoWork and infoPraca
