@@ -20,7 +20,7 @@ goes here.
 | A concrete task, or a question to settle | `backlog.md` |
 | Why we build this, for whom, what we bet on | `vision.md` |
 | The order of work, as milestones and epics | `roadmap.md` |
-| Sourced research: market, supply, SEO, verification, marketing, payments, revenue | `research/` |
+| Sourced research: market, supply, SEO, search, verification, marketing, payments, revenue | `research/` |
 
 ## Scope
 `global`, a component (`api`, `web`), or `<component>/<module>`, such as
@@ -40,7 +40,10 @@ their folder does not say it.
   - `market.md`: competitors, owners, prices and what their sites do.
   - `supply.md`: where the first job postings can come from, and the legal
     limits.
-  - `seo.md`: Google for Jobs requirements and what competitors publish.
+  - `seo.md`: Google for Jobs requirements, what competitors publish, and how
+    competitors build search and landing page URLs.
+  - `search.md`: how competitors search and filter, which engines could
+    power search, and what speed and caching rules apply.
   - `verification.md`: how to check that an employer is real, and which
     Polish registers can help.
   - `marketing.md`: legal limits of outreach, SEO pages, salary reports.

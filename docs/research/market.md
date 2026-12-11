@@ -133,8 +133,10 @@ Observations:
   automatically into Ukrainian and bumps ads by refreshing them.
 - Company pages: justjoin.it has a rich profile (offices, benefits,
   recruitment process, gallery, active offers, follow).
-- Job markup for Google is covered in `seo.md`.
-- No Fluff Jobs returned HTTP 403 to the browser and was not audited.
+- Job markup for Google is covered in `seo.md`. Search and filter behavior
+  is in `search.md`, and search URLs in `seo.md`.
+- No Fluff Jobs returned HTTP 403 to the browser on 2026-12-09 and again on
+  2026-12-10, and was not audited.
 
 ## Employer expectations
 One source, sponsored by Grupa Pracuj (marked as product placement), so not

@@ -392,6 +392,45 @@ and recruiting services, unless the legal questions in entry 21 say it is
 safe.
 Source: revenue discussion 2026-12-10.
 
+### 38. Choose the search engine, after a benchmark (`decide`)
+Nothing is built. The owner expects to use a search engine such as
+OpenSearch, not PostgreSQL's own search. The analysis in
+`research/search.md` suggests starting on PostgreSQL 19 behind an outbound
+port, because our volume is small (about 20,000 live IT offers at
+justjoin.it, 48,000 to 73,000 at the broad boards) and PostgreSQL adds no
+second system to run. Neither side is measured. Needed: a benchmark on
+seeded postings (filtered and faceted queries, typo and prefix match, Polish
+word forms), a check that `polish` exists on the `postgres:19` image, and a
+rule for when to move. The benchmark touches Docker and a database, so it
+needs the owner's approval. The result becomes a decision record.
+Source: search discussion 2026-12-10.
+
+### 39. Search semantics, URLs and landing pages (`decide`)
+Proposed, not decided. Several values in one filter combine with OR, and
+different filters with AND. The text box takes words, quoted phrases and
+`-term`, with `or` only if the engine supports it. Landing pages are paths
+for place and category (or skill) combinations we choose, each with its own
+title, heading, self-canonical and sitemap entry, and a 404 for unknown or
+empty ones. Keyword, sort and multi-value filters stay in the query string,
+with a canonical to the nearest landing page. Open: category or skill as the
+second segment, the minimum postings for a page, the URL language per
+decision 0002, and parsing words such as "java wroclaw" into filters
+(`ideas/search-box-query-parsing.md`). See `research/search.md` and
+`research/seo.md`.
+Source: search discussion 2026-12-10.
+
+### 40. Search freshness, caching and paging (`decide`)
+Proposed, not decided. A search read model owned by the search module and
+fed from `jobs` through an interface (decision 0001). Short-lived cached
+lists that are served stale while refreshed, or a version stamp in the cache
+key (the `rev` of `design/job-posting-storage.md` is a candidate), instead
+of invalidating per query. The detail page and apply read live data. Keyset
+paging with a cursor on an unchanging unique key. Without transactions
+(decision 0008) a failed index update leaves search stale, so a periodic
+reconciliation is needed. Entry 27 decides the transactions. Needs the real
+latency numbers from entry 38.
+Source: search discussion 2026-12-10.
+
 ## Done
 
 ### 3. Write the first unit tests (`build`)
