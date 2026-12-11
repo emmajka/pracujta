@@ -1,5 +1,8 @@
 # api: Go backend
 
+<!-- Keep this file to short rules that must hold every time. Guides with
+detail go in docs/. See "Where does it go" in ../docs/README.md. -->
+
 Modular monolith. Every module must stay extractable into its own service.
 Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 (no ORM), goose for migrations (see `README.md`).
@@ -233,34 +236,23 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 
 ## Testing (per 0007 and 0009)
 Before writing or changing a test, read `api/docs/testing.md`. It holds the
-rules for what to test, structure, names, tables, mocks and helpers.
-- Unit tests per 0007. Tests of a database adapter run against a real
-  PostgreSQL per 0009: they carry the build tag `integration` and live in
-  `x_integration_test.go`. Module wiring tests live beside the public face (see
-  `api/docs/testing.md`). Contract and end-to-end tests have no rules yet. Ask
-  before choosing an approach.
-- `make test-integration` runs every test and starts the test database in
-  Docker, so ask first. `make test-db-clean` removes it, so ask first too. Run it after a change to a repo, a migration,
-  `platform/pg` or a module's wiring.
-- Tests live in the external package (`x_test`), which the `testpackage`
-  linter checks. The one exception is `export_test.go` (see
-  `api/docs/testing.md`).
-- mockery (testify template) generates the mocks into a `mocks` package next
-  to each port package, one file per port file. Never edit them. After a port
-  changes, run `make mocks` and commit the result. A new module adds one entry
-  to `.mockery.yml`.
-- Design for testing. A struct receives what it needs from outside (I/O,
-  randomness, time, other modules) through its constructor. A dependency that
-  a unit test would need to replace is an interface in the struct's own
-  package. A pure in-process collaborator stays concrete and is used for real.
+rules for test types and places, structure, names, tables, mocks, helpers and
+integration tests.
+- Never change a test's expectation, delete a test or skip one without the
+  owner's approval. A changed expectation is a changed contract.
+- `make test-integration` starts the test database in Docker, and
+  `make test-db-clean` removes it, so ask before running either. Run the
+  integration tests after a change to a repo, a migration, `platform/pg` or a
+  module's wiring.
+- Never edit the generated mocks. After a port changes, regenerate them with
+  `make mocks`. A new module adds one entry to `.mockery.yml`.
 - A plan that adds a struct with methods says how it is tested. A plan for a
   change lists the test cases per unit and the existing tests it found, for
   the owner to approve.
-- Never change a test's expectation, delete a test or skip one without the
-  owner's approval. A changed expectation is a changed contract.
-- A new test must be able to fail. Break the code under test once, in a copy
-  under the session scratchpad, never in the repo. See the test fail and say
-  so. A bug fix starts with a failing test.
+- A new test must be able to fail (see "Checking a test" in the guide). Say
+  that you saw it fail.
+- Contract and end-to-end tests have no rules yet. Ask before choosing an
+  approach.
 
 ## Conventions
 - Before saying work is done, run `make check` from `api/`, and show the

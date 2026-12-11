@@ -13,7 +13,7 @@ file and this guide disagree, the guide wins and the file is fixed.
 | Unit | next to the code, `x_test.go` | The Go convention. |
 | Adapter, real database | next to the adapter, `x_integration_test.go` | It needs the module's `internal` packages, which a root test directory cannot import. |
 | Module wiring (public face to database) | next to the public face: `internal/jobs/jobs_test.go`, and `jobs_integration_test.go` with a real database | It moves with the module. It calls the handlers directly, so routes and middleware are not covered. |
-| System black box (routes, contract, end to end) | a root `api/tests/` directory | Only public faces are visible there. No rules yet. |
+| System black box (routes, contract, end to end) | not decided yet (backlog entry 17) | No rules yet. |
 
 ## What to test
 - For each unit: the normal path, each error it can return or translate, and
@@ -229,11 +229,13 @@ rules.
   these files. `make check` vets and lints them with the tag but does not run
   them. A missing database fails the run, it never skips.
 - Database: one per test, cloned from a template that holds the migrations
-  (pgdbtemplate), through `platform/pg/pgtest`. Each package's
-  `TestMain` calls `pgtest.Run` with its migrations directory, and a setup
-  constructor named after the unit calls `pgtest.NewPool(t)`. The pool and the
-  database go away with the test. Never the development database. The URL comes from `TEST_DATABASE_URL`,
-  default the compose service `postgres-test`.
+  (pgdbtemplate), through `platform/pg/pgtest`. A package whose tests need
+  one calls `pgtest.Run` from its `TestMain` with its migrations directory,
+  and a setup constructor named after the unit calls `pgtest.NewPool(t)`. The
+  pool and the database go away with the test. Never the development
+  database. The URL comes from `TEST_DATABASE_URL`, default the compose
+  service `postgres-test`. A test of `pg.NewPool` itself uses
+  `pgtest.AdminURL()` instead.
 - A killed run (such as the IDE stop button) leaves its databases behind. They
   are harmless, and `make test-db-clean` removes them.
 - Tests may use `t.Parallel()`, because each has its own database.

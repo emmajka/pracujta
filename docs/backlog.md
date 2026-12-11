@@ -431,6 +431,22 @@ reconciliation is needed. Entry 27 decides the transactions. Needs the real
 latency numbers from entry 38.
 Source: search discussion 2026-12-10.
 
+### 41. Trim `api/CLAUDE.md` below 200 lines (`decide`)
+`api/CLAUDE.md` has 265 lines, above the 200-line target in
+`research/agent-instructions.md`. Longer files reduce how well the rules are
+followed. The largest sections are Structure (58 lines) and HTTP (35).
+Review it for three things:
+- Sections that are guides, not rules. They would move to `api/docs/`, named
+  in one line, per the placement rule in `docs/README.md`.
+- Lines that restate what `.golangci.yml`, the Makefile or the code already
+  show, such as the allowed log keys or the contents of `make check`. They can
+  drift from the source.
+- Duplicates with `api/README.md`, such as the migration rules.
+Decide per section what moves, one concern per change. Rules that must never
+break are advice in a `CLAUDE.md`. Entry 19 covers checks that enforce some of
+them.
+Source: documentation review 2026-12-11.
+
 ## Done
 
 ### 3. Write the first unit tests (`build`)

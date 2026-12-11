@@ -11,16 +11,21 @@ goes here.
 
 | It is | It goes to |
 |-------|------------|
-| A rule to follow while coding | `CLAUDE.md`: the root one for global rules, `<component>/CLAUDE.md` for one component |
+| A short, checkable rule that must hold every time: what never to do, what to ask first, what to run before done | `CLAUDE.md`: the root one for global rules, `<component>/CLAUDE.md` for one component |
 | Why we chose something, hard to reverse | `decisions/` |
 | A vague thought, a maybe | `ideas/` |
 | A major capability: scope, flows, open questions | `epics/` |
 | How to build one tricky thing | `design/` if it spans components, else `<component>/docs/` |
-| How to write code or tests in a component | `<component>/docs/` |
+| How to write code or tests in a component: structure, names, examples, reasons | `<component>/docs/` |
 | A concrete task, or a question to settle | `backlog.md` |
 | Why we build this, for whom, what we bet on | `vision.md` |
 | The order of work, as milestones and epics | `roadmap.md` |
-| Sourced research: market, supply, SEO, search, verification, marketing, payments, revenue | `research/` |
+| Sourced research: market, supply, SEO, search, verification, marketing, payments, revenue, agent instructions | `research/` |
+
+A `CLAUDE.md` is loaded in every session, so it holds only the first kind of
+rule. It names a guide in one line ("before X, read Y") and never repeats it.
+A fact lives in one place. Keep each `CLAUDE.md` under 200 lines
+(`research/agent-instructions.md`).
 
 ## Scope
 `global`, a component (`api`, `web`), or `<component>/<module>`, such as
@@ -51,6 +56,8 @@ their folder does not say it.
     reverse, and what that means for checkout.
   - `revenue.md`: how job boards earn, what limits each option in Poland and
     the EU, and what it means for the catalog.
+  - `agent-instructions.md`: how an AI assistant loads its instruction files,
+    how long they should be and what belongs in them.
 - `epics/`: one file per major capability, with its flows, requirements and
   open questions.
   - `job-posting-lifecycle.md`: the journey of a posting from draft to its
@@ -65,5 +72,6 @@ their folder does not say it.
   proposals only.
 - `decisions/`: decision records (ADRs). Read `decisions/README.md` first.
   Template: `decisions/template.md`.
-- `../api/docs/testing.md`: how to write unit tests in `api/`: what to test,
-  structure, names, tables, errors and mocks.
+- `../api/docs/testing.md`: how to write tests in `api/`, unit and database
+  adapter: what to test, structure, names, tables, errors, mocks and
+  integration tests.
