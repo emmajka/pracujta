@@ -75,6 +75,8 @@ their folder does not say it.
   built.
 - `design/accounts-and-roles.md`: users, employers and roles. Not built,
   proposals only.
+- `design/search-service-contract.md`: the proposed API between `api/` and the
+  search service. Draft, not built.
 - `decisions/`: decision records (ADRs). Read `decisions/README.md` first.
   Template: `decisions/template.md`.
 - `../api/docs/testing.md`: how to write tests in `api/`, unit and database

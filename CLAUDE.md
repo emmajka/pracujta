@@ -29,6 +29,9 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
   survey of options.
 - One concern per change, sized to a single commit. No unrelated refactors
   or "improvements" unless the owner asks.
+- Sessions can run in parallel, one per component. A session edits only its
+  own component's folder. It proposes changes to `docs/` and to other
+  components in its report, and does not make them.
 - Verify before saying work is done: run the checks that exist and show the
   output.
 - Research: facts with sources, not rumors or guesses. Say what you could
@@ -42,6 +45,8 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
 
 ## Repo map
 - `api/`: Go backend, a modular monolith. See `api/CLAUDE.md`.
+- `search/`: a search service spike in Rust. See `search/CLAUDE.md`. Not
+  decided: backlog entry 44.
 - `docs/`: cross-cutting documents: workflow, vision, roadmap, backlog,
   ideas, research, designs and decisions. Index and placement rules:
   `docs/README.md`. Read only the file relevant to the task.
@@ -53,7 +58,7 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
     `docs/README.md`.
 - A component keeps the documents only it needs in its own `docs/` folder,
   such as `api/docs/testing.md`.
-- Only `api/` and `docs/` are in scope for now.
+- `api/`, `search/` and `docs/` are in scope for now.
 
 ## Workflow
 - Work follows `docs/workflow.md`: idea, shape, design, plan, build, verify.

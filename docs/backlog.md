@@ -470,6 +470,18 @@ outreach rules (entry 23). Get a Polish data protection lawyer's review
 before any build. Related: entry 37 and `ideas/candidate-profiles.md`.
 Source: candidate search discussion 2026-12-11.
 
+### 44. Decide the language and boundary of the search service (`decide`)
+A Rust search service is being spiked in `search/` against the draft in
+`design/search-service-contract.md`, while the Go side codes against an
+outbound port. Neither a separate service nor Rust is decided. Decision 0001
+says one Go service, so a separate service needs a new decision that names
+0001. Judge the spike on the entry 38 benchmark (same data, same queries) and
+on the open questions of `ideas/rust-search-service-with-colocated-engine.md`:
+what the service computes that the engine does not, the latency target and
+who measures it, and Rust for speed or as a language choice. Related: 38, 39
+and 40.
+Source: parallel sessions discussion 2026-12-11.
+
 ## Done
 
 ### 3. Write the first unit tests (`build`)
