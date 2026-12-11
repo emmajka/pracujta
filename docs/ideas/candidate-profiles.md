@@ -19,7 +19,8 @@ Risks:
 
 Open questions:
 - Is a profile only used to apply, or can employers search it. The second
-  is a separate decision.
+  is a separate decision (research: `research/candidate-search.md`, backlog
+  entry 43).
 - Which fields, and how they depend on the domain (for example technology
   for IT).
 - The consent wording, and the retention period (backlog entry 21).

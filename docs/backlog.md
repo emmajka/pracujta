@@ -461,6 +461,15 @@ public page exists (the open items in `research/seo.md`) and when the region
 list changes. It belongs with entry 39.
 Source: fields discussion 2026-12-11.
 
+### 43. Employer search of the candidate pool: legal review first (`decide`)
+Analysis is in `research/candidate-search.md`. Nothing is planned. It needs a
+pool of candidates first, then a separate opt-in "visible to employers",
+contact only through the platform, and an access log. Open: the legal basis
+and controller roles, retention (entry 21), the AI Act status and employer
+outreach rules (entry 23). Get a Polish data protection lawyer's review
+before any build. Related: entry 37 and `ideas/candidate-profiles.md`.
+Source: candidate search discussion 2026-12-11.
+
 ## Done
 
 ### 3. Write the first unit tests (`build`)
