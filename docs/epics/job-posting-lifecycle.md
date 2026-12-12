@@ -46,8 +46,9 @@ rejects it with a reason. At first the owner is the reviewer (owner). What
 the reviewer checks follows Google's content policies (`../research/seo.md`):
 the job is real, it collects no applicant data or payment, it is not an
 advertisement, the description is complete, the locations are honest, there is
-a way to apply, the title has no codes, and the pay range is not a
-placeholder. The endpoints are in `../design/job-posting-api.md`.
+a way to apply, the title has no codes, the pay range is not a
+placeholder, and it is one role at one level. The endpoints are in
+`../design/job-posting-api.md`.
 
 Credits (proposed): a credit is a ledger row with an owner, a duration, a
 source (bought pack, grant, later a subscription allowance), an expiry and a

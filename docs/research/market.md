@@ -167,6 +167,21 @@ solid.jobs shows "Popular offer" and "High interest" (what triggers them is
 not known). The meaning of the "(1)" and "(2)" on theprotocol.it cards is
 not known.
 
+Seniority per posting (read 2026-12-12):
+- justjoin.it stores one level per offer. Its listing API returned a single
+  value for each of the 300 newest offers, and the counts of its level filter
+  add up to 20,756 against a page counter of 20,760.
+- pracuj.pl allows several. 11 of 60 cards on the first page of a Java search
+  carry two levels: 8 mid and senior, and 3 senior and expert.
+- Bulldogjob: about 26 cards in the first read showed one level each. A later
+  count failed, so this is weak.
+- Get on Board's help advises separate postings when the seniority changes
+  and speaks of one level. Whether its form enforces one level was not found.
+  https://getonbrd.com/help/is-it-better-to-publish-several-similar-jobs-or-one-broader-role
+  https://getonbrd.com/help/what-do-seniority-levels-mean
+- solid.jobs, theprotocol.it and No Fluff Jobs were not verified. Titles at
+  solid.jobs carry ranges such as "Mid/Senior" (seen 2026-12-11).
+
 Hybrid schedules (read 2026-12-11):
 - justjoin.it, listing API, the 400 newest offers: 208 hybrid, 169 remote,
   23 office. Only 33 carry a schedule, as office days and remote days per

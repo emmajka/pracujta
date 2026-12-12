@@ -23,16 +23,16 @@ here is a change there.
 | Field | Rule |
 |-------|------|
 | Title | The job title only, with no job codes, addresses, salaries or company names, as Google asks. The existing limit of 200 characters stays. Code cannot detect a job code reliably, so the form hint and the review catch it. (owner) |
-| Company name | Plain text for now. It becomes a link to the employer when that module exists. (proposed) |
-| Locations | 1 to 10. Each is a city and a country, and fuller addresses are open. (owner: the cap of 10. proposed: the rest) |
-| Work model | One or more of remote, hybrid and office. Remote means the employee may work 100% remotely. (owner: several allowed. proposed: the rest) |
+| Company name | Plain text for now, required at submit because Google requires the hiring organization. It becomes a link to the employer when that module exists. (proposed) |
+| Locations | 1 to 10, and at least one is required at submit unless remote is the only work model. Google requires a job location, except for a remote job that says where applicants may live. Each is a city and a country, and fuller addresses are open. (owner: the cap of 10. proposed: the rest) |
+| Work model | One or more of remote, hybrid and office, and at least one is required at submit. Remote means the employee may work 100% remotely. (owner: several allowed. proposed: the rest) |
 | Hybrid attendance | Required at submit when hybrid is chosen: a number of office days and a period, week or month, or "to be agreed". Search normalizes to a weekly equivalent, so 2 per month is half a day a week. "To be agreed" is shown but not searchable. (owner: the idea. proposed: the rules) |
 | Remote scope | Required at submit when remote is chosen: a list of countries where the applicant may live, or a worldwide flag. The form may offer shortcuts such as "EU", expanded to countries when saved. (owner: the idea. proposed: the rules) |
 | Contract options | One or more, and at least one is required at submit. Each has a contract type and its own pay, so a candidate sees every pay on the card. (owner) |
 | Pay | Required at submit for every contract option. The minimum is mandatory and the maximum is optional. The employer enters the currency and the period (hour, day, week, month or year). Gross or net defaults from the contract type (gross for UoP, net plus VAT for B2B) and is asked for the other types. (owner: mandatory, the minimum, the period entered by the employer. proposed: the rest) |
-| Seniority | One of five levels: intern, junior, mid, senior, lead or manager. (owner) |
-| Work time | Full time or part time. (proposed) |
-| Skills | Up to 10, picked from a normalized list, so that "golang" and "go" are one tag. They keep the order the employer gave. (owner: the order idea. proposed: the limit of 10 and the list) |
+| Seniority | Exactly one of five levels, required at submit: intern, junior, mid, senior, lead or manager. A posting is for one role at one level, and an employer who hires at several levels posts separately. This keeps search and filters clear and stops merged "junior to principal" postings that would reduce the number of postings. justjoin.it also stores one level per offer, and pracuj.pl allows several (`../research/market.md`). (owner) |
+| Work time | Full time or part time, required at submit. The form pre-selects full time. (proposed) |
+| Skills | At least one is required at submit, up to 10, picked from a normalized list, so that "golang" and "go" are one tag. They keep the order the employer gave. (owner: the order idea. proposed: the limit of 10, the minimum of one and the list) |
 | Description | Required at submit, plain text for now. The page shows it as paragraphs, and the markup carries it as `<p>` elements. For a remote job it must say so and say where applicants may live, as Google asks. (owner: required, plain text for now. proposed: the `<p>` markup) |
 | How to apply | A link or an email, required at submit. (proposed) |
 
@@ -44,8 +44,9 @@ rejects a posting without a complete description.
 Create needs only the title. Every other field is optional and is checked when
 present, so a draft may be incomplete (epic requirement 1). The rows marked
 "required at submit" are checked when the posting is submitted, and the
-submit reports the missing ones. The endpoints are in `job-posting-api.md`.
-Which of the other fields are required at submit is open (question 10).
+submit reports the missing ones. What stays optional is the rest, such as the
+pay maximum and the locations and skills beyond the first. The endpoints are
+in `job-posting-api.md`.
 
 ## Set by the system
 The public ID, the status, `published_at` and `expires_at`. The labels "new"
@@ -180,8 +181,6 @@ in the markup to be visible on the page (`../research/seo.md`).
    conversion of pay to Google's units.
 9. The skills list: who curates it, and how an employer suggests a missing
    skill.
-10. Which of the remaining fields are required at submit: company name,
-    locations, work model, seniority, work time and skills.
 
 ## Related
 Backlog entries 1, 26, 42 and 47, `../research/seo.md`,
