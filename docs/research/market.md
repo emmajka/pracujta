@@ -120,8 +120,9 @@ Observations:
 - justjoin.it is already broad. Its categories include sales, project
   management, ERP and support, and it lists student and physical-work jobs.
 - justjoin.it filters: text and location, category, salary only, publication
-  date, working mode, contract type, work type, seven experience levels (six on 2026-12-11),
-  language, tools, professional skills, soft skills and requirements. A
+  date, working mode, contract type, work type, seven experience levels
+  (six on 2026-12-11), language, tools, professional skills, soft skills and
+  requirements. A
   "Super offer" highlight and days left are shown. "Live status" is not an
   offer status: its tooltip says that after applying, the candidate sees
   live updates on the application, taken from the employer (2026-12-11).
@@ -165,6 +166,25 @@ description.
 solid.jobs shows "Popular offer" and "High interest" (what triggers them is
 not known). The meaning of the "(1)" and "(2)" on theprotocol.it cards is
 not known.
+
+Hybrid schedules (read 2026-12-11):
+- justjoin.it, listing API, the 400 newest offers: 208 hybrid, 169 remote,
+  23 office. Only 33 carry a schedule, as office days and remote days per
+  week: 10 with 1 office day, 6 with 2, 15 with 3 and 2 with 4.
+- pracuj.pl, first page of a Java search, 60 work-mode labels: 15 remote, 3
+  office, 38 hybrid only and 4 that combine models (remote with hybrid, or
+  all three). Of the 38 hybrid labels, 6 give 1 office day a week, 1 gives
+  2, 9 give 3, 13 say "to be agreed" and 9 show no detail in the page text.
+  The page may list a featured offer twice, which was not checked.
+- Nobody was seen giving a schedule per month.
+
+How justjoin.it stores skill levels (listing API, 200 recent offers):
+- Every required skill has a level from 1 to 5 and a group. Of about 1,270
+  entries, about 70% are level 4 or 5. In 151 of the 200 offers the levels
+  differ, and in 49 they are all the same.
+- Nice-to-have skills hardly appear (10 entries). Its filters list skills
+  with counts and no level. The names of the five levels on the detail page
+  were not checked.
 
 How justjoin.it counts offers (checked 2026-12-11 with its own listing API,
 in three small categories). The page counter equals the sum of the locations

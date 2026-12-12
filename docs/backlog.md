@@ -277,14 +277,16 @@ Source: docs audit 2026-12-10.
 
 ### 26. Posting field list and description format (`decide`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
-Partly decided on 2026-12-11, see `design/job-posting-fields.md`: the fields
+Mostly decided on 2026-12-11, see `design/job-posting-fields.md`: the fields
 follow the search result card, pay is mandatory per contract type with a
-mandatory minimum, a posting has up to 10 locations and counts once, and the
-description is required plain text for now. Still to decide: the description
-format and editor, and the open questions listed in that file (contract types,
-seniority and skills lists, remote eligibility, the pay sanity rule). The
-frozen fields, the snapshot schema and the Google markup (`research/seo.md`)
-depend on it. Entry 1 (request fields accepted but dropped) is part of this.
+mandatory minimum, a posting has up to 10 locations and counts once, several
+work models are allowed with hybrid attendance and a remote scope, and the
+description is required plain text for now. Per-skill levels are deferred.
+Still to decide: the description format and editor, and the open questions
+listed in that file (the pay sanity rule, label fallback, the skills list,
+remote scope in the markup). The frozen fields, the snapshot schema and the
+Google markup (`research/seo.md`) depend on it. Entry 1 (request fields
+accepted but dropped) is part of this.
 Source: storage discussion 2026-12-10, fields discussion 2026-12-11.
 
 ### 27. Revive database transactions for the lifecycle (`decide`)

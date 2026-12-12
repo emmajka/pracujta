@@ -6,8 +6,10 @@
 
 Which fields a job posting has, and how they reach Google. Part of the epic
 `../epics/job-posting-lifecycle.md`. Nothing here is built: the API stores a
-title only. Each item is marked `owner` (decided by the owner on 2026-12-11),
-`proposed` (a recommendation, not confirmed) or `open`.
+title only. Each item is marked `owner` (decided or agreed by the owner on
+2026-12-11), `proposed` (a recommendation, not confirmed) or `open`. The
+search service reads these fields (`search-service-contract.md`), so a change
+here is a change there.
 
 ## Basis
 - Rule (owner): the structured fields are limited to what the search result
@@ -23,14 +25,15 @@ title only. Each item is marked `owner` (decided by the owner on 2026-12-11),
 | Title | The job title only, with no job codes, addresses, salaries or company names, as Google asks. The existing limit of 200 characters stays. Code cannot detect a job code reliably, so the form hint and the review catch it. (owner) |
 | Company name | Plain text for now. It becomes a link to the employer when that module exists. (proposed) |
 | Locations | 1 to 10. Each is a city and a country, and fuller addresses are open. (owner: the cap of 10. proposed: the rest) |
-| Work model | Remote, hybrid or office. Remote means fully remote. Whether one posting may carry several values is open (theprotocol.it allows several). (proposed) |
-| Remote eligibility | Open. For a remote posting, the countries where the applicant may live: Poland, the EU or anywhere. Google needs at least one country. |
-| Contract options | One or more. Each has a contract type and its own pay, so a candidate sees every pay on the card. The list of contract types is open. (owner) |
-| Pay | Mandatory for every contract option. The minimum is mandatory and the maximum is optional. It has a currency and a period (hour, month, year and so on). Whether the gross or net basis is entered or follows from the contract type is open (question 8). (owner: mandatory, and the minimum mandatory. proposed: the rest) |
-| Seniority | One value from a small fixed list. The boards read on 2026-12-11 use four to six levels. The values are open. (proposed) |
+| Work model | One or more of remote, hybrid and office. Remote means the employee may work 100% remotely. (owner: several allowed. proposed: the rest) |
+| Hybrid attendance | Required when hybrid is chosen: a number of office days and a period, week or month, or "to be agreed". Search normalizes to a weekly equivalent, so 2 per month is half a day a week. "To be agreed" is shown but not searchable. (owner: the idea. proposed: the rules) |
+| Remote scope | Required when remote is chosen: a list of countries where the applicant may live, or a worldwide flag. The form may offer shortcuts such as "EU", expanded to countries when saved. (owner: the idea. proposed: the rules) |
+| Contract options | One or more. Each has a contract type and its own pay, so a candidate sees every pay on the card. (owner) |
+| Pay | Mandatory for every contract option. The minimum is mandatory and the maximum is optional. The employer enters the currency and the period (hour, day, week, month or year). Gross or net defaults from the contract type (gross for UoP, net plus VAT for B2B) and is asked for the other types. (owner: mandatory, the minimum, the period entered by the employer. proposed: the rest) |
+| Seniority | One of five levels: intern, junior, mid, senior, lead or manager. (owner) |
 | Work time | Full time or part time. (proposed) |
-| Skills | Up to about 10, picked from a normalized list, so that "golang" and "go" are one tag. The list is data, not code (`../vision.md`). The limit and the list are open. (proposed) |
-| Description | Required, plain text for now. The page shows it as paragraphs, and the markup carries it as `<p>` elements. For a remote job it must say so, as Google asks. (owner: required, plain text for now. proposed: the `<p>` markup) |
+| Skills | Up to 10, picked from a normalized list, so that "golang" and "go" are one tag. They keep the order the employer gave. (owner: the order idea. proposed: the limit of 10 and the list) |
+| Description | Required, plain text for now. The page shows it as paragraphs, and the markup carries it as `<p>` elements. For a remote job it must say so and say where applicants may live, as Google asks. (owner: required, plain text for now. proposed: the `<p>` markup) |
 | How to apply | A link or an email, required. (proposed) |
 
 The description is a placeholder to improve. We will come back to decide its
@@ -41,10 +44,55 @@ rejects a posting without a complete description.
 The public ID, the status, `published_at` and `expires_at`. The labels "new"
 and "days left" are computed from the dates, not entered.
 
+## Option lists and translations (proposed)
+Per decision 0002, user-facing text is data. A set is code when the code
+branches on its values, and data when it can change without a release, differ
+per domain or country, or carry extra data such as a Google mapping.
+
+| Set | Where | Why |
+|-----|-------|-----|
+| Posting status | code | The state machine is code. The database keeps `text` with a `CHECK`, as migration 00001 does. |
+| Work model, work time | code | Code branches on them: the remote label, the Google mapping, search. |
+| Pay period, pay basis, hybrid attendance period | code | They drive conversion and the weekly normalization. |
+| Contract types | table | Specific to Polish law and may grow. A row holds the Google mapping and the default pay basis. |
+| Seniority levels | table | Domain fields are data (`../vision.md`). Medicine may use other names. |
+| Skills | table | Large and growing, with aliases and counts for search facets. |
+| Categories and domains | table | Named as data in `../vision.md`. |
+| Countries | table | Seeded from ISO 3166, with translated names. |
+
+- Not PostgreSQL enums: the PostgreSQL documentation says existing values
+  cannot be removed from an enum or reordered without recreating the type, and
+  an enum carries no translations.
+- Labels of a code set live in message catalog files embedded in the backend,
+  keyed by the code. A check can verify that every code has a label in every
+  supported language. Labels of a table set live in a translations table
+  `(code, language, label)`, with a fallback to the default language. The
+  backend needs both, because alert emails and the markup are built there.
+- Adding a value to a code set is a migration of the `CHECK` plus a release.
+  Adding one to a table set is data.
+- Labels for the mandate and specific-task contract types need a human
+  review. justjoin.it uses "Mandate contract" and "Specific-task contract".
+- Contract types (owner): B2B, permanent (UoP), mandate contract,
+  specific-task contract and internship.
+
+## Skills
+- A posting's skills are rows of posting, skill and position. The order is
+  the employer's order and the card shows as many as fit, with a "+N"
+  counter. All of them are in the page HTML and are cut by CSS.
+- Changing the order of a live posting is free (owner). It needs no snapshot,
+  review or edit cap, and order must never be a ranking factor. Changing the
+  set of skills follows the rules for edits of a live posting
+  (`../epics/job-posting-lifecycle.md`, questions 1 and 11).
+- Per-skill level and required or nice-to-have: deferred (owner). Seniority
+  covers the search need. Both can be added later with a nullable column.
+  justjoin.it stores a level from 1 to 5 per skill (`../research/market.md`).
+- When a candidate filters by a skill that the card hides, the card should
+  show the matched skills first. A later improvement.
+
 ## Locations (owner)
 - A posting counts once, however many locations it has. Lists and counters
   count postings, never locations. Whether extra locations cost more is open
-  (question 9).
+  (question 5).
 - Locations are not what makes a posting unique. An employer who wants
   different groups of locations (A, B and C, and then D and E) creates a
   separate posting for each group.
@@ -55,6 +103,19 @@ and "days left" are computed from the dates, not entered.
 - One public URL per posting, as Google's guide describes several locations
   in one page. City queries are served by place landing pages
   (`../research/seo.md`). (proposed)
+- The work model is per posting, not per location. If the offices work
+  differently, the employer posts separately. (proposed)
+
+## Remote and hybrid in search (proposed)
+- A posting with models remote and hybrid, remote scope Poland and offices
+  in Warsaw and Krakow matches both "remote in Poland" and "hybrid in
+  Krakow".
+- A candidate who filters "remote" sees only postings whose remote scope
+  includes their country. This is a hypothesis that candidates value it.
+  Whether competitors do it was not checked.
+- Hybrid frequency is searchable through the weekly equivalent. The
+  competitors read on 2026-12-11 show it per week only
+  (`../research/market.md`).
 
 ## Markup for Google (proposed)
 The markup is generated from these fields and is not shown on the page. It
@@ -66,9 +127,9 @@ in the markup to be visible on the page (`../research/seo.md`).
 | Title | `title` |
 | Company name | `hiringOrganization` |
 | Locations | one `jobLocation` entry per location |
-| Remote | `jobLocationType` `TELECOMMUTE` with `applicantLocationRequirements`. Hybrid and office never carry it. The description must also say that the job is 100% remote and where applicants may live. |
-| Pay | `baseSalary`, one per posting. Which contract option feeds it, and the conversion to `HOUR`, `DAY`, `WEEK`, `MONTH` or `YEAR`, are open. |
-| Contract type and work time | `employmentType`, several values allowed. UoP full time is `FULL_TIME`, B2B is `CONTRACTOR`, part time is `PART_TIME`, an internship is `INTERN`. Mandate and specific-task contracts are open (`CONTRACTOR` or `OTHER`). |
+| Remote | Any posting that includes the remote model carries `jobLocationType` `TELECOMMUTE`, with `applicantLocationRequirements` as a list of countries, and keeps its `jobLocation` entries when it also has offices. Google's examples allow both. Hybrid alone and office alone never carry it. The description must also say that the job can be 100% remote and where applicants may live. The worldwide flag has no documented form. |
+| Pay | `baseSalary`, one per posting, taken from the first contract option shown on the page. The conversion to `HOUR`, `DAY`, `WEEK`, `MONTH` or `YEAR` is open. A computed figure never goes into the markup, because Google asks for the employer's actual figure. |
+| Contract type and work time | `employmentType`, several values allowed, from the Google mapping of the contract type. UoP is `FULL_TIME`, B2B is `CONTRACTOR`, part time is `PART_TIME`, an internship is `INTERN`. Mandate and specific-task contracts map to `CONTRACTOR`, not verified. |
 | Description | `description`, as paragraphs |
 | `published_at`, `expires_at` | `datePosted`, `validThrough` |
 
@@ -76,25 +137,30 @@ in the markup to be visible on the page (`../research/seo.md`).
 - The company logo, because it needs file storage.
 - "Live status", the application tracker of justjoin.it. It needs on-site
   applications, which are out of the first version.
-- "Quick apply", "start ASAP", paid highlights and office days per week.
+- "Quick apply", "start ASAP" and paid highlights.
 - A stored summary. A teaser can be cut from the description.
 - Language, soft skills and requirements, which some boards use as filters.
+- A pay calculator for the candidate (`../ideas/pay-calculator.md`).
 
 ## Open questions
 1. A pay sanity rule, so that a mandatory field is not filled with a
-   placeholder, for example a limit on the maximum against the minimum.
+   placeholder. A first guess is a minimum above zero and a maximum of at
+   most 3 times the minimum. The 3 is a guess to tune on real data.
 2. Whether Google accepts a salary with a minimum only. It is not verified,
    and the Rich Results Test needs a public page.
 3. Whether the law allows a one-sided pay range (backlog entry 21).
-4. Contract types, seniority values, the skills list and the limit of skills.
-5. Whether a posting may have several work models.
-6. Remote eligibility, as above.
-7. The format of the description and how an employer edits it.
-8. Whether the gross or net basis of pay is entered, or follows from the
-   contract type, as at justjoin.it (gross for UoP, net plus VAT for B2B).
-9. Whether extra locations are priced, as an add-on (backlog entry 36 and
+4. The format of the description and how an employer edits it.
+5. Whether extra locations are priced, as an add-on (backlog entry 36 and
    epic question 18).
+6. The default language for label fallback, and who reviews the labels.
+7. Whether Google accepts a country group such as the EU expanded to
+   countries, and whether a worldwide posting can be expressed.
+8. Whether a new contract type needs code for its pay basis handling, and the
+   conversion of pay to Google's units.
+9. The skills list: who curates it, and how an employer suggests a missing
+   skill.
 
 ## Related
 Backlog entries 1, 26 and 42, `../research/seo.md`,
-`../research/market.md`, `job-posting-storage.md`.
+`../research/market.md`, `job-posting-storage.md`,
+`search-service-contract.md`, `../ideas/pay-calculator.md`.

@@ -67,8 +67,9 @@ their folder does not say it.
     end, including review and checkout. Draft.
 - `design/job-posting-storage.md`: how a posting is stored, versioned and
   edited, with the edit rules. Not built, proposals only.
-- `design/job-posting-fields.md`: the fields of a posting, the rule for
-  locations and pay, and how they map to Google's markup. Not built.
+- `design/job-posting-fields.md`: the fields of a posting, the rules for
+  locations, pay, work model and skills, which option lists are code or
+  data, and how it all maps to Google's markup. Not built.
 - `design/idempotency.md`: tested design for idempotent job creation. Not
   built yet.
 - `design/transactions.md`: the parked design for database transactions. Not

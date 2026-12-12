@@ -42,6 +42,12 @@ https://developers.google.com/search/docs/appearance/structured-data/job-posting
   of `jobLocation`. The description must clearly state that the job is 100%
   remote and where applicants may live. The page documents no worldwide
   option.
+- Google's own examples (read 2026-12-11): a job that can be done at an
+  office in Detroit or at home in the US carries `jobLocation` and
+  `TELECOMMUTE`. A job at an office or at home in Michigan or Texas carries
+  `jobLocation`, `TELECOMMUTE` and `applicantLocationRequirements` as a list
+  of two states. So remote together with an office is allowed, and several
+  applicant areas are allowed. At least one country is required.
 - Everything in the markup must be visible on the job page. Google's example
   of a violation is a salary in the markup that the page does not show.
 - `validThrough` is required for a job that has an expiry date. Leave it out
