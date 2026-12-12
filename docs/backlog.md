@@ -484,6 +484,25 @@ who measures it, and Rust for speed or as a language choice. Related: 38, 39
 and 40.
 Source: parallel sessions discussion 2026-12-11.
 
+### 45. The search contract must carry the posting fields (`decide`)
+`design/search-service-contract.md` has a document with a remote flag, one
+employment and contract type and one salary range, and filters with one value
+per field. The fields in `design/job-posting-fields.md` need more:
+- Work model: several values per posting (remote, hybrid, office).
+- Hybrid attendance: a number and a period, filtered as a weekly equivalent.
+- Remote scope: a list of countries and a worldwide flag, so that "remote" can
+  mean remote for the candidate's country.
+- Pay: one range per contract option, each with its own period and currency.
+  How to filter and sort when a posting has several ranges and periods.
+- Seniority and contract type: coded values whose facet labels are translated
+  (per 0002). Whether the query or the answer carries the language.
+- Skills: normalized tags with aliases. The employer's order is for display
+  and must not affect ranking.
+- Counts and facets count postings, never locations (a posting has up to 10).
+The contract is the owner's file, so the sessions in `api/` and `search/`
+propose changes and do not make them. Related: 26, 38, 39 and 44.
+Source: fields discussion 2026-12-11.
+
 ## Done
 
 ### 3. Write the first unit tests (`build`)
