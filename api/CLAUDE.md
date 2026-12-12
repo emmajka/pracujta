@@ -93,6 +93,8 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - Request and response types live in the HTTP adapter, never the domain
   types.
 - Validation rules live in `domain`. The HTTP layer only decodes and maps.
+- When a job posting validation rule or limit changes, name the frontend
+  impact in the report.
 - Malformed requests return 400, a body over the limit 413, and a broken
   domain rule 422 with a list of `{field, code}`. `errs.ErrUnavailable` returns
   503, because nothing was saved. A deadline returns 504, and the

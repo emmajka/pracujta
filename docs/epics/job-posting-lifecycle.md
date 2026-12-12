@@ -41,6 +41,14 @@ checkout), `published`, and the final `closed`, `expired` and `removed`. A
 rejection returns the posting to `draft` with a reason. An edit of an
 approved posting returns it to `draft`.
 
+Review (proposed): the reviewer opens the submitted draft and approves it, or
+rejects it with a reason. At first the owner is the reviewer (owner). What
+the reviewer checks follows Google's content policies (`../research/seo.md`):
+the job is real, it collects no applicant data or payment, it is not an
+advertisement, the description is complete, the locations are honest, there is
+a way to apply, the title has no codes, and the pay range is not a
+placeholder. The endpoints are in `../design/job-posting-api.md`.
+
 Credits (proposed): a credit is a ledger row with an owner, a duration, a
 source (bought pack, grant, later a subscription allowance), an expiry and a
 status. It is a count of postings, not a money balance. An order stores the
@@ -212,6 +220,10 @@ into the same checkout.
     for example per-item idempotency and set-based transitions.
 18. Add-ons (boosts, extra locations): separate catalog items with a kind,
     or tiers? Backlog entry 36.
+19. What does the trust level `verified` mean next to `new` and `trusted`,
+    and how does an employer move up? `../research/verification.md` defines
+    only `new` (review) and `trusted` (no review). See also question 15, and
+    backlog entry 35 on drafts before the manual review.
 
 ## Stories
 Written when the owner approves the shape.

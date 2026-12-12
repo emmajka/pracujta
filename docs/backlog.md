@@ -173,6 +173,9 @@ belong in the idempotency decision record, for whoever builds the frontend:
 - A new key while the first outcome is unknown can create a second posting,
   and the server cannot detect it. A tab closed mid-attempt can leave an
   orphan draft.
+- With a "save and submit" button, submit needs the ID from the create
+  response. A lost response leaves no ID, and a retry makes a second draft
+  (entry 2). See `design/job-posting-api.md`.
 An alternative is to create the draft when the form opens and save every
 edit as an update.
 Source: idempotency design discussion 2026-12-08.
@@ -182,7 +185,8 @@ There is no way to edit a posting after it is created, or to list drafts.
 Entry 15 needs both. Edits made while a create is unresolved are applied as
 updates, and an orphan draft from an abandoned attempt must be visible, so it
 can be fixed or removed. Both need authentication (entry 12), to know whose
-drafts they are.
+drafts they are. A "save draft" button needs the edit endpoint too. Its shape
+is open, see `design/job-posting-api.md`.
 Source: idempotency design discussion 2026-12-08.
 
 ### 17. Test types beyond unit tests (`decide`)
@@ -295,7 +299,9 @@ credit spend and a publish. ADR 0008 defers transactions, and
 `design/transactions.md` holds the parked design. Decide when to revive it,
 before the lifecycle build starts. Idempotency (entries 2 and 13) and the
 commit context question (in `design/transactions.md`) depend on the same
-work.
+work. The first trigger is the first slice that writes a second table (entry
+47): a posting must not exist without its pay. Decide before that slice. Where
+atomicity is and is not needed: `design/job-posting-api.md`.
 Source: storage discussion 2026-12-10.
 
 ### 28. Payment provider and payment risk controls (`decide`)
@@ -498,6 +504,9 @@ per field. The fields in `design/job-posting-fields.md` need more:
   (per 0002). Whether the query or the answer carries the language.
 - Skills: normalized tags with aliases. The employer's order is for display
   and must not affect ranking.
+- Posting language: dropped from the fields for now
+  (`ideas/posting-language-and-translations.md`). How search learns the text
+  language is open: entered by the employer, detected, or one configuration.
 - Counts and facets count postings, never locations (a posting has up to 10).
 The contract is the owner's file, so the sessions in `api/` and `search/`
 propose changes and do not make them. Related: 26, 38, 39 and 44.
@@ -512,6 +521,27 @@ detail URL that carries the posting's `rev` (together with entry 40), whether
 a stored summary is needed (`design/job-posting-fields.md` says not now), and
 apply as data on the posting. Related: 26, 39 and 40.
 Source: expand card discussion 2026-12-12.
+
+### 47. Build the posting fields in slices (`build`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Designs: `design/job-posting-fields.md` and `design/job-posting-api.md`. The
+create request takes nine fields today and stores only the title (entry 1).
+The proposed order, each slice one commit that ends with `make check` and the
+integration tests:
+1. Scalar fields and code sets: company name, description, how to apply, work
+   time, work models and hybrid attendance. Request fields that the design
+   does not have, such as `language`, are removed.
+2. Reference data: a port, tables and translations for countries, contract
+   types and seniority, and the seniority field.
+3. Transactions: a decision record that supersedes 0008, and the code, before
+   the first child table (entry 27).
+4. Locations and remote scope.
+5. Contract options with pay.
+6. Skills, with their order.
+Create needs only the title. Required fields are checked at submit, which
+comes later with the edit endpoint (entry 16). Closes entry 1. Related: 26,
+27 and 45.
+Source: fields discussion 2026-12-12.
 
 ## Done
 

@@ -26,19 +26,26 @@ here is a change there.
 | Company name | Plain text for now. It becomes a link to the employer when that module exists. (proposed) |
 | Locations | 1 to 10. Each is a city and a country, and fuller addresses are open. (owner: the cap of 10. proposed: the rest) |
 | Work model | One or more of remote, hybrid and office. Remote means the employee may work 100% remotely. (owner: several allowed. proposed: the rest) |
-| Hybrid attendance | Required when hybrid is chosen: a number of office days and a period, week or month, or "to be agreed". Search normalizes to a weekly equivalent, so 2 per month is half a day a week. "To be agreed" is shown but not searchable. (owner: the idea. proposed: the rules) |
-| Remote scope | Required when remote is chosen: a list of countries where the applicant may live, or a worldwide flag. The form may offer shortcuts such as "EU", expanded to countries when saved. (owner: the idea. proposed: the rules) |
-| Contract options | One or more. Each has a contract type and its own pay, so a candidate sees every pay on the card. (owner) |
-| Pay | Mandatory for every contract option. The minimum is mandatory and the maximum is optional. The employer enters the currency and the period (hour, day, week, month or year). Gross or net defaults from the contract type (gross for UoP, net plus VAT for B2B) and is asked for the other types. (owner: mandatory, the minimum, the period entered by the employer. proposed: the rest) |
+| Hybrid attendance | Required at submit when hybrid is chosen: a number of office days and a period, week or month, or "to be agreed". Search normalizes to a weekly equivalent, so 2 per month is half a day a week. "To be agreed" is shown but not searchable. (owner: the idea. proposed: the rules) |
+| Remote scope | Required at submit when remote is chosen: a list of countries where the applicant may live, or a worldwide flag. The form may offer shortcuts such as "EU", expanded to countries when saved. (owner: the idea. proposed: the rules) |
+| Contract options | One or more, and at least one is required at submit. Each has a contract type and its own pay, so a candidate sees every pay on the card. (owner) |
+| Pay | Required at submit for every contract option. The minimum is mandatory and the maximum is optional. The employer enters the currency and the period (hour, day, week, month or year). Gross or net defaults from the contract type (gross for UoP, net plus VAT for B2B) and is asked for the other types. (owner: mandatory, the minimum, the period entered by the employer. proposed: the rest) |
 | Seniority | One of five levels: intern, junior, mid, senior, lead or manager. (owner) |
 | Work time | Full time or part time. (proposed) |
 | Skills | Up to 10, picked from a normalized list, so that "golang" and "go" are one tag. They keep the order the employer gave. (owner: the order idea. proposed: the limit of 10 and the list) |
-| Description | Required, plain text for now. The page shows it as paragraphs, and the markup carries it as `<p>` elements. For a remote job it must say so and say where applicants may live, as Google asks. (owner: required, plain text for now. proposed: the `<p>` markup) |
-| How to apply | A link or an email, required. (proposed) |
+| Description | Required at submit, plain text for now. The page shows it as paragraphs, and the markup carries it as `<p>` elements. For a remote job it must say so and say where applicants may live, as Google asks. (owner: required, plain text for now. proposed: the `<p>` markup) |
+| How to apply | A link or an email, required at submit. (proposed) |
 
 The description is a placeholder to improve. We will come back to decide its
 format and editor (backlog entry 26). It stays required, because Google
 rejects a posting without a complete description.
+
+## Draft and submit
+Create needs only the title. Every other field is optional and is checked when
+present, so a draft may be incomplete (epic requirement 1). The rows marked
+"required at submit" are checked when the posting is submitted, and the
+submit reports the missing ones. The endpoints are in `job-posting-api.md`.
+Which of the other fields are required at submit is open (question 10).
 
 ## Set by the system
 The public ID, the status, `published_at` and `expires_at`. The labels "new"
@@ -133,7 +140,21 @@ in the markup to be visible on the page (`../research/seo.md`).
 | Description | `description`, as paragraphs |
 | `published_at`, `expires_at` | `datePosted`, `validThrough` |
 
+## Implementation notes (proposed)
+- Money is held as `int64` minor units with two decimals, so no float rounding
+  occurs and no library is needed. The API takes decimal strings, as the
+  create request does today. Currencies with another number of decimals are
+  not supported for now.
+- A code from a table (contract type, seniority, country, skill) is checked by
+  the use case through an outbound port, because the domain does no I/O. An
+  unknown code is the error `unknown_value`.
+- In validation errors, a field inside a list is written like `pay[0].min`.
+- The new columns are nullable, because a draft may be incomplete and the old
+  app version must keep working during a rollout (`api/CLAUDE.md`).
+
 ## Not now
+- The posting's own language, and translated versions of a posting. See
+  `../ideas/posting-language-and-translations.md`.
 - The company logo, because it needs file storage.
 - "Live status", the application tracker of justjoin.it. It needs on-site
   applications, which are out of the first version.
@@ -159,8 +180,11 @@ in the markup to be visible on the page (`../research/seo.md`).
    conversion of pay to Google's units.
 9. The skills list: who curates it, and how an employer suggests a missing
    skill.
+10. Which of the remaining fields are required at submit: company name,
+    locations, work model, seniority, work time and skills.
 
 ## Related
-Backlog entries 1, 26 and 42, `../research/seo.md`,
-`../research/market.md`, `job-posting-storage.md`,
-`search-service-contract.md`, `../ideas/pay-calculator.md`.
+Backlog entries 1, 26, 42 and 47, `../research/seo.md`,
+`../research/market.md`, `job-posting-storage.md`, `job-posting-api.md`,
+`search-service-contract.md`, `../ideas/pay-calculator.md`,
+`../ideas/posting-language-and-translations.md`.
