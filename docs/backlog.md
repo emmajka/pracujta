@@ -503,6 +503,16 @@ The contract is the owner's file, so the sessions in `api/` and `search/`
 propose changes and do not make them. Related: 26, 38, 39 and 44.
 Source: fields discussion 2026-12-11.
 
+### 46. Expandable job cards: decide the interaction and the detail fetch (`decide`)
+The idea is in `ideas/expandable-job-cards.md` and the evidence in
+`research/list-detail-ux.md`. Nothing is built. The owner wants it in 1.0, on
+top of plain link cards. Decide: an in-list card or a side drawer (prototype
+both and watch five job seekers first), what counts as an employer view, a
+detail URL that carries the posting's `rev` (together with entry 40), whether
+a stored summary is needed (`design/job-posting-fields.md` says not now), and
+apply as data on the posting. Related: 26, 39 and 40.
+Source: expand card discussion 2026-12-12.
+
 ## Done
 
 ### 3. Write the first unit tests (`build`)

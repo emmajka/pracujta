@@ -20,7 +20,7 @@ goes here.
 | A concrete task, or a question to settle | `backlog.md` |
 | Why we build this, for whom, what we bet on | `vision.md` |
 | The order of work, as milestones and epics | `roadmap.md` |
-| Sourced research: market, supply, SEO, search, verification, marketing, payments, revenue, candidate search, agent instructions | `research/` |
+| Sourced research: market, supply, SEO, search, verification, marketing, payments, revenue, candidate search, list and detail UX, agent instructions | `research/` |
 
 A `CLAUDE.md` is loaded in every session, so it holds only the first kind of
 rule. It names a guide in one line ("before X, read Y") and never repeats it.
@@ -59,6 +59,8 @@ their folder does not say it.
     the EU, and what it means for the catalog.
   - `candidate-search.md`: whether competitors let employers search a
     candidate pool, the legal points, and proposed requirements.
+  - `list-detail-ux.md`: how competitors open a posting from the list, UX
+    and accessibility evidence, scroll and prefetch facts, and measurements.
   - `agent-instructions.md`: how an AI assistant loads its instruction files,
     how long they should be and what belongs in them.
 - `epics/`: one file per major capability, with its flows, requirements and
