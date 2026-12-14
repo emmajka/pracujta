@@ -17,28 +17,58 @@ impl TextQuery<'_> {
     }
 }
 
+enum Operator {
+    And,
+    Or,
+    Not,
+}
+
+impl Operator {
+    /// Operator words are uppercase only.
+    fn from_word(word: &str) -> Option<Self> {
+        match word {
+            "AND" | "&&" => Some(Self::And),
+            "OR" | "||" => Some(Self::Or),
+            "NOT" => Some(Self::Not),
+            _ => None,
+        }
+    }
+}
+
 pub fn parse(input: &str) -> TextQuery<'_> {
     let mut q = TextQuery::default();
     let mut rest = input.trim_start();
-    // `or` joins the next required term to the group of the previous one.
+    // `OR` joins the next required term to the group of the previous one.
     let mut after_required = false;
     let mut joining = false;
+    // `NOT` excludes the next term, as a leading `-` or `!` does.
+    let mut negating = false;
 
     while !rest.is_empty() {
-        let (excluded, unsigned) = match rest.strip_prefix('-') {
+        let (excluded, unsigned) = match rest.strip_prefix(['-', '!']) {
             Some(after) => (true, after),
             None => (false, rest),
         };
 
         let (term, after) = next_term(unsigned);
+        rest = after.trim_start();
+        let Some(term) = term else { continue };
 
-        match term {
-            // A space already means `and`, so the word adds nothing.
-            Some(Term::Word(word)) if !excluded && word.eq_ignore_ascii_case("and") => {}
-            Some(Term::Word(word)) if !excluded && word.eq_ignore_ascii_case("or") => {
-                joining = after_required;
-            }
-            Some(term) => {
+        // A quoted or excluded word is never an operator.
+        let operator = match term {
+            Term::Word(word) if !excluded => Operator::from_word(word),
+            _ => None,
+        };
+
+        match operator {
+            // A space already means `AND`, so the operator adds nothing.
+            Some(Operator::And) => {}
+            Some(Operator::Or) => joining = after_required,
+            Some(Operator::Not) => negating = true,
+            None => {
+                // `take` returns the flag and resets it. It comes first, because
+                // `||` would skip it for a term that already has a `-` or `!`.
+                let excluded = std::mem::take(&mut negating) || excluded;
                 if excluded {
                     q.excluded.push(term);
                 } else {
@@ -50,10 +80,7 @@ pub fn parse(input: &str) -> TextQuery<'_> {
                 after_required = !excluded;
                 joining = false;
             }
-            None => {}
         }
-
-        rest = after.trim_start();
     }
 
     q
@@ -122,25 +149,52 @@ mod tests {
     )]
     #[case::lone_minus("- java -", vec![vec![Word("java")]], vec![])]
     #[case::minus_in_quotes(r#"" -java ""#, vec![vec![Phrase("-java")]], vec![])]
-    #[case::or_joins_words("java or scala", vec![vec![Word("java"), Word("scala")]], vec![])]
-    #[case::or_binds_tighter("rust java or scala", vec![vec![Word("rust")], vec![Word("java"), Word("scala")]], vec![])]
-    #[case::or_chain("java or scala OR kotlin", vec![vec![Word("java"), Word("scala"), Word("kotlin")]], vec![])]
-    #[case::or_joins_phrases(r#""team lead" or manager"#, vec![vec![Phrase("team lead"), Word("manager")]], vec![])]
-    #[case::repeated_or("java or or scala", vec![vec![Word("java"), Word("scala")]], vec![])]
-    #[case::dangling_or("or java or", vec![vec![Word("java")]], vec![])]
-    #[case::quoted_or(r#"java "or" scala"#, vec![vec![Word("java")], vec![Phrase("or")], vec![Word("scala")]], vec![])]
-    #[case::excluded_or("java -or", vec![vec![Word("java")]], vec![Word("or")])]
-    #[case::or_before_exclusion("java or -php scala", vec![vec![Word("java")], vec![Word("scala")]], vec![Word("php")])]
-    #[case::or_after_exclusion("java -php or scala", vec![vec![Word("java")], vec![Word("scala")]], vec![Word("php")])]
+    #[case::or_joins_words("java OR scala", vec![vec![Word("java"), Word("scala")]], vec![])]
+    #[case::or_binds_tighter("rust java OR scala", vec![vec![Word("rust")], vec![Word("java"), Word("scala")]], vec![])]
+    #[case::or_chain("java OR scala OR kotlin", vec![vec![Word("java"), Word("scala"), Word("kotlin")]], vec![])]
+    #[case::or_joins_phrases(r#""team lead" OR manager"#, vec![vec![Phrase("team lead"), Word("manager")]], vec![])]
+    #[case::repeated_or("java OR OR scala", vec![vec![Word("java"), Word("scala")]], vec![])]
+    #[case::dangling_or("OR java OR", vec![vec![Word("java")]], vec![])]
+    #[case::quoted_or(r#"java "OR" scala"#, vec![vec![Word("java")], vec![Phrase("OR")], vec![Word("scala")]], vec![])]
+    #[case::excluded_or("java -OR", vec![vec![Word("java")]], vec![Word("OR")])]
+    #[case::or_before_exclusion("java OR -php scala", vec![vec![Word("java")], vec![Word("scala")]], vec![Word("php")])]
+    #[case::or_after_exclusion("java -php OR scala", vec![vec![Word("java")], vec![Word("scala")]], vec![Word("php")])]
     #[case::and_is_ignored("java AND scala", vec![vec![Word("java")], vec![Word("scala")]], vec![])]
-    #[case::repeated_and("java and and and scala", vec![vec![Word("java")], vec![Word("scala")]], vec![])]
-    #[case::lone_and("and", vec![], vec![])]
-    #[case::dangling_and("and java and", vec![vec![Word("java")]], vec![])]
-    #[case::excluded_and("java -and", vec![vec![Word("java")]], vec![Word("and")])]
-    #[case::and_before_exclusion("java and -php", vec![vec![Word("java")]], vec![Word("php")])]
-    #[case::and_after_or("java or and scala", vec![vec![Word("java"), Word("scala")]], vec![])]
-    #[case::and_before_or("java and or scala", vec![vec![Word("java"), Word("scala")]], vec![])]
-    #[case::quoted_and(r#""and""#, vec![vec![Phrase("and")]], vec![])]
+    #[case::repeated_and("java AND AND AND scala", vec![vec![Word("java")], vec![Word("scala")]], vec![])]
+    #[case::lone_and("AND", vec![], vec![])]
+    #[case::dangling_and("AND java AND", vec![vec![Word("java")]], vec![])]
+    #[case::excluded_and("java -AND", vec![vec![Word("java")]], vec![Word("AND")])]
+    #[case::and_before_exclusion("java AND -php", vec![vec![Word("java")]], vec![Word("php")])]
+    #[case::and_after_or("java OR AND scala", vec![vec![Word("java"), Word("scala")]], vec![])]
+    #[case::and_before_or("java AND OR scala", vec![vec![Word("java"), Word("scala")]], vec![])]
+    #[case::quoted_and(r#""AND""#, vec![vec![Phrase("AND")]], vec![])]
+    #[case::not_excludes("java NOT php", vec![vec![Word("java")]], vec![Word("php")])]
+    #[case::not_excludes_phrase(r#"java NOT "team lead""#, vec![vec![Word("java")]], vec![Phrase("team lead")])]
+    #[case::not_applies_once("NOT php java", vec![vec![Word("java")]], vec![Word("php")])]
+    #[case::not_with_minus("java NOT -php", vec![vec![Word("java")]], vec![Word("php")])]
+    #[case::not_with_minus_applies_once("NOT -php java", vec![vec![Word("java")]], vec![Word("php")])]
+    #[case::dangling_not("java NOT", vec![vec![Word("java")]], vec![])]
+    #[case::quoted_not(r#""NOT" java"#, vec![vec![Phrase("NOT")], vec![Word("java")]], vec![])]
+    #[case::excluded_not("java -NOT", vec![vec![Word("java")]], vec![Word("NOT")])]
+    #[case::or_before_not("java OR NOT php scala", vec![vec![Word("java")], vec![Word("scala")]], vec![Word("php")])]
+    #[case::double_ampersand("java && scala", vec![vec![Word("java")], vec![Word("scala")]], vec![])]
+    #[case::double_pipe("java || scala", vec![vec![Word("java"), Word("scala")]], vec![])]
+    #[case::symbols_mixed("rust && java || scala", vec![vec![Word("rust")], vec![Word("java"), Word("scala")]], vec![])]
+    #[case::symbols_need_spaces("java||scala a&&b", vec![vec![Word("java||scala")], vec![Word("a&&b")]], vec![])]
+    #[case::dangling_symbols("|| java &&", vec![vec![Word("java")]], vec![])]
+    #[case::quoted_symbols(r#""&&" "||""#, vec![vec![Phrase("&&")], vec![Phrase("||")]], vec![])]
+    #[case::excluded_symbols("java -&& -||", vec![vec![Word("java")]], vec![Word("&&"), Word("||")])]
+    #[case::bang_excludes("java !php", vec![vec![Word("java")]], vec![Word("php")])]
+    #[case::bang_excludes_phrase(r#"java !"team lead""#, vec![vec![Word("java")]], vec![Phrase("team lead")])]
+    #[case::lone_bang("! java !", vec![vec![Word("java")]], vec![])]
+    #[case::bang_inside_word("java! yahoo!jobs", vec![vec![Word("java!")], vec![Word("yahoo!jobs")]], vec![])]
+    #[case::bang_in_quotes(r#""!java""#, vec![vec![Phrase("!java")]], vec![])]
+    #[case::not_with_bang("NOT !php java", vec![vec![Word("java")]], vec![Word("php")])]
+    #[case::lowercase_words(
+        "a and b or c not d",
+        vec![vec![Word("a")], vec![Word("and")], vec![Word("b")], vec![Word("or")], vec![Word("c")], vec![Word("not")], vec![Word("d")]],
+        vec![]
+    )]
     fn parses(#[case] input: &str, #[case] required: Vec<Vec<Term>>, #[case] excluded: Vec<Term>) {
         // Given
         let expected = TextQuery { required, excluded };
@@ -154,7 +208,7 @@ mod tests {
 
     #[rstest]
     fn odd_input_does_not_panic(
-        #[values("\"", "-", "-\"", "--", "\"\"\"", "é-\u{a0}\"é")] input: &str,
+        #[values("\"", "-", "-\"", "--", "!", "!\"", "\"\"\"", "é-\u{a0}\"é")] input: &str,
     ) {
         let _ = parse(input);
     }
