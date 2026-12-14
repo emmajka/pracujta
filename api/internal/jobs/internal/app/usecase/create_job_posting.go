@@ -64,10 +64,19 @@ func (u *CreateJobPosting) newDraft(cmd in.CreateJobPostingCommand) (*domain.Job
 
 	publicID := domain.JobPostingPublicID(u.publicIDGen.NewPublicID())
 
-	// The command has no other fields that NewDraft takes yet.
-	draft, err := domain.NewDraft(domain.JobPostingID(id), publicID, cmd.Title, nil, nil, nil, nil, nil, nil)
+	draft, err := domain.NewDraft(
+		domain.JobPostingID(id),
+		publicID,
+		cmd.Title,
+		cmd.CompanyName,
+		cmd.Description,
+		cmd.Apply,
+		cmd.WorkTime,
+		cmd.WorkModels,
+		cmd.HybridAttendance,
+	)
 	if err != nil {
-		return nil, fmt.Errorf("new job posting: %w", err)
+		return nil, fmt.Errorf("new job posting draft: %w", err)
 	}
 
 	return draft, nil

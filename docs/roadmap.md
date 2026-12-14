@@ -17,7 +17,8 @@ postings, no web client, no deployment.
 Invited employers post jobs that the public can see. The owner reviews every
 employer by hand.
 - Employer account and verification: a registration request, automatic
-  checks, manual review, trust levels.
+  checks, manual review, trust levels. It replaces the typed company name
+  (backlog entry 49).
 - Job posting lifecycle (`epics/job-posting-lifecycle.md`): draft, review,
   checkout, publish, renew, close, expire. Checkout exists from the start,
   at price 0 in the free launch, paid with grant credits from a credit

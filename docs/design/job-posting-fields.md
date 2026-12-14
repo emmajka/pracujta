@@ -24,7 +24,7 @@ here is a change there.
 | Field | Rule |
 |-------|------|
 | Title | The job title only, with no job codes, addresses, salaries or company names, as Google asks. The existing limit of 200 characters stays. Code cannot detect a job code reliably, so the form hint and the review catch it. (owner) |
-| Company name | Plain text for now, required at submit because Google requires the hiring organization. It becomes a link to the employer when that module exists. (proposed) |
+| Company name | A temporary stand-in: text typed by the employer, so postings can be tried before accounts exist. Once they exist, it comes from the employer that the signed-in member acts for, never from the request (backlog entry 49). Required at submit because Google requires the hiring organization. (owner, 2026-12-14: the stand-in and taking it from the account. proposed: the submit rule) |
 | Locations | 1 to 10, and at least one is required at submit unless remote is the only work model. Google requires a job location, except for a remote job that says where applicants may live. Each is a city and a country, and fuller addresses are open. (owner: the cap of 10. proposed: the rest) |
 | Work model | One or more of remote, hybrid and office, and at least one is required at submit. Remote means the employee may work 100% remotely. (owner: several allowed. proposed: the rest) |
 | Hybrid attendance | Required at submit when hybrid is chosen: a number of office days and a period, week or month, or "to be agreed". Search normalizes to a weekly equivalent, so 2 per month is half a day a week. "To be agreed" is shown but not searchable. (owner: the idea. proposed: the rules) |

@@ -22,7 +22,7 @@ type JobPosting struct {
 	PublicID         JobPostingPublicID
 	Title            string
 	Status           Status
-	CompanyName      string
+	CompanyName      string // typed text until accounts exist (backlog 49)
 	Description      string
 	Apply            Apply
 	WorkTime         WorkTime

@@ -6,31 +6,15 @@ import (
 	"pracujta/internal/jobs/internal/domain"
 )
 
-// CreateJobPostingCommand holds raw, unchecked input.
+// CreateJobPostingCommand holds raw, unchecked input. A nil field was not sent.
 type CreateJobPostingCommand struct {
-	Title          string
-	EmployerName   string
-	WorkplaceType  string
-	Locations      []CreateJobPostingLocation
-	Seniority      string
-	EmploymentType []string
-	Pay            []CreateJobPostingPay
-	Language       string
-	Tags           []string
-}
-
-type CreateJobPostingLocation struct {
-	Country string
-	City    string
-}
-
-// CreateJobPostingPay carries Min and Max as decimal strings.
-type CreateJobPostingPay struct {
-	ContractType string
-	Min          string
-	Max          string
-	Currency     string
-	Period       string
+	Title            string
+	CompanyName      *string
+	Description      *string
+	Apply            *domain.ApplyInput
+	WorkTime         *string
+	WorkModels       []string
+	HybridAttendance *domain.HybridAttendanceInput
 }
 
 // CreateJobPostingUseCase creates a new job posting as a draft.

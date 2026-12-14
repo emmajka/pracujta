@@ -102,40 +102,6 @@ func TestHandler_CreateJobPosting_MapsRequestToCommand(t *testing.T) {
 		expected in.CreateJobPostingCommand
 	}{
 		{
-			name: "all fields",
-			body: `{
-				"title":"Go developer",
-				"employerName":"Acme",
-				"workplaceType":"remote",
-				"locations":[{"country":"PL","city":"ł"},{"country":"DE","city":"Berlin"}],
-				"seniority":"senior",
-				"employmentType":["b2b","uop"],
-				"pay":[
-					{"contractType":"b2b","min":"20000","max":"30000","currency":"PLN","period":"month"},
-					{"contractType":"uop","min":"15000","max":"22000","currency":"EUR","period":"year"}
-				],
-				"language":"pl",
-				"tags":["go","sql"]
-			}`,
-			expected: in.CreateJobPostingCommand{
-				Title:         "Go developer",
-				EmployerName:  "Acme",
-				WorkplaceType: "remote",
-				Locations: []in.CreateJobPostingLocation{
-					{Country: "PL", City: "ł"},
-					{Country: "DE", City: "Berlin"},
-				},
-				Seniority:      "senior",
-				EmploymentType: []string{"b2b", "uop"},
-				Pay: []in.CreateJobPostingPay{
-					{ContractType: "b2b", Min: "20000", Max: "30000", Currency: "PLN", Period: "month"},
-					{ContractType: "uop", Min: "15000", Max: "22000", Currency: "EUR", Period: "year"},
-				},
-				Language: "pl",
-				Tags:     []string{"go", "sql"},
-			},
-		},
-		{
 			name:     "title only",
 			body:     handlerValidBody,
 			expected: in.CreateJobPostingCommand{Title: "Go developer"},
@@ -247,9 +213,9 @@ func TestHandler_CreateJobPosting_Returns422WithFieldErrors(t *testing.T) {
 			name: "several fields keep their order",
 			err: &domain.ValidationError{Fields: []domain.FieldError{
 				{Field: "title", Code: "too_long"},
-				{Field: "employerName", Code: "required"},
+				{Field: "companyName", Code: "required"},
 			}},
-			expected: `{"errors":[{"field":"title","code":"too_long"},{"field":"employerName","code":"required"}]}`,
+			expected: `{"errors":[{"field":"title","code":"too_long"},{"field":"companyName","code":"required"}]}`,
 		},
 		{
 			name:     "wrapped validation error",

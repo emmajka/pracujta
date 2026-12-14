@@ -33,13 +33,6 @@ Nothing yet.
 
 ## Later
 
-### 1. Request fields are accepted but dropped (`decide`)
-`createJobPostingRequest` and the create command take nine fields, but only
-`title` is stored. A client sends the rest and still gets 201.
-Source: code review 2026-12-08.
-Options: remove the unsupported fields so the strict decoder answers 400
-(recommended), answer 422 per field, or store them.
-
 ### 2. Retried POST creates a duplicate (`build`, postponed)
 Every request generates a new ID, so a client retry after a timeout or a
 504 creates a second posting. The fix is an `Idempotency-Key` header. It was
@@ -519,7 +512,7 @@ Source: expand card discussion 2026-12-12.
 ### 47. Build the posting fields in slices (`build`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Designs: `design/job-posting-fields.md` and `design/job-posting-api.md`. The
-create request takes nine fields today and stores only the title (entry 1).
+create request takes the title only today.
 The proposed order. Each slice ends with `make check` and the integration
 tests. A slice is one commit, except the first:
 1. Scalar fields and code sets: company name, description, how to apply, work
@@ -529,8 +522,10 @@ tests. A slice is one commit, except the first:
    `b06ea12`): the rules for these fields in `NewDraft`, which takes each as a
    parameter and returns a pointer. `workTime` arrives as a pointer, so a
    missing value and `""` differ. Company name and description are pointers
-   too, but blank text counts as absent. Step 2: the use case and its command.
-   Step 3: the migration, the repo and the handler.
+   too, but blank text counts as absent. Step 2 (2026-12-14): the use case and
+   its command carry the new fields, and the request lost the fields that were
+   never stored. Locations, seniority, pay and skills return in later slices.
+   Step 3: the migration, the repo and the new request fields in the handler.
 2. Reference data: a port, tables and translations for countries, contract
    types and seniority, and the seniority field.
 3. Transactions: a decision record that supersedes 0008, and the code, before
@@ -539,8 +534,7 @@ tests. A slice is one commit, except the first:
 5. Contract options with pay.
 6. Skills, with their order.
 Create needs only the title. Required fields are checked at submit, which
-comes later with the edit endpoint (entry 16). Closes entry 1. Related: 26,
-27 and 45.
+comes later with the edit endpoint (entry 16). Related: 1, 26, 27 and 45.
 Source: fields discussion 2026-12-12.
 
 ### 48. Invisible characters that the posting rules accept (`decide`)
@@ -557,7 +551,30 @@ Decide which to refuse before a posting can be published. The title has its
 own gaps (entry 4).
 Source: a probe of the domain rules, 2026-12-14.
 
+### 49. The company name is typed by the client (`build`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+`companyName` is a stand-in, so postings can be tried before employer accounts
+exist (owner, 2026-12-14). The domain takes it as typed text, and step 3 of
+entry 47 adds it to the request. Nothing checks who types it, so a caller
+could post under any company's name. Do this with employer accounts, and
+before an invited employer can post:
+- take the employer from the signed-in member, and drop `companyName` from the
+  request and the command (breaking for the frontend);
+- a member of several employers picks one, and the backend checks the
+  membership (`design/accounts-and-roles.md`);
+- decide whether `jobs` copies the employer's name onto the posting or looks it
+  up through a port, since it cannot read another module's tables. If it is
+  not copied, drop the `company_name` column in a later release.
+Agencies that post for client companies may need a typed name again
+(`ideas/agency-accounts.md`).
+Source: discussion 2026-12-14.
+
 ## Done
+
+### 1. Request fields are accepted but dropped (`decide`)
+Done on 2026-12-14, in step 2 of entry 47: the create request takes `title`
+only, so the strict decoder answers 400 to the eight fields that were never
+stored.
 
 ### 3. Write the first unit tests (`build`)
 Done in `5edbb21` (handler tests). The domain and use case tests came before.
