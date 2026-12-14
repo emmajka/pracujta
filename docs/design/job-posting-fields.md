@@ -47,7 +47,7 @@ now (backlog entry 47).
 
 | Field | Rule |
 |-------|------|
-| Title | Required, at most 200. Backlog entry 4 lists the gaps. |
+| Title | Required, at most 200, one line, no control characters. Backlog entry 4 lists the gaps. |
 | Company name | At most 200, one line, no control characters. |
 | Description | At most 20,000. Line breaks and tabs are the only control characters allowed. |
 | How to apply | The type is `link` or `email`. A link is `https`, at most 2,048, with a host name, a port from 1 to 65535 if any, and no spaces, `"`, `<`, `>` or user info. An email is one plain address with a host name, at most 254. |

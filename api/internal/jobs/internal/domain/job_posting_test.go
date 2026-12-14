@@ -1,8 +1,11 @@
 package domain_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -67,6 +70,7 @@ func TestNewDraft_Rejects(t *testing.T) {
 
 	required := []domain.FieldError{{Field: "title", Code: "required"}}
 	tooLong := []domain.FieldError{{Field: "title", Code: "too_long"}}
+	invalidCharacters := []domain.FieldError{{Field: "title", Code: "invalid_characters"}}
 	tests := []struct {
 		name     string
 		title    string
@@ -77,6 +81,12 @@ func TestNewDraft_Rejects(t *testing.T) {
 		{name: "tab, newline and no-break space only is required", title: "\t\n ", expected: required},
 		{name: "201 runes is too long", title: strings.Repeat("a", 201), expected: tooLong},
 		{name: "201 multibyte runes is too long", title: strings.Repeat("ł", 201), expected: tooLong},
+		{name: "line break inside", title: "Go\ndeveloper", expected: invalidCharacters},
+		{name: "tab inside", title: "Go\tdeveloper", expected: invalidCharacters},
+		{name: "carriage return inside", title: "Go\rdeveloper", expected: invalidCharacters},
+		{name: "NUL", title: "Go\x00developer", expected: invalidCharacters},
+		{name: "delete character", title: "Go\x7fdeveloper", expected: invalidCharacters},
+		{name: "invalid UTF-8", title: "Go\xffdeveloper", expected: invalidCharacters},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -299,4 +309,36 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 	var invalid *domain.ValidationError
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, expected, invalid.Fields)
+}
+
+func FuzzNewDraft(f *testing.F) {
+	f.Add("Go developer")
+	f.Add(" \tGo developer\n ")
+	f.Add("Go\ndeveloper")
+	f.Add("Go\x00developer")
+	f.Add("Go\xffdeveloper")
+	f.Add("")
+	f.Add(strings.Repeat("a", 201))
+
+	f.Fuzz(func(t *testing.T, title string) {
+		actual, err := newDraftFromArgs(t, newDraftArgs{title: title})
+
+		if err != nil {
+			invalid, ok := errors.AsType[*domain.ValidationError](err)
+			if !ok || actual != nil || len(invalid.Fields) != 1 || invalid.Fields[0].Field != "title" {
+				t.Fatalf("a refused %q gave %v and %v", title, actual, err)
+			}
+
+			return
+		}
+		if actual.Title == "" || actual.Title != strings.TrimSpace(title) {
+			t.Fatalf("accepted title %q was stored as %q", title, actual.Title)
+		}
+		if !utf8.ValidString(actual.Title) || utf8.RuneCountInString(actual.Title) > 200 {
+			t.Fatalf("accepted title is not valid UTF-8 within the limit: %q", actual.Title)
+		}
+		if strings.ContainsFunc(actual.Title, unicode.IsControl) {
+			t.Fatalf("accepted title has a control character: %q", actual.Title)
+		}
+	})
 }

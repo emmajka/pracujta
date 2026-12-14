@@ -48,14 +48,9 @@ is in `design/idempotency.md`. Build it before production.
 Source: code review 2026-12-08.
 
 ### 4. Title validation gaps (`build`)
-`domain.NewDraft` accepts a NUL character, control characters and newlines,
-bidirectional override characters, and a title made only of zero-width
-characters. A NUL fails in PostgreSQL with error 22021, so it becomes a 500
-(verified on 19.0 on 2026-12-10 by the adapter test `RejectsTitleWithNUL`).
-When it is built, add a fuzz test for `NewDraft`: an accepted title never
-contains a NUL, control or bidirectional-override character. Then the NUL
-rule is a domain rule, and that adapter test no longer says anything the
-domain does not already guarantee.
+`domain.NewDraft` accepts bidirectional override characters and a title made
+only of zero-width characters. When this is built, extend `FuzzNewDraft`: an
+accepted title never contains a bidirectional override.
 Source: code review 2026-12-08.
 
 ### 5. The database enforces only the status rule (`build`)
@@ -352,7 +347,6 @@ Found in the unit test review of 2026-12-10. Each is small:
   BOM (400). The case and duplicate key rows wait for entry 33.
 - `httpserver.Run`: the shutdown error and the `http.ErrServerClosed` branch
   are untested, because the listener cannot be replaced. It needs a seam.
-- A fuzz test for `NewDraft` belongs to entry 4.
 Source: unit test review 2026-12-10.
 
 ### 33. JSON keys are case-insensitive and duplicates are accepted (`decide`)
@@ -532,7 +526,7 @@ tests. A slice is one commit, except the first:
    time, work models and hybrid attendance. Request fields that the design
    does not have, such as `language`, are removed. Built in three steps, one
    layer each, each its own commit. Step 1, the domain (2026-12-13, commit
-   pending): the rules for these fields in `NewDraft`, which takes each as a
+   `b06ea12`): the rules for these fields in `NewDraft`, which takes each as a
    parameter and returns a pointer. `workTime` arrives as a pointer, so a
    missing value and `""` differ. Company name and description are pointers
    too, but blank text counts as absent. Step 2: the use case and its command.

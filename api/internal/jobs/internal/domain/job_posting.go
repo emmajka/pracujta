@@ -2,8 +2,6 @@ package domain
 
 import (
 	"slices"
-	"strings"
-	"unicode/utf8"
 )
 
 // JobPostingID is the internal UUID. It never leaves the backend.
@@ -47,16 +45,14 @@ func NewDraft(
 	posting := &JobPosting{
 		ID:       id,
 		PublicID: publicID,
-		Title:    strings.TrimSpace(title),
 		Status:   StatusDraft,
 	}
 
 	var fields, problems []FieldError
-	switch {
-	case posting.Title == "":
+	if posting.Title, problems = optionalText("title", &title, maxTitleRunes, false); len(problems) > 0 {
+		fields = append(fields, problems...)
+	} else if posting.Title == "" {
 		fields = append(fields, FieldError{Field: "title", Code: CodeRequired})
-	case utf8.RuneCountInString(posting.Title) > maxTitleRunes:
-		fields = append(fields, FieldError{Field: "title", Code: CodeTooLong})
 	}
 
 	posting.CompanyName, problems = optionalText("companyName", companyName, maxCompanyNameRunes, false)
