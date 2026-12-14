@@ -50,8 +50,12 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - `cmd/server` builds each database pool with `pg.NewPool` and passes it to
   the module's public face. A module never builds infrastructure itself. A
   second module that needs its own pool gets its own, built the same way.
-- There are no transactions yet (per 0008). Repos use the pool directly. The
-  parked design is in `docs/design/transactions.md`.
+- A use case that needs several writes to succeed or fail together runs them
+  in `out.TxProvider.InTx` (per 0010). Repos take part when they get their
+  connection from `pg.DB.Executor(ctx)` and are called with the `ctx`
+  that the callback gets. A nested `InTx` fails with `pg.ErrNestedTx`.
+- Nothing uses a transaction yet: repos use the pool directly. The design is
+  in `docs/design/transactions.md`.
 - Thin modules may stay flat (a single `app` package) and split into the
   structure above when their logic grows.
 - Adapters are grouped by direction. Driving adapters (such as `rest`)

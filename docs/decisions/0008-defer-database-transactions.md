@@ -1,6 +1,6 @@
 # 0008: Defer database transactions
 
-- Status: accepted
+- Status: superseded by 0010
 - Date: 2026-12-09
 - Scope: api
 - Supersedes: 0006

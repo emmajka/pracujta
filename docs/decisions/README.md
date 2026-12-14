@@ -55,5 +55,6 @@ easily reversible choices.
 | [0005](0005-give-each-resource-a-public-id-next-to-its-internal-uuid.md) | Give each resource a public ID next to its internal UUID | accepted | api |
 | [0006](0006-run-transactions-through-the-context.md) | Run transactions through the context | superseded by 0008 | api |
 | [0007](0007-unit-test-with-generated-mocks.md) | Unit test with generated mocks | accepted | api |
-| [0008](0008-defer-database-transactions.md) | Defer database transactions | accepted | api |
+| [0008](0008-defer-database-transactions.md) | Defer database transactions | superseded by 0010 | api |
 | [0009](0009-test-database-adapters-against-a-real-postgresql.md) | Test database adapters against a real PostgreSQL | accepted | api |
+| [0010](0010-run-transactions-through-the-context-again.md) | Run transactions through the context again | accepted | api |

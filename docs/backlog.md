@@ -281,17 +281,6 @@ Google markup (`research/seo.md`) depend on it. Entry 1 (request fields
 accepted but dropped) is part of this.
 Source: storage discussion 2026-12-10, fields discussion 2026-12-11.
 
-### 27. Revive database transactions for the lifecycle (`decide`)
-A state change and its history row must commit together, and so must a
-credit spend and a publish. ADR 0008 defers transactions, and
-`design/transactions.md` holds the parked design. Decide when to revive it,
-before the lifecycle build starts. Idempotency (entries 2 and 13) and the
-commit context question (in `design/transactions.md`) depend on the same
-work. The first trigger is the first slice that writes a second table (entry
-47): a posting must not exist without its pay. Decide before that slice. Where
-atomicity is and is not needed: `design/job-posting-api.md`.
-Source: storage discussion 2026-12-10.
-
 ### 28. Payment provider and payment risk controls (`decide`)
 Not researched: dispute, settlement and fee terms of Przelewy24, PayU and
 Paynow. Open: limiting a new employer's first purchase to pay-by-link or bank
@@ -358,7 +347,7 @@ Epic: job-posting-lifecycle
 A trusted employer may want to add or publish many postings at once. Three
 approaches are written in `ideas/bulk-posting.md`. None is chosen. Come back
 to this while the lifecycle API is designed, before idempotency (entry 2),
-transactions (entry 27), the caps and checkout are fixed, because each of
+the transaction boundaries, the caps and checkout are fixed, because each of
 them shapes what bulk can be. Decide it together with open question 2 of the
 epic (all or nothing) and entry 31 (Google quota).
 Source: bulk posting discussion 2026-12-10.
@@ -423,10 +412,9 @@ fed from `jobs` through an interface (decision 0001). Short-lived cached
 lists that are served stale while refreshed, or a version stamp in the cache
 key (the `rev` of `design/job-posting-storage.md` is a candidate), instead
 of invalidating per query. The detail page and apply read live data. Keyset
-paging with a cursor on an unchanging unique key. Without transactions
-(decision 0008) a failed index update leaves search stale, so a periodic
-reconciliation is needed. Entry 27 decides the transactions. Needs the real
-latency numbers from entry 38.
+paging with a cursor on an unchanging unique key. No database transaction
+covers the index update, so a failed one leaves search stale, and a periodic
+reconciliation is needed. Needs the real latency numbers from entry 38.
 Source: search discussion 2026-12-10.
 
 ### 41. Trim `api/CLAUDE.md` below 200 lines (`decide`)
@@ -529,7 +517,8 @@ tests. A slice is one commit, except the first:
 2. Reference data: a port, tables and translations for countries, contract
    types and seniority, and the seniority field.
 3. Transactions: a decision record that supersedes 0008, and the code, before
-   the first child table (entry 27).
+   the first child table (entry 27). Done on 2026-12-14 (per 0010), ahead of
+   order and not used yet.
 4. Locations and remote scope.
 5. Contract options with pay.
 6. Skills, with their order.
@@ -583,8 +572,13 @@ Done in `5edbb21` (handler tests). The domain and use case tests came before.
 Done in `5cb77ec`: the middlewares, the generators, `logger.New` and the
 server. `pg.NewPool` needs a real database and waits for entry 17.
 
+### 27. Revive database transactions for the lifecycle (`decide`)
+Done on 2026-12-14 (per 0010): `TxProvider` and `pg.DB` are back, and
+nothing uses them yet. The commit uses the request context. Design:
+`design/transactions.md`.
+
 ## Dropped
 
 ### 22. Context passed to the transaction commit (`decide`)
-Transactions are parked (0008) and `platform/pg/db.go` is gone. The question
-lives on in `design/transactions.md`, under "Which context is used where".
+Dropped while transactions were parked (0008). The answer is in
+`design/transactions.md`, under "Which context is used where".

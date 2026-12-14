@@ -43,7 +43,7 @@ we expect hundreds, 3 moves up.
 ## What the current design forces
 - Idempotency is per posting and its fingerprint is the title only
   (`../design/idempotency.md`). A batch needs a key per item or per batch.
-- Per-item atomicity needs the parked transactions (entry 27).
+- Per-item atomicity can use the transactions in `../design/transactions.md`.
 - The draft cap (placeholder 20) must check count plus N, and trusted
   employers need a higher one (`../design/job-posting-storage.md`).
 - The handler limits a body to 1 MiB and each request has a deadline. Errors

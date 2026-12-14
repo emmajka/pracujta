@@ -7,8 +7,8 @@ Postponed on 2026-12-08 for the development phase.
 Nothing in the code does this yet, so a retried create makes a duplicate
 draft. This file holds the researched and tested design, so it can be built
 later without redoing the work. Build it before production. It needs
-database transactions, which are parked (`transactions.md`). Related
-backlog entries: 2, 13, 14, 15 and 16.
+database transactions (`transactions.md`). Related backlog entries: 2, 13,
+14, 15 and 16.
 
 ## Problem
 `POST` creates a new posting on every call, and the server cannot tell a

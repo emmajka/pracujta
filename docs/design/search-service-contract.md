@@ -40,9 +40,9 @@ example on PostgreSQL (entry 38).
   language per 0002), skills as normalized tags, category, place and remote
   flag, employment and contract type, salary range, employer name and the
   publication date. The fields come from `design/job-posting-fields.md`.
-- The API pushes after the PostgreSQL write succeeds. Without transactions
-  (0008) a failed push leaves the index stale, which the reconciliation
-  repairs.
+- The API pushes after the PostgreSQL write succeeds. No database transaction
+  covers the push, so a failed push leaves the index stale, which the
+  reconciliation repairs.
 
 ## Query
 `POST /v1/search` takes JSON:

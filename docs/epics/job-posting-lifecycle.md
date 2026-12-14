@@ -234,5 +234,4 @@ Written when the owner approves the shape.
 `../design/job-posting-fields.md`,
 `../research/payments.md`, backlog entries 21, 24, 26 to 31, 34 and 36, and
 `../design/transactions.md`. The lifecycle needs a state change and its log
-entry to commit together, which is one of the triggers for reviving it
-(entry 27).
+entry to commit together, which that design provides.

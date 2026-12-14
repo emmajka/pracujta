@@ -86,7 +86,7 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
   options, skills): the rows must commit together, or a posting could exist
   without its pay.
 - Inside submit: the status change and its log row commit together
-  (`job-posting-storage.md`, backlog entry 27).
+  (`job-posting-storage.md`, `transactions.md`).
 - Concurrent edits are handled by the `rev` check, and retries by the
   idempotent submit and the idempotency key (backlog entry 2), not by
   transactions.

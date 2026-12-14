@@ -35,10 +35,8 @@ They are easy to mix up and need different storage.
   creates no snapshot and does not change `rev`. (proposed)
 - Retention: snapshots are deleted after a period. The period is a legal
   question (backlog entry 21). Snapshots may hold contact data. (open)
-- The state change and its history row commit in one transaction. This needs
-  the parked design in `transactions.md`, and would end the deferral in ADR
-  0008 for this part. Reviving it is a decision for the owner (backlog entry
-  27). (proposed)
+- The state change and its history row commit in one transaction, through
+  `TxProvider` (`transactions.md`). (proposed)
 
 ## Why not version every edit
 - Volume is not the main problem. PostgreSQL compresses and moves large text

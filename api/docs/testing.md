@@ -123,6 +123,10 @@ file and this guide disagree, the guide wins and the file is fixed.
   such as a value the code adds to it. State the count with `Once()` or
   `Times(n)`. Do not use `Maybe()`.
 - Assert call order with `NotBefore`, and only when the order is the behavior.
+- A mock `TxProvider` must run its callback with `RunAndReturn`, or the code
+  inside the transaction never runs. Put `RunAndReturn` before `Once()`,
+  because `Once()` returns the plain `*mock.Call`, which has no typed
+  `RunAndReturn`.
 - `Times(0)` means any number of times, not none. Add the expectation only
   when the count is above zero.
 
@@ -238,7 +242,8 @@ rules.
   them. A missing database fails the run, it never skips.
 - Database: one per test, cloned from a template that holds the migrations
   (pgdbtemplate), through `platform/pg/pgtest`. A package whose tests need
-  one calls `pgtest.Run` from its `TestMain` with its migrations directory,
+  one calls `pgtest.Run` from its `TestMain` with its migrations directory (a
+  platform package keeps a small one in `testdata/migrations/`),
   and a setup constructor named after the unit calls `pgtest.NewPool(t)`. The
   pool and the database go away with the test. Never the development
   database. The URL comes from `TEST_DATABASE_URL`, default the compose

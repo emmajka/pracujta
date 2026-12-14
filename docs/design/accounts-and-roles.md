@@ -48,8 +48,8 @@ extractability (0001).
   migration.
 - Employer-owned data is always filtered by employer, and tests cover it.
   Row-level security in PostgreSQL could be a backstop later. It would need a
-  per-request setting inside a transaction, which is parked (0008). This is
-  our inference, not checked.
+  per-request setting inside a transaction (`transactions.md`). This is our
+  inference, not checked.
 - The lifecycle log records the user ID and the role used.
 - Plain role checks first. A relationship engine such as OpenFGA is not
   needed until per-resource sharing appears.
