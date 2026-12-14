@@ -71,9 +71,9 @@ func NewDraft(
 	posting.HybridAttendance, problems = newHybridAttendance(hybridAttendance)
 	errs = append(errs, problems...)
 
-	// A draft may have no work models yet, so an empty list is not a conflict.
+	// Attendance describes hybrid work, so even a draft must list that model.
 	if workModelsValid && posting.HybridAttendance.Kind != "" &&
-		len(posting.WorkModels) > 0 && !slices.Contains(posting.WorkModels, WorkModelHybrid) {
+		!slices.Contains(posting.WorkModels, WorkModelHybrid) {
 		errs = append(errs, FieldError{Field: "hybridAttendance", Code: CodeNotAllowed})
 	}
 

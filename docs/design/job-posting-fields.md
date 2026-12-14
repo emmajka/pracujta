@@ -26,7 +26,7 @@ here is a change there.
 | Title | The job title only, with no job codes, addresses, salaries or company names, as Google asks. The existing limit of 200 characters stays. Code cannot detect a job code reliably, so the form hint and the review catch it. (owner) |
 | Company name | A temporary stand-in: text typed by the employer, so postings can be tried before accounts exist. Once they exist, it comes from the employer that the signed-in member acts for, never from the request (backlog entry 49). Required at submit because Google requires the hiring organization. (owner, 2026-12-14: the stand-in and taking it from the account. proposed: the submit rule) |
 | Locations | 1 to 10, and at least one is required at submit unless remote is the only work model. Google requires a job location, except for a remote job that says where applicants may live. Each is a city and a country, and fuller addresses are open. (owner: the cap of 10. proposed: the rest) |
-| Work model | One or more of remote, hybrid and office, and at least one is required at submit. Remote means the employee may work 100% remotely. (owner: several allowed. proposed: the rest) |
+| Work model | One or more of remote, hybrid and office, and at least one is required at submit. Each listed model is an option the candidate may choose. Remote means the employee may work 100% remotely. (owner: several allowed. proposed: the rest) |
 | Hybrid attendance | Required at submit when hybrid is chosen: a number of office days and a period, week or month, or "to be agreed". Search normalizes to a weekly equivalent, so 2 per month is half a day a week. "To be agreed" is shown but not searchable. (owner: the idea. proposed: the rules) |
 | Remote scope | Required at submit when remote is chosen: a list of countries where the applicant may live, or a worldwide flag. The form may offer shortcuts such as "EU", expanded to countries when saved. (owner: the idea. proposed: the rules) |
 | Contract options | One or more, and at least one is required at submit. Each has a contract type and its own pay, so a candidate sees every pay on the card. (owner) |
@@ -53,7 +53,7 @@ now (backlog entry 47).
 | How to apply | The type is `link` or `email`. A link is `https`, at most 2,048, with a host name, a port from 1 to 65535 if any, and no spaces, `"`, `<`, `>` or user info. An email is one plain address with a host name, at most 254. |
 | Work time | `full_time` or `part_time`. |
 | Work model | `remote`, `hybrid` or `office`, at most three, no repeats. |
-| Hybrid attendance | `schedule` with 1 to 4 days a week or 1 to 16 a month, or `agreed`. Refused when work models are given without `hybrid`. |
+| Hybrid attendance | `schedule` with 1 to 4 days a week or 1 to 16 a month, or `agreed`. Refused unless the work models include `hybrid`, in a draft too. |
 
 A host name has at least two labels made of letters, digits and hyphens. No
 label starts or ends with a hyphen, and the last one has a letter. So IP

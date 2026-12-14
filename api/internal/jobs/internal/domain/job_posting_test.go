@@ -140,13 +140,6 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 			expected: domain.JobPosting{},
 		},
 		{
-			name:  "hybrid attendance without work models",
-			input: newDraftArgs{hybridAttendance: &domain.HybridAttendanceInput{Type: "agreed"}},
-			expected: domain.JobPosting{
-				HybridAttendance: domain.HybridAttendance{Kind: "agreed"},
-			},
-		},
-		{
 			name:     "office work without hybrid attendance",
 			input:    newDraftArgs{workModels: []string{"office"}},
 			expected: domain.JobPosting{WorkModels: []domain.WorkModel{"office"}},
@@ -195,6 +188,11 @@ func TestNewDraft_RejectsOptionalFields(t *testing.T) {
 		input    newDraftArgs
 		expected []domain.FieldError
 	}{
+		{
+			name:     "hybrid attendance without work models",
+			input:    newDraftArgs{hybridAttendance: &domain.HybridAttendanceInput{Type: "agreed"}},
+			expected: []domain.FieldError{{Field: "hybridAttendance", Code: "not_allowed"}},
+		},
 		{
 			name: "hybrid attendance for office work only",
 			input: newDraftArgs{
