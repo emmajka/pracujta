@@ -55,17 +55,17 @@ func newHybridAttendance(in *HybridAttendanceInput) (HybridAttendance, []FieldEr
 }
 
 func newAgreedAttendance(in *HybridAttendanceInput) (HybridAttendance, []FieldError) {
-	var problems []FieldError
+	var errs []FieldError
 	if in.Days != nil {
 		// "To be agreed" has no number of days, so sending one contradicts it.
-		problems = append(problems, FieldError{Field: "hybridAttendance.days", Code: CodeNotAllowed})
+		errs = append(errs, FieldError{Field: "hybridAttendance.days", Code: CodeNotAllowed})
 	}
 	if in.Period != "" {
 		// "To be agreed" has no period, so sending one contradicts it.
-		problems = append(problems, FieldError{Field: "hybridAttendance.period", Code: CodeNotAllowed})
+		errs = append(errs, FieldError{Field: "hybridAttendance.period", Code: CodeNotAllowed})
 	}
-	if len(problems) > 0 {
-		return HybridAttendance{}, problems
+	if len(errs) > 0 {
+		return HybridAttendance{}, errs
 	}
 
 	return HybridAttendance{Kind: HybridAttendanceAgreed}, nil
