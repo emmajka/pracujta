@@ -37,7 +37,10 @@ func TestNewApply(t *testing.T) {
 		{name: "link of 2048 multibyte runes", in: &ApplyInput{Type: "link", Value: longMultibyteLink}, expected: link(longMultibyteLink)},
 		{name: "whitespace around a link is trimmed", in: &ApplyInput{Type: "link", Value: " \t\u00a0https://example.com\r\n"}, expected: link("https://example.com")},
 		{name: "link is trimmed before counting", in: &ApplyInput{Type: "link", Value: "  " + longLink + "  "}, expected: link(longLink)},
-		{name: "type is trimmed", in: &ApplyInput{Type: " link\n", Value: "https://example.com"}, expected: link("https://example.com")},
+		{name: "link to a punycode host", in: &ApplyInput{Type: "link", Value: "https://xn--p1ai.xn--p1ai/x"}, expected: link("https://xn--p1ai.xn--p1ai/x")},
+		{name: "host with hyphens and digits", in: &ApplyInput{Type: "link", Value: "https://jobs-2.ex4mple.com"}, expected: link("https://jobs-2.ex4mple.com")},
+		{name: "link with port 1", in: &ApplyInput{Type: "link", Value: "https://example.com:1"}, expected: link("https://example.com:1")},
+		{name: "link with port 65535", in: &ApplyInput{Type: "link", Value: "https://example.com:65535"}, expected: link("https://example.com:65535")},
 		{name: "plain email", in: &ApplyInput{Type: "email", Value: "jobs@example.com"}, expected: email("jobs@example.com")},
 		{name: "email with a plus tag", in: &ApplyInput{Type: "email", Value: "jobs+it@example.com"}, expected: email("jobs+it@example.com")},
 		{name: "email with dots", in: &ApplyInput{Type: "email", Value: "first.last@sub.example.co.uk"}, expected: email("first.last@sub.example.co.uk")},
@@ -78,7 +81,8 @@ func TestNewApply_Rejects(t *testing.T) {
 		expected []FieldError
 	}{
 		{name: "type and value missing", in: ApplyInput{}, expected: []FieldError{typeRequired, valueRequired}},
-		{name: "type and value blank", in: ApplyInput{Type: "  ", Value: "\t\n\u00a0"}, expected: []FieldError{typeRequired, valueRequired}},
+		{name: "type and value blank", in: ApplyInput{Type: "  ", Value: "\t\n\u00a0"}, expected: []FieldError{typeUnknown, valueRequired}},
+		{name: "type with surrounding space", in: ApplyInput{Type: " link\n", Value: "https://example.com"}, expected: []FieldError{typeUnknown}},
 		{name: "value without type", in: ApplyInput{Value: "https://example.com"}, expected: []FieldError{typeRequired}},
 		{name: "format is not checked without a type", in: ApplyInput{Value: "not a link"}, expected: []FieldError{typeRequired}},
 		{name: "unknown type", in: ApplyInput{Type: "phone", Value: "123"}, expected: []FieldError{typeUnknown}},
@@ -117,6 +121,26 @@ func TestNewApply_Rejects(t *testing.T) {
 		{name: "link with delete", in: link("https://example.com/\x7f"), expected: badFormat},
 		{name: "link with invalid UTF-8", in: link("https://example.com/\xff"), expected: badFormat},
 		{name: "email sent as a link", in: link("jobs@example.com"), expected: badFormat},
+		{name: "link with markup as the host", in: link(`https://"><script>alert(1)</script>`), expected: badFormat},
+		{name: "link with an angle bracket in the host", in: link("https://exa<mple.com"), expected: badFormat},
+		{name: "link with markup in the path", in: link(`https://example.com/"><b>`), expected: badFormat},
+		{name: "link with a quote in the query", in: link(`https://example.com/?a="b"`), expected: badFormat},
+		{name: "link to a single label", in: link("https://a"), expected: badFormat},
+		{name: "link to localhost", in: link("https://localhost"), expected: badFormat},
+		{name: "link to a dot", in: link("https://."), expected: badFormat},
+		{name: "link to a hyphen", in: link("https://-"), expected: badFormat},
+		{name: "link to an IPv4 address", in: link("https://127.0.0.1"), expected: badFormat},
+		{name: "link to an IPv6 address", in: link("https://[::1]"), expected: badFormat},
+		{name: "link with a trailing dot", in: link("https://example.com."), expected: badFormat},
+		{name: "link with an empty label", in: link("https://example..com"), expected: badFormat},
+		{name: "link with a label that starts with a hyphen", in: link("https://-a.example.com"), expected: badFormat},
+		{name: "link with a label that ends with a hyphen", in: link("https://a-.example.com"), expected: badFormat},
+		{name: "link with an underscore in the host", in: link("https://my_team.example.com"), expected: badFormat},
+		{name: "link with a symbol in the host", in: link("https://ex!ample.com"), expected: badFormat},
+		{name: "link with an empty port", in: link("https://example.com:"), expected: badFormat},
+		{name: "link with port 0", in: link("https://example.com:0"), expected: badFormat},
+		{name: "link with port 65536", in: link("https://example.com:65536"), expected: badFormat},
+		{name: "link with port 99999", in: link("https://example.com:99999"), expected: badFormat},
 		{name: "link of 2049 runes", in: link("https://example.com/" + strings.Repeat("a", 2029)), expected: tooLong},
 		{name: "link of 2049 multibyte runes", in: link("https://example.com/" + strings.Repeat("ł", 2029)), expected: tooLong},
 		{name: "long bad link is only too long", in: link("http://example.com/a " + strings.Repeat("a", 2048)), expected: tooLong},
@@ -145,6 +169,12 @@ func TestNewApply_Rejects(t *testing.T) {
 		{name: "email with NUL", in: email("jo\x00bs@example.com"), expected: badFormat},
 		{name: "email with invalid UTF-8", in: email("jo\xffbs@example.com"), expected: badFormat},
 		{name: "link sent as an email", in: email("https://example.com/jobs"), expected: badFormat},
+		{name: "email to a single label", in: email("a@b"), expected: badFormat},
+		{name: "email to localhost", in: email("a@localhost"), expected: badFormat},
+		{name: "email to an IP literal", in: email("a@[127.0.0.1]"), expected: badFormat},
+		{name: "email to an IP address", in: email("a@127.0.0.1"), expected: badFormat},
+		{name: "email with a symbol in the domain", in: email("a@exa!mple.com"), expected: badFormat},
+		{name: "email with a domain that starts with a hyphen", in: email("a@-example.com"), expected: badFormat},
 		{name: "email of 255 runes", in: email(strings.Repeat("a", 243) + "@example.com"), expected: tooLong},
 		{name: "email of 255 multibyte runes", in: email(strings.Repeat("ł", 243) + "@example.com"), expected: tooLong},
 	}
@@ -172,6 +202,9 @@ func FuzzNewApply(f *testing.F) {
 	f.Add("email", "Jobs <jobs@example.com>")
 	f.Add("email", `"a b"@example.com`)
 	f.Add("email", "a\x00@example.com")
+	f.Add("link", `https://example.com/"><b>`)
+	f.Add("link", "https://localhost")
+	f.Add("email", "a@b")
 	f.Add("phone", "123")
 
 	f.Fuzz(func(t *testing.T, applyType, applyValue string) {
@@ -190,6 +223,9 @@ func FuzzNewApply(f *testing.F) {
 		}
 		if strings.ContainsFunc(value, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }) {
 			t.Fatalf("accepted value has a space or control character: %q", value)
+		}
+		if strings.ContainsAny(value, `"<>`) {
+			t.Fatalf("accepted value can break out of markup: %q", value)
 		}
 		switch actual.Kind {
 		case "link":

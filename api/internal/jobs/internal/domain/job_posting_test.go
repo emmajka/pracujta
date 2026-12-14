@@ -97,7 +97,6 @@ func TestNewDraft_Rejects(t *testing.T) {
 func TestNewDraft_OptionalFields(t *testing.T) {
 	t.Parallel()
 
-	two := 2
 	tests := []struct {
 		name     string
 		input    newDraftArgs
@@ -112,7 +111,7 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 				apply:            &domain.ApplyInput{Type: "link", Value: "https://example.com/jobs/1"},
 				workTime:         new("full_time"),
 				workModels:       []string{"remote", "hybrid"},
-				hybridAttendance: &domain.HybridAttendanceInput{Type: "schedule", Days: &two, Period: "week"},
+				hybridAttendance: &domain.HybridAttendanceInput{Type: "schedule", Days: new(2), Period: "week"},
 			},
 			expected: domain.JobPosting{
 				CompanyName: "Acme",
@@ -129,6 +128,18 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 			name:     "blank optional text counts as absent",
 			input:    newDraftArgs{companyName: new("  "), description: new("\n\t ")},
 			expected: domain.JobPosting{},
+		},
+		{
+			name:  "hybrid attendance without work models",
+			input: newDraftArgs{hybridAttendance: &domain.HybridAttendanceInput{Type: "agreed"}},
+			expected: domain.JobPosting{
+				HybridAttendance: domain.HybridAttendance{Kind: "agreed"},
+			},
+		},
+		{
+			name:     "office work without hybrid attendance",
+			input:    newDraftArgs{workModels: []string{"office"}},
+			expected: domain.JobPosting{WorkModels: []domain.WorkModel{"office"}},
 		},
 		{
 			name:     "company name of 200 runes is the limit",
@@ -174,6 +185,50 @@ func TestNewDraft_RejectsOptionalFields(t *testing.T) {
 		input    newDraftArgs
 		expected []domain.FieldError
 	}{
+		{
+			name: "hybrid attendance for office work only",
+			input: newDraftArgs{
+				workModels:       []string{"office"},
+				hybridAttendance: &domain.HybridAttendanceInput{Type: "schedule", Days: new(2), Period: "week"},
+			},
+			expected: []domain.FieldError{{Field: "hybridAttendance", Code: "not_allowed"}},
+		},
+		{
+			name: "hybrid attendance for remote and office work",
+			input: newDraftArgs{
+				workModels:       []string{"remote", "office"},
+				hybridAttendance: &domain.HybridAttendanceInput{Type: "schedule", Days: new(2), Period: "week"},
+			},
+			expected: []domain.FieldError{{Field: "hybridAttendance", Code: "not_allowed"}},
+		},
+		{
+			name: "agreed attendance for remote work only",
+			input: newDraftArgs{
+				workModels:       []string{"remote"},
+				hybridAttendance: &domain.HybridAttendanceInput{Type: "agreed"},
+			},
+			expected: []domain.FieldError{{Field: "hybridAttendance", Code: "not_allowed"}},
+		},
+		{
+			name: "attendance with a bad work model reports only the work model",
+			input: newDraftArgs{
+				workModels:       []string{"office", "moon"},
+				hybridAttendance: &domain.HybridAttendanceInput{Type: "agreed"},
+			},
+			expected: []domain.FieldError{{Field: "workModels[1]", Code: "unknown_value"}},
+		},
+		{
+			name: "attendance conflict is reported beside another broken field",
+			input: newDraftArgs{
+				companyName:      new(strings.Repeat("a", 201)),
+				workModels:       []string{"office"},
+				hybridAttendance: &domain.HybridAttendanceInput{Type: "agreed"},
+			},
+			expected: []domain.FieldError{
+				{Field: "companyName", Code: "too_long"},
+				{Field: "hybridAttendance", Code: "not_allowed"},
+			},
+		},
 		{
 			name:     "company name of 201 runes is too long",
 			input:    newDraftArgs{companyName: new(strings.Repeat("ł", 201))},

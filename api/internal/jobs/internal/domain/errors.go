@@ -10,7 +10,7 @@ const (
 	CodeTooLong           = "too_long" // too many runes or list items
 	CodeUnknownValue      = "unknown_value"
 	CodeInvalidFormat     = "invalid_format"
-	CodeInvalidCharacters = "invalid_characters" // control characters, bad UTF-8
+	CodeInvalidCharacters = "invalid_characters" // free text: controls, bad UTF-8
 	CodeOutOfRange        = "out_of_range"
 	CodeNotAllowed        = "not_allowed" // contradicts another field
 	CodeDuplicate         = "duplicate"
@@ -22,7 +22,8 @@ type FieldError struct {
 	Code  string
 }
 
-// ValidationError lists every rule that a value broke.
+// ValidationError lists broken rules, at most one per field. A check that
+// fails early can hide other problems.
 type ValidationError struct {
 	Fields []FieldError
 }

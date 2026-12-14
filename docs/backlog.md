@@ -526,16 +526,17 @@ Source: expand card discussion 2026-12-12.
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Designs: `design/job-posting-fields.md` and `design/job-posting-api.md`. The
 create request takes nine fields today and stores only the title (entry 1).
-The proposed order, each slice one commit that ends with `make check` and the
-integration tests:
+The proposed order. Each slice ends with `make check` and the integration
+tests. A slice is one commit, except the first:
 1. Scalar fields and code sets: company name, description, how to apply, work
    time, work models and hybrid attendance. Request fields that the design
    does not have, such as `language`, are removed. Built in three steps, one
-   layer each. Step 1, the domain (2026-12-13, commit pending): the rules for
-   these fields in `NewDraft`, which takes each as a parameter and returns a
-   pointer. The optional text and `workTime` arrive as pointers, so a missing
-   field and an empty one differ. `workModels` holds at most three items.
-   Step 2: the use case and its command. Step 3: the migration, the repo and the handler.
+   layer each, each its own commit. Step 1, the domain (2026-12-13, commit
+   pending): the rules for these fields in `NewDraft`, which takes each as a
+   parameter and returns a pointer. `workTime` arrives as a pointer, so a
+   missing value and `""` differ. Company name and description are pointers
+   too, but blank text counts as absent. Step 2: the use case and its command.
+   Step 3: the migration, the repo and the handler.
 2. Reference data: a port, tables and translations for countries, contract
    types and seniority, and the seniority field.
 3. Transactions: a decision record that supersedes 0008, and the code, before
@@ -548,7 +549,7 @@ comes later with the edit endpoint (entry 16). Closes entry 1. Related: 26,
 27 and 45.
 Source: fields discussion 2026-12-12.
 
-### 48. Junk values that the posting rules accept (`decide`)
+### 48. Invisible characters that the posting rules accept (`decide`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 `domain.NewDraft` accepts these, and probably should not:
 - a company name that is only a zero-width space (U+200B) or a byte order
@@ -556,10 +557,8 @@ Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 - a line or paragraph separator (U+2028, U+2029) in a company name;
 - a right-to-left override (U+202E) in a company name, description, apply
   link or apply email;
-- apply links to `.`, `-`, `localhost`, a bare name such as `a`, an IP
-  address or port 99999;
-- apply emails such as `a@b`, `a@localhost`, `a@[127.0.0.1]` or one with a
-  zero-width space.
+- a zero-width space in the path of an apply link, or before the `@` of an
+  apply email.
 Decide which to refuse before a posting can be published. The title has its
 own gaps (entry 4).
 Source: a probe of the domain rules, 2026-12-14.

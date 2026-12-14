@@ -68,10 +68,12 @@ file and this guide disagree, the guide wins and the file is fixed.
   assertion, such as `assert.Equal(t, tt.expected, actual)`.
 - The tests of `x.go` live in `x_test.go`, in the external test package (such
   as `package usecase_test`). Never split them into several files, whatever
-  their size. A file without logic, or with only unexported helpers that an
-  exported unit in another file uses, has no test file. The exceptions are
-  `x_integration_test.go` for the tests of the same unit against a real
-  database (see Integration tests), and `x_internal_test.go` below.
+  their size. The exceptions are `x_integration_test.go` for the tests of the
+  same unit against a real database (see Integration tests), and
+  `x_internal_test.go` below.
+- A file without logic has no test file. Neither has a file with only
+  unexported helpers that an exported unit in another file uses, unless a
+  helper has validation rules of its own.
 - An unexported helper with validation rules of its own, such as `newApply`,
   is tested directly in `x_internal_test.go`, in the package under test
   (`package domain`, not `domain_test`). Use no other unexported name there,
@@ -170,6 +172,8 @@ file and this guide disagree, the guide wins and the file is fixed.
   written. A table row is not one. Occurrences in other files do not count.
 - At four or more, extract a constant for the same value, or a helper with at
   most two parameters. Inline a helper again if it needs flags.
+- A short local function that builds table values, such as `link(value)`, is
+  not a helper in this sense and needs no minimum count.
 - Never extract assertions, mock expectations or the value a test is about.
   The setup struct has its own rule and is exempt from the count.
 - A test file never uses another file's helpers or constants. No

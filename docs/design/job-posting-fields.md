@@ -1,12 +1,13 @@
 # Job posting fields
 
-- Status: not built
+- Status: in progress
 - Scope: global
 - Date: 2026-12-11
 
 Which fields a job posting has, and how they reach Google. Part of the epic
-`../epics/job-posting-lifecycle.md`. Nothing here is built: the API stores a
-title only. Each item is marked `owner` (decided or agreed by the owner on
+`../epics/job-posting-lifecycle.md`. The domain checks some of these fields
+(see "Checked by the domain"), but the API stores a title only. Each item is
+marked `owner` (decided or agreed by the owner on
 2026-12-11), `proposed` (a recommendation, not confirmed) or `open`. The
 search service reads these fields (`search-service-contract.md`), so a change
 here is a change there.
@@ -39,6 +40,32 @@ here is a change there.
 The description is a placeholder to improve. We will come back to decide its
 format and editor (backlog entry 26). It stays required, because Google
 rejects a posting without a complete description.
+
+## Checked by the domain
+`domain.NewDraft` applies these rules. The API passes only the title to it for
+now (backlog entry 47).
+
+| Field | Rule |
+|-------|------|
+| Title | Required, at most 200. Backlog entry 4 lists the gaps. |
+| Company name | At most 200, one line, no control characters. |
+| Description | At most 20,000. Line breaks and tabs are the only control characters allowed. |
+| How to apply | The type is `link` or `email`. A link is `https`, at most 2,048, with a host name, a port from 1 to 65535 if any, and no spaces, `"`, `<`, `>` or user info. An email is one plain address with a host name, at most 254. |
+| Work time | `full_time` or `part_time`. |
+| Work model | `remote`, `hybrid` or `office`, at most three, no repeats. |
+| Hybrid attendance | `schedule` with 1 to 4 days a week or 1 to 16 a month, or `agreed`. Refused when work models are given without `hybrid`. |
+
+A host name has at least two labels made of letters, digits and hyphens. No
+label starts or ends with a hyphen, and the last one has a letter. So IP
+addresses, `localhost` and a trailing dot are refused.
+
+For the frontend:
+- Lengths count Unicode code points, after trimming. JavaScript's `length`
+  counts UTF-16 units, so the two differ for most emoji.
+- Text is kept as sent, apart from trimming, so a page must escape it.
+- A `mailto:` link must percent-encode the address, because `?`, `&` and `%`
+  mean something else there
+  (https://www.rfc-editor.org/rfc/rfc6068, read on 2026-12-14).
 
 ## Draft and submit
 Create needs only the title. Every other field is optional and is checked when

@@ -3,6 +3,7 @@ package domain
 import (
 	"net/mail"
 	"net/url"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -38,7 +39,7 @@ func newApply(in *ApplyInput) (Apply, []FieldError) {
 	}
 
 	var problems []FieldError
-	kind := ApplyKind(strings.TrimSpace(in.Type))
+	kind := ApplyKind(in.Type)
 	switch kind {
 	case ApplyKindLink, ApplyKindEmail:
 	case "":
@@ -67,17 +68,20 @@ func newApply(in *ApplyInput) (Apply, []FieldError) {
 	return Apply{Kind: kind, Value: value}, nil
 }
 
-// checkApplyLink accepts only a https link with a host and no user info.
-// The link is shown to candidates, so a scheme such as javascript: is refused.
+// checkApplyLink accepts an https link to a host name, with no user info.
+// The link is shown to candidates, so javascript: and markup are refused.
 func checkApplyLink(value string) string {
 	if utf8.RuneCountInString(value) > maxApplyLinkRunes {
 		return CodeTooLong
 	}
-	if hasSpaceOrControl(value) {
+	if hasSpaceOrControl(value) || strings.ContainsAny(value, `"<>`) {
 		return CodeInvalidFormat
 	}
 	u, err := url.Parse(value)
-	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil {
+	if err != nil || u.Scheme != "https" || u.User != nil {
+		return CodeInvalidFormat
+	}
+	if !isHostName(u.Hostname()) || !hasValidPort(u) {
 		return CodeInvalidFormat
 	}
 
@@ -92,12 +96,45 @@ func checkApplyEmail(value string) string {
 	if hasSpaceOrControl(value) {
 		return CodeInvalidFormat
 	}
+	// A display name or brackets make the parsed address differ from the input.
 	addr, err := mail.ParseAddress(value)
-	if err != nil || addr.Name != "" || addr.Address != value {
+	if err != nil || addr.Address != value {
+		return CodeInvalidFormat
+	}
+	if !isHostName(value[strings.LastIndex(value, "@")+1:]) {
 		return CodeInvalidFormat
 	}
 
 	return ""
+}
+
+// isHostName refuses IP addresses and single labels, such as localhost.
+func isHostName(host string) bool {
+	labels := strings.Split(host, ".")
+	if len(labels) < 2 || !strings.ContainsFunc(labels[len(labels)-1], unicode.IsLetter) {
+		return false
+	}
+	for _, label := range labels {
+		if label == "" || strings.HasPrefix(label, "-") || strings.HasSuffix(label, "-") {
+			return false
+		}
+		if strings.ContainsFunc(label, func(r rune) bool {
+			return !unicode.IsLetter(r) && !unicode.IsDigit(r) && !unicode.IsMark(r) && r != '-'
+		}) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func hasValidPort(u *url.URL) bool {
+	if u.Port() == "" {
+		return !strings.HasSuffix(u.Host, ":")
+	}
+	port, err := strconv.Atoi(u.Port())
+
+	return err == nil && port >= 1 && port <= 65535
 }
 
 func hasSpaceOrControl(s string) bool {

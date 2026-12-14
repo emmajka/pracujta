@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -31,8 +32,8 @@ type JobPosting struct {
 	HybridAttendance HybridAttendance
 }
 
-// NewDraft checks every field and returns a *ValidationError that lists each
-// broken rule. A nil pointer means the field was not sent.
+// NewDraft returns a *ValidationError when a field breaks a rule. A nil pointer
+// means the field was not sent.
 func NewDraft(
 	id JobPostingID,
 	publicID JobPostingPublicID,
@@ -66,10 +67,19 @@ func NewDraft(
 	fields = append(fields, problems...)
 	posting.WorkTime, problems = newWorkTime(workTime)
 	fields = append(fields, problems...)
-	posting.WorkModels, problems = newWorkModels(workModels)
-	fields = append(fields, problems...)
+	workModelsValid := true
+	if posting.WorkModels, problems = newWorkModels(workModels); len(problems) > 0 {
+		fields = append(fields, problems...)
+		workModelsValid = false
+	}
 	posting.HybridAttendance, problems = newHybridAttendance(hybridAttendance)
 	fields = append(fields, problems...)
+
+	// A draft may have no work models yet, so an empty list is not a conflict.
+	if workModelsValid && posting.HybridAttendance.Kind != "" &&
+		len(posting.WorkModels) > 0 && !slices.Contains(posting.WorkModels, WorkModelHybrid) {
+		fields = append(fields, FieldError{Field: "hybridAttendance", Code: CodeNotAllowed})
+	}
 
 	if len(fields) > 0 {
 		return nil, &ValidationError{Fields: fields}
