@@ -48,6 +48,9 @@ https://developers.google.com/search/docs/appearance/structured-data/job-posting
   `jobLocation`, `TELECOMMUTE` and `applicantLocationRequirements` as a list
   of two states. So remote together with an office is allowed, and several
   applicant areas are allowed. At least one country is required.
+- Rechecked on 2026-12-14, with part of the page read only as a summary: no
+  way to express hybrid work or office days was found, and no country group
+  such as the EU is mentioned.
 - Everything in the markup must be visible on the job page. Google's example
   of a violation is a salary in the markup that the page does not show.
 - `validThrough` is required for a job that has an expiry date. Leave it out

@@ -216,6 +216,26 @@ of all offers in the category, not the number of offers:
   and may count the same way.
 - Each location of an offer has its own URL (see `seo.md`).
 
+## Several locations and work models
+Read on 2026-12-14.
+- justjoin.it limits locations per posting by plan (see "Pricing for
+  employers"). Its filters showed 1,007 office, 9,074 hybrid and 10,331
+  remote listings out of 20,407. The three add up to about the total, so each
+  listing seems to have one work model. That is our inference.
+- Workable allows up to 6 locations per job, 5 in its mobile app, with cities
+  for on-site and hybrid and countries for remote. Its help page speaks of one
+  workplace type, which suggests one per job, but states no such limit.
+  Verified:
+  https://help.workable.com/hc/en-us/articles/19605593276695-Creating-and-managing-postings-with-multiple-locations
+- We Work Remotely filters by region, including worldwide, and by country.
+  The page does not say whether that means where the candidate lives or where
+  the job is. Verified:
+  https://weworkremotely.com/remote-jobs/search?term=php
+- pracuj.pl shows offers that combine work models (see "Hybrid schedules").
+  The schedules read there on 2026-12-11 were single numbers, not ranges.
+- Not seen: the posting forms of justjoin.it and pracuj.pl, which need an
+  employer account. No Fluff Jobs was not checked.
+
 ## Employer expectations
 One source, sponsored by Grupa Pracuj (marked as product placement), so not
 independent: employers want forced specifics at posting time, niche

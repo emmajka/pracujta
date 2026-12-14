@@ -269,14 +269,15 @@ Source: docs audit 2026-12-10.
 
 ### 26. Posting field list and description format (`decide`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
-Mostly decided on 2026-12-11, see `design/job-posting-fields.md`: the fields
-follow the search result card, pay is mandatory per contract type with a
-mandatory minimum, a posting has up to 10 locations and counts once, several
-work models are allowed with hybrid attendance and a remote scope, and the
-description is required plain text for now. Per-skill levels are deferred.
+Mostly decided on 2026-12-11, with the location rules changed on 2026-12-14,
+see `design/job-posting-fields.md`: the fields follow the search result card,
+pay is mandatory per contract type with a mandatory minimum, a posting has up
+to 10 locations and counts once, office and hybrid are chosen per city with
+hybrid attendance, remote has its own areas, and the description is required
+plain text for now. Per-skill levels are deferred.
 Still to decide: the description format and editor, and the open questions
 listed in that file (the pay sanity rule, label fallback, the skills list,
-remote scope in the markup). The frozen fields, the snapshot schema and the
+remote areas in the markup). The frozen fields, the snapshot schema and the
 Google markup (`research/seo.md`) depend on it. Entry 1 (request fields
 accepted but dropped) is part of this.
 Source: storage discussion 2026-12-10, fields discussion 2026-12-11.
@@ -469,10 +470,13 @@ Source: parallel sessions discussion 2026-12-11.
 `design/search-service-contract.md` has a document with a remote flag, one
 employment and contract type and one salary range, and filters with one value
 per field. The fields in `design/job-posting-fields.md` need more:
-- Work model: several values per posting (remote, hybrid, office).
-- Hybrid attendance: a number and a period, filtered as a weekly equivalent.
-- Remote scope: a list of countries and a worldwide flag, so that "remote" can
-  mean remote for the candidate's country.
+- Work model: remote, from the remote areas, and office and hybrid per city,
+  several per posting. The index needs each city together with its work
+  models, or a filter such as "office in Wroclaw" matches the wrong postings.
+- Hybrid attendance per city: a number or a range and a period, filtered as a
+  weekly equivalent.
+- Remote areas: countries, with groups already expanded, and worldwide, so
+  that "remote" can mean remote for the candidate's country.
 - Pay: one range per contract option, each with its own period and currency.
   How to filter and sort when a posting has several ranges and periods.
 - Seniority and contract type: coded values whose facet labels are translated
@@ -503,8 +507,9 @@ Designs: `design/job-posting-fields.md` and `design/job-posting-api.md`. The
 create request takes the title only today.
 The proposed order. Each slice ends with `make check` and the integration
 tests. A slice is one commit, except the first:
-1. Scalar fields and code sets: company name, description, how to apply, work
-   time, work models and hybrid attendance. Request fields that the design
+1. Scalar fields and code sets: company name, description, how to apply and
+   work time. Work models and hybrid attendance were part of this slice until
+   2026-12-14. Request fields that the design
    does not have, such as `language`, are removed. Built in three steps, one
    layer each, each its own commit. Step 1, the domain (2026-12-13, commit
    `b06ea12`): the rules for these fields in `NewDraft`, which takes each as a
@@ -513,17 +518,24 @@ tests. A slice is one commit, except the first:
    too, but blank text counts as absent. Step 2 (2026-12-14): the use case and
    its command carry the new fields, and the request lost the fields that were
    never stored. Locations, seniority, pay and skills return in later slices.
-   Step 3: the migration, the repo and the new request fields in the handler.
-2. Reference data: a port, tables and translations for countries, contract
-   types and seniority, and the seniority field.
+   Step 3: the migration, the repo and the request fields of the handler, for
+   the scalar fields only.
+2. Reference data: a port, tables and translations for countries, country
+   groups, cities (GeoNames), contract types and seniority, and the seniority
+   field.
 3. Transactions: a decision record that supersedes 0008, and the code, before
    the first child table (entry 27). Done on 2026-12-14 (per 0010), ahead of
    order and not used yet.
-4. Locations and remote scope.
+4. Locations and remote areas, stored in two tables. They replace the work
+   model list and the single hybrid attendance.
 5. Contract options with pay.
 6. Skills, with their order.
+On 2026-12-14 the owner moved office and hybrid to each city and added
+remote areas (`design/job-posting-fields.md`). The domain changes for that
+before step 3 of slice 1, and the new rows are stored in slice 4. (proposed)
 Create needs only the title. Required fields are checked at submit, which
-comes later with the edit endpoint (entry 16). Related: 1, 26, 27 and 45.
+comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45 and
+50.
 Source: fields discussion 2026-12-12.
 
 ### 48. Invisible characters that the posting rules accept (`decide`)
@@ -556,6 +568,14 @@ before an invited employer can post:
   not copied, drop the `company_name` column in a later release.
 Agencies that post for client companies may need a typed name again
 (`ideas/agency-accounts.md`).
+Source: discussion 2026-12-14.
+
+### 50. Working hours on a posting (`decide`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Candidates often have to dig working hours out of the description. The owner
+is not sure the field is worth building and wants to come back to it. The
+idea, a possible shape and the open questions are in
+`ideas/working-hours.md`.
 Source: discussion 2026-12-14.
 
 ## Done

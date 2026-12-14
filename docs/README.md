@@ -71,7 +71,7 @@ their folder does not say it.
   edited, with the edit rules. Not built, proposals only.
 - `design/job-posting-fields.md`: the fields of a posting, the rules for
   locations, pay, work model and skills, which option lists are code or
-  data, and how it all maps to Google's markup. Not built.
+  data, and how it all maps to Google's markup. In progress.
 - `design/job-posting-api.md`: the endpoints of a posting from create to
   submit, why submit is a POST, and where validation and atomicity apply. Not
   built, proposals only.

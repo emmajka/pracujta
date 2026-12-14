@@ -56,6 +56,8 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   that the callback gets. A nested `InTx` fails with `pg.ErrNestedTx`.
 - Nothing uses a transaction yet: repos use the pool directly. The design is
   in `docs/design/transactions.md`.
+- SQL statements carry as little logic as possible (owner): no `NULLIF`,
+  `CASE` or similar. The application decides what to store, `NULL` included.
 - Thin modules may stay flat (a single `app` package) and split into the
   structure above when their logic grows.
 - Adapters are grouped by direction. Driving adapters (such as `rest`)
@@ -167,6 +169,9 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   pending without undoing it. Fix mistakes with a new migration.
 - A migration must work with the previous app version, because old and new
   code run side by side during a rollout. Drop old columns in a later release.
+- A new table has `created_at timestamptz NOT NULL DEFAULT now()` and a
+  nullable `updated_at timestamptz` with no default and no trigger. Only the
+  application sets `updated_at` (owner).
 - A module's version table is `public.goose_<module>_version`. The module's
   first migration creates the module's schema.
 - Operating instructions: `README.md`.
