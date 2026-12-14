@@ -48,7 +48,7 @@ func (_m *JobPostingRepo) EXPECT() *JobPostingRepo_Expecter {
 }
 
 // Create provides a mock function for the type JobPostingRepo
-func (_mock *JobPostingRepo) Create(ctx context.Context, posting domain.JobPosting) error {
+func (_mock *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting) error {
 	ret := _mock.Called(ctx, posting)
 
 	if len(ret) == 0 {
@@ -56,7 +56,7 @@ func (_mock *JobPostingRepo) Create(ctx context.Context, posting domain.JobPosti
 	}
 
 	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPosting) error); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *domain.JobPosting) error); ok {
 		r0 = returnFunc(ctx, posting)
 	} else {
 		r0 = ret.Error(0)
@@ -71,20 +71,20 @@ type JobPostingRepo_Create_Call struct {
 
 // Create is a helper method to define mock.On call
 //   - ctx context.Context
-//   - posting domain.JobPosting
+//   - posting *domain.JobPosting
 func (_e *JobPostingRepo_Expecter) Create(ctx any, posting any) *JobPostingRepo_Create_Call {
 	return &JobPostingRepo_Create_Call{Call: _e.mock.On("Create", ctx, posting)}
 }
 
-func (_c *JobPostingRepo_Create_Call) Run(run func(ctx context.Context, posting domain.JobPosting)) *JobPostingRepo_Create_Call {
+func (_c *JobPostingRepo_Create_Call) Run(run func(ctx context.Context, posting *domain.JobPosting)) *JobPostingRepo_Create_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 domain.JobPosting
+		var arg1 *domain.JobPosting
 		if args[1] != nil {
-			arg1 = args[1].(domain.JobPosting)
+			arg1 = args[1].(*domain.JobPosting)
 		}
 		run(
 			arg0,
@@ -99,7 +99,7 @@ func (_c *JobPostingRepo_Create_Call) Return(err error) *JobPostingRepo_Create_C
 	return _c
 }
 
-func (_c *JobPostingRepo_Create_Call) RunAndReturn(run func(ctx context.Context, posting domain.JobPosting) error) *JobPostingRepo_Create_Call {
+func (_c *JobPostingRepo_Create_Call) RunAndReturn(run func(ctx context.Context, posting *domain.JobPosting) error) *JobPostingRepo_Create_Call {
 	_c.Call.Return(run)
 	return _c
 }

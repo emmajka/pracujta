@@ -35,5 +35,5 @@ type CreateJobPostingPay struct {
 
 // CreateJobPostingUseCase creates a new job posting as a draft.
 type CreateJobPostingUseCase interface {
-	Create(ctx context.Context, cmd CreateJobPostingCommand) (domain.JobPosting, error)
+	Create(ctx context.Context, cmd CreateJobPostingCommand) (*domain.JobPosting, error)
 }

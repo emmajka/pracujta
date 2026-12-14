@@ -57,7 +57,7 @@ func TestHandler_CreateJobPosting_Returns201WithPublicIDAndStatus(t *testing.T) 
 	// Given
 	rec := httptest.NewRecorder()
 	req := handlerCreateRequest(t, `{"title":"  Go developer "}`)
-	created := domain.JobPosting{
+	created := &domain.JobPosting{
 		ID:       "11111111-1111-1111-1111-111111111111",
 		PublicID: "abcdefghjk",
 		Title:    "Go developer",
@@ -84,7 +84,7 @@ func TestHandler_CreateJobPosting_PassesRequestContextToUseCase(t *testing.T) {
 	req := handlerCreateRequest(t, handlerValidBody)
 	req = req.WithContext(context.WithValue(req.Context(), ctxKey{}, "request"))
 	fromRequest := mock.MatchedBy(func(ctx context.Context) bool { return ctx.Value(ctxKey{}) == "request" })
-	ts.createJobPostingUseCaseMock.EXPECT().Create(fromRequest, mock.Anything).Return(domain.JobPosting{}, nil).Once()
+	ts.createJobPostingUseCaseMock.EXPECT().Create(fromRequest, mock.Anything).Return(&domain.JobPosting{}, nil).Once()
 
 	// When
 	ts.target.CreateJobPosting(rec, req)
@@ -154,7 +154,7 @@ func TestHandler_CreateJobPosting_MapsRequestToCommand(t *testing.T) {
 			// Given
 			rec := httptest.NewRecorder()
 			req := handlerCreateRequest(t, tt.body)
-			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, tt.expected).Return(domain.JobPosting{}, nil).Once()
+			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, tt.expected).Return(&domain.JobPosting{}, nil).Once()
 
 			// When
 			ts.target.CreateJobPosting(rec, req)
@@ -217,7 +217,7 @@ func TestHandler_CreateJobPosting_BodySizeLimit(t *testing.T) {
 			rec := httptest.NewRecorder()
 			req := handlerCreateRequest(t, `{"title":"`+strings.Repeat("a", tt.size-len(`{"title":""}`))+`"}`)
 			if tt.expectedStatus == 201 {
-				ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(domain.JobPosting{}, nil).Once()
+				ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(&domain.JobPosting{}, nil).Once()
 			}
 
 			// When
@@ -265,7 +265,7 @@ func TestHandler_CreateJobPosting_Returns422WithFieldErrors(t *testing.T) {
 			// Given
 			rec := httptest.NewRecorder()
 			req := handlerCreateRequest(t, handlerValidBody)
-			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(domain.JobPosting{}, tt.err).Once()
+			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil, tt.err).Once()
 
 			// When
 			ts.target.CreateJobPosting(rec, req)
@@ -305,7 +305,7 @@ func TestHandler_CreateJobPosting_MapsUseCaseErrorToStatus(t *testing.T) {
 			// Given
 			rec := httptest.NewRecorder()
 			req := handlerCreateRequest(t, handlerValidBody)
-			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(domain.JobPosting{}, tt.err).Once()
+			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil, tt.err).Once()
 
 			// When
 			ts.target.CreateJobPosting(rec, req)
@@ -335,7 +335,7 @@ func TestHandler_CreateJobPosting_WritesNothingWhenCanceled(t *testing.T) {
 			// Given
 			rec := httptest.NewRecorder()
 			req := handlerCreateRequest(t, handlerValidBody)
-			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(domain.JobPosting{}, tt.err).Once()
+			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil, tt.err).Once()
 
 			// When
 			ts.target.CreateJobPosting(rec, req)
@@ -367,7 +367,7 @@ func TestHandler_CreateJobPosting_DoesNotLeakErrorDetails(t *testing.T) {
 			// Given
 			rec := httptest.NewRecorder()
 			req := handlerCreateRequest(t, handlerValidBody)
-			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(domain.JobPosting{}, tt.err).Once()
+			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil, tt.err).Once()
 
 			// When
 			ts.target.CreateJobPosting(rec, req)

@@ -34,11 +34,11 @@ func NewCreateJobPosting(
 	}
 }
 
-func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCommand) (domain.JobPosting, error) {
+func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCommand) (*domain.JobPosting, error) {
 	for attempt := 1; ; attempt++ {
 		draft, err := u.newDraft(cmd)
 		if err != nil {
-			return domain.JobPosting{}, err
+			return nil, err
 		}
 
 		err = u.jobPostingRepo.Create(ctx, draft)
@@ -48,7 +48,7 @@ func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCo
 			continue
 		}
 		if err != nil {
-			return domain.JobPosting{}, fmt.Errorf("create job posting: %w", err)
+			return nil, fmt.Errorf("create job posting: %w", err)
 		}
 
 		return draft, nil
@@ -56,17 +56,18 @@ func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCo
 }
 
 // newDraft makes a draft with fresh IDs, so a retry never reuses an ID.
-func (u *CreateJobPosting) newDraft(cmd in.CreateJobPostingCommand) (domain.JobPosting, error) {
+func (u *CreateJobPosting) newDraft(cmd in.CreateJobPostingCommand) (*domain.JobPosting, error) {
 	id, err := u.uuidGen.NewUUID()
 	if err != nil {
-		return domain.JobPosting{}, fmt.Errorf("generate job posting uuid: %w", err)
+		return nil, fmt.Errorf("generate job posting uuid: %w", err)
 	}
 
 	publicID := domain.JobPostingPublicID(u.publicIDGen.NewPublicID())
 
-	draft, err := domain.NewDraft(domain.JobPostingID(id), publicID, cmd.Title)
+	// The command has no other fields that NewDraft takes yet.
+	draft, err := domain.NewDraft(domain.JobPostingID(id), publicID, cmd.Title, nil, nil, nil, nil, nil, nil)
 	if err != nil {
-		return domain.JobPosting{}, fmt.Errorf("new job posting: %w", err)
+		return nil, fmt.Errorf("new job posting: %w", err)
 	}
 
 	return draft, nil

@@ -42,8 +42,8 @@ func newCreateJobPostingTestSetup(t *testing.T) createJobPostingTest {
 	}
 }
 
-func createJobPostingDraft(id, publicID string) domain.JobPosting {
-	return domain.JobPosting{
+func createJobPostingDraft(id, publicID string) *domain.JobPosting {
+	return &domain.JobPosting{
 		ID:       domain.JobPostingID(id),
 		PublicID: domain.JobPostingPublicID(publicID),
 		Title:    createJobPostingValidTitle,
@@ -148,10 +148,11 @@ func TestCreateJobPosting_DoesNotRetryOtherErrors(t *testing.T) {
 	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, mock.Anything).Return(boom).Once()
 
 	// When
-	_, err := ts.target.Create(t.Context(), in.CreateJobPostingCommand{Title: createJobPostingValidTitle})
+	actual, err := ts.target.Create(t.Context(), in.CreateJobPostingCommand{Title: createJobPostingValidTitle})
 
 	// Then
 	require.ErrorIs(t, err, boom)
+	assert.Nil(t, actual)
 }
 
 func TestCreateJobPosting_ReturnsUUIDGeneratorError(t *testing.T) {

@@ -5,37 +5,75 @@ import (
 	"unicode/utf8"
 )
 
+// JobPostingID is the internal UUID. It never leaves the backend.
 type JobPostingID string
 
 type JobPostingPublicID string
 
 type Status string
 
+// StatusDraft is a new posting. Its optional fields may still be empty.
 const StatusDraft Status = "draft"
 
 const maxTitleRunes = 200
 
+// JobPosting has zero values for the fields that the employer left out.
 type JobPosting struct {
-	ID       JobPostingID
-	PublicID JobPostingPublicID
-	Title    string
-	Status   Status
+	ID               JobPostingID
+	PublicID         JobPostingPublicID
+	Title            string
+	Status           Status
+	CompanyName      string
+	Description      string
+	Apply            Apply
+	WorkTime         WorkTime
+	WorkModels       []WorkModel
+	HybridAttendance HybridAttendance
 }
 
-// NewDraft trims the title and returns a *ValidationError if a rule fails.
-func NewDraft(id JobPostingID, publicID JobPostingPublicID, title string) (JobPosting, error) {
-	title = strings.TrimSpace(title)
+// NewDraft checks every field and returns a *ValidationError that lists each
+// broken rule. A nil pointer means the field was not sent.
+func NewDraft(
+	id JobPostingID,
+	publicID JobPostingPublicID,
+	title string,
+	companyName, description *string,
+	apply *ApplyInput,
+	workTime *string,
+	workModels []string,
+	hybridAttendance *HybridAttendanceInput,
+) (*JobPosting, error) {
+	posting := &JobPosting{
+		ID:       id,
+		PublicID: publicID,
+		Title:    strings.TrimSpace(title),
+		Status:   StatusDraft,
+	}
 
-	var fields []FieldError
+	var fields, problems []FieldError
 	switch {
-	case title == "":
+	case posting.Title == "":
 		fields = append(fields, FieldError{Field: "title", Code: CodeRequired})
-	case utf8.RuneCountInString(title) > maxTitleRunes:
+	case utf8.RuneCountInString(posting.Title) > maxTitleRunes:
 		fields = append(fields, FieldError{Field: "title", Code: CodeTooLong})
 	}
+
+	posting.CompanyName, problems = optionalText("companyName", companyName, maxCompanyNameRunes, false)
+	fields = append(fields, problems...)
+	posting.Description, problems = optionalText("description", description, maxDescriptionRunes, true)
+	fields = append(fields, problems...)
+	posting.Apply, problems = newApply(apply)
+	fields = append(fields, problems...)
+	posting.WorkTime, problems = newWorkTime(workTime)
+	fields = append(fields, problems...)
+	posting.WorkModels, problems = newWorkModels(workModels)
+	fields = append(fields, problems...)
+	posting.HybridAttendance, problems = newHybridAttendance(hybridAttendance)
+	fields = append(fields, problems...)
+
 	if len(fields) > 0 {
-		return JobPosting{}, &ValidationError{Fields: fields}
+		return nil, &ValidationError{Fields: fields}
 	}
 
-	return JobPosting{ID: id, PublicID: publicID, Title: title, Status: StatusDraft}, nil
+	return posting, nil
 }

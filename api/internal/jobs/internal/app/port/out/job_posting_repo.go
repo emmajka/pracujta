@@ -12,5 +12,5 @@ import (
 var ErrPublicIDTaken = errors.New("public id taken")
 
 type JobPostingRepo interface {
-	Create(ctx context.Context, posting domain.JobPosting) error
+	Create(ctx context.Context, posting *domain.JobPosting) error
 }

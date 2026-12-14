@@ -25,7 +25,7 @@ func NewJobPostingRepo(pool *pgxpool.Pool) *JobPostingRepo {
 	return &JobPostingRepo{pool: pool}
 }
 
-func (r *JobPostingRepo) Create(ctx context.Context, posting domain.JobPosting) error {
+func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting) error {
 	const query = `
 		INSERT INTO jobs.job_postings (id, public_id, title, status)
 		VALUES ($1, $2, $3, $4)`

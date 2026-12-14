@@ -20,7 +20,7 @@ func TestJobPostingRepo_Create_ReturnsUnavailableWhenDatabaseIsDown(t *testing.T
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
 	target := postgres.NewJobPostingRepo(pool)
-	posting := domain.JobPosting{
+	posting := &domain.JobPosting{
 		ID:       "0190a000-0000-7000-8000-000000000001",
 		PublicID: "aaaaaaaaaa",
 		Title:    "Go developer",

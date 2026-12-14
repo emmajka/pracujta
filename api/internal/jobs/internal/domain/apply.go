@@ -1,0 +1,107 @@
+package domain
+
+import (
+	"net/mail"
+	"net/url"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+)
+
+const (
+	maxApplyLinkRunes  = 2048
+	maxApplyEmailRunes = 254
+)
+
+type ApplyKind string
+
+const (
+	ApplyKindLink  ApplyKind = "link"
+	ApplyKindEmail ApplyKind = "email"
+)
+
+// Apply is where a candidate applies, outside our site: we receive no
+// application. The zero value means the employer gave nothing.
+type Apply struct {
+	Kind  ApplyKind
+	Value string
+}
+
+type ApplyInput struct {
+	Type  string
+	Value string
+}
+
+func newApply(in *ApplyInput) (Apply, []FieldError) {
+	if in == nil {
+		return Apply{}, nil
+	}
+
+	var problems []FieldError
+	kind := ApplyKind(strings.TrimSpace(in.Type))
+	switch kind {
+	case ApplyKindLink, ApplyKindEmail:
+	case "":
+		problems = append(problems, FieldError{Field: "apply.type", Code: CodeRequired})
+	default:
+		problems = append(problems, FieldError{Field: "apply.type", Code: CodeUnknownValue})
+	}
+
+	value := strings.TrimSpace(in.Value)
+	switch {
+	case value == "":
+		problems = append(problems, FieldError{Field: "apply.value", Code: CodeRequired})
+	case kind == ApplyKindLink:
+		if code := checkApplyLink(value); code != "" {
+			problems = append(problems, FieldError{Field: "apply.value", Code: code})
+		}
+	case kind == ApplyKindEmail:
+		if code := checkApplyEmail(value); code != "" {
+			problems = append(problems, FieldError{Field: "apply.value", Code: code})
+		}
+	}
+	if len(problems) > 0 {
+		return Apply{}, problems
+	}
+
+	return Apply{Kind: kind, Value: value}, nil
+}
+
+// checkApplyLink accepts only a https link with a host and no user info.
+// The link is shown to candidates, so a scheme such as javascript: is refused.
+func checkApplyLink(value string) string {
+	if utf8.RuneCountInString(value) > maxApplyLinkRunes {
+		return CodeTooLong
+	}
+	if hasSpaceOrControl(value) {
+		return CodeInvalidFormat
+	}
+	u, err := url.Parse(value)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil {
+		return CodeInvalidFormat
+	}
+
+	return ""
+}
+
+// checkApplyEmail accepts one plain address, with no display name.
+func checkApplyEmail(value string) string {
+	if utf8.RuneCountInString(value) > maxApplyEmailRunes {
+		return CodeTooLong
+	}
+	if hasSpaceOrControl(value) {
+		return CodeInvalidFormat
+	}
+	addr, err := mail.ParseAddress(value)
+	if err != nil || addr.Name != "" || addr.Address != value {
+		return CodeInvalidFormat
+	}
+
+	return ""
+}
+
+func hasSpaceOrControl(s string) bool {
+	return !utf8.ValidString(s) || strings.ContainsFunc(s, func(r rune) bool {
+		return unicode.IsSpace(r) || unicode.IsControl(r)
+	})
+}

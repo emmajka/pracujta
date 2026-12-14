@@ -54,8 +54,8 @@ func newJobPostingRepoTestSetup(t *testing.T) jobPostingRepoTest {
 	}
 }
 
-func jobPostingRepoPosting(id, publicID string) domain.JobPosting {
-	return domain.JobPosting{
+func jobPostingRepoPosting(id, publicID string) *domain.JobPosting {
+	return &domain.JobPosting{
 		ID:       domain.JobPostingID(id),
 		PublicID: domain.JobPostingPublicID(publicID),
 		Title:    "Go developer",

@@ -69,15 +69,19 @@ file and this guide disagree, the guide wins and the file is fixed.
 - The tests of `x.go` live in `x_test.go`, in the external test package (such
   as `package usecase_test`). Never split them into several files, whatever
   their size. A file without logic, or with only unexported helpers that an
-  exported unit in another file uses, has no test file. The one exception is
+  exported unit in another file uses, has no test file. The exceptions are
   `x_integration_test.go` for the tests of the same unit against a real
-  database (see Integration tests).
+  database (see Integration tests), and `x_internal_test.go` below.
+- An unexported helper with validation rules of its own, such as `newApply`,
+  is tested directly in `x_internal_test.go`, in the package under test
+  (`package domain`, not `domain_test`). Use no other unexported name there,
+  and compare codes and values with literals.
 - A package may have one `export_test.go` in the package itself (`package
   pg`, not `pg_test`). It holds only exported aliases or one-line wrappers of
   unexported names that an external test needs, with no logic and no tests.
   Each export needs the owner's approval, and its doc comment names the test
-  that needs it. The `testpackage` linter rejects any other test file in the
-  package under test.
+  that needs it. The `testpackage` linter rejects a test file in the package
+  under test unless its name ends in `export_test.go` or `internal_test.go`.
 
 ## Names
 - Name a test `Test<Unit>_<Behavior>`. The unit is the function or the use

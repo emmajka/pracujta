@@ -10,6 +10,26 @@ import (
 	"pracujta/internal/jobs/internal/domain"
 )
 
+// newDraftArgs holds the arguments of NewDraft that the cases vary.
+type newDraftArgs struct {
+	title            string
+	companyName      *string
+	description      *string
+	apply            *domain.ApplyInput
+	workTime         *string
+	workModels       []string
+	hybridAttendance *domain.HybridAttendanceInput
+}
+
+func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, error) {
+	t.Helper()
+
+	return domain.NewDraft(
+		"job-1", "abcdefghjk", args.title, args.companyName, args.description,
+		args.apply, args.workTime, args.workModels, args.hybridAttendance,
+	)
+}
+
 func TestNewDraft(t *testing.T) {
 	t.Parallel()
 
@@ -30,10 +50,10 @@ func TestNewDraft(t *testing.T) {
 			t.Parallel()
 
 			// Given
-			expected := domain.JobPosting{ID: "job-1", PublicID: "abcdefghjk", Title: tt.expectedTitle, Status: "draft"}
+			expected := &domain.JobPosting{ID: "job-1", PublicID: "abcdefghjk", Title: tt.expectedTitle, Status: "draft"}
 
 			// When
-			actual, err := domain.NewDraft("job-1", "abcdefghjk", tt.title)
+			actual, err := newDraftFromArgs(t, newDraftArgs{title: tt.title})
 
 			// Then
 			require.NoError(t, err)
@@ -54,7 +74,7 @@ func TestNewDraft_Rejects(t *testing.T) {
 	}{
 		{name: "empty title is required", title: "", expected: required},
 		{name: "spaces only is required", title: "   ", expected: required},
-		{name: "tab, newline and no-break space only is required", title: "\t\n ", expected: required},
+		{name: "tab, newline and no-break space only is required", title: "\t\n ", expected: required},
 		{name: "201 runes is too long", title: strings.Repeat("a", 201), expected: tooLong},
 		{name: "201 multibyte runes is too long", title: strings.Repeat("ł", 201), expected: tooLong},
 	}
@@ -63,12 +83,165 @@ func TestNewDraft_Rejects(t *testing.T) {
 			t.Parallel()
 
 			// When
-			_, err := domain.NewDraft("job-1", "abcdefghjk", tt.title)
+			actual, err := newDraftFromArgs(t, newDraftArgs{title: tt.title})
 
 			// Then
 			var invalid *domain.ValidationError
 			require.ErrorAs(t, err, &invalid)
 			assert.Equal(t, tt.expected, invalid.Fields)
+			assert.Nil(t, actual)
 		})
 	}
+}
+
+func TestNewDraft_OptionalFields(t *testing.T) {
+	t.Parallel()
+
+	two := 2
+	tests := []struct {
+		name     string
+		input    newDraftArgs
+		expected domain.JobPosting
+	}{
+		{name: "optional fields absent", input: newDraftArgs{}, expected: domain.JobPosting{}},
+		{
+			name: "all fields",
+			input: newDraftArgs{
+				companyName:      new(" Acme "),
+				description:      new(" Build things.\nWork in a team. "),
+				apply:            &domain.ApplyInput{Type: "link", Value: "https://example.com/jobs/1"},
+				workTime:         new("full_time"),
+				workModels:       []string{"remote", "hybrid"},
+				hybridAttendance: &domain.HybridAttendanceInput{Type: "schedule", Days: &two, Period: "week"},
+			},
+			expected: domain.JobPosting{
+				CompanyName: "Acme",
+				Description: "Build things.\nWork in a team.",
+				Apply:       domain.Apply{Kind: "link", Value: "https://example.com/jobs/1"},
+				WorkTime:    "full_time",
+				WorkModels:  []domain.WorkModel{"remote", "hybrid"},
+				HybridAttendance: domain.HybridAttendance{
+					Kind: "schedule", Days: 2, Period: "week",
+				},
+			},
+		},
+		{
+			name:     "blank optional text counts as absent",
+			input:    newDraftArgs{companyName: new("  "), description: new("\n\t ")},
+			expected: domain.JobPosting{},
+		},
+		{
+			name:     "company name of 200 runes is the limit",
+			input:    newDraftArgs{companyName: new(strings.Repeat("ł", 200))},
+			expected: domain.JobPosting{CompanyName: strings.Repeat("ł", 200)},
+		},
+		{
+			name:     "description of 20000 runes is the limit",
+			input:    newDraftArgs{description: new(strings.Repeat("ł", 20000))},
+			expected: domain.JobPosting{Description: strings.Repeat("ł", 20000)},
+		},
+		{
+			name:     "description keeps line breaks and tabs",
+			input:    newDraftArgs{description: new("a\r\nb\tc")},
+			expected: domain.JobPosting{Description: "a\r\nb\tc"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Given
+			input := tt.input
+			input.title = "Go developer"
+			expected := tt.expected
+			expected.ID, expected.PublicID, expected.Title, expected.Status = "job-1", "abcdefghjk", "Go developer", "draft"
+
+			// When
+			actual, err := newDraftFromArgs(t, input)
+
+			// Then
+			require.NoError(t, err)
+			assert.Equal(t, &expected, actual)
+		})
+	}
+}
+
+func TestNewDraft_RejectsOptionalFields(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		input    newDraftArgs
+		expected []domain.FieldError
+	}{
+		{
+			name:     "company name of 201 runes is too long",
+			input:    newDraftArgs{companyName: new(strings.Repeat("ł", 201))},
+			expected: []domain.FieldError{{Field: "companyName", Code: "too_long"}},
+		},
+		{
+			name:     "company name with a line break",
+			input:    newDraftArgs{companyName: new("Acme\nLtd")},
+			expected: []domain.FieldError{{Field: "companyName", Code: "invalid_characters"}},
+		},
+		{
+			name:     "company name with a tab",
+			input:    newDraftArgs{companyName: new("Acme\tLtd")},
+			expected: []domain.FieldError{{Field: "companyName", Code: "invalid_characters"}},
+		},
+		{
+			name:     "description of 20001 runes is too long",
+			input:    newDraftArgs{description: new(strings.Repeat("ł", 20001))},
+			expected: []domain.FieldError{{Field: "description", Code: "too_long"}},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Given
+			input := tt.input
+			input.title = "Go developer"
+
+			// When
+			actual, err := newDraftFromArgs(t, input)
+
+			// Then
+			var invalid *domain.ValidationError
+			require.ErrorAs(t, err, &invalid)
+			assert.Equal(t, tt.expected, invalid.Fields)
+			assert.Nil(t, actual)
+		})
+	}
+}
+
+func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	input := newDraftArgs{
+		companyName:      new(strings.Repeat("a", 201)),
+		description:      new("a\x00b"),
+		apply:            &domain.ApplyInput{Type: "link", Value: "http://example.com"},
+		workTime:         new("x"),
+		workModels:       []string{"x"},
+		hybridAttendance: &domain.HybridAttendanceInput{Type: "x"},
+	}
+	expected := []domain.FieldError{
+		{Field: "title", Code: "required"},
+		{Field: "companyName", Code: "too_long"},
+		{Field: "description", Code: "invalid_characters"},
+		{Field: "apply.value", Code: "invalid_format"},
+		{Field: "workTime", Code: "unknown_value"},
+		{Field: "workModels[0]", Code: "unknown_value"},
+		{Field: "hybridAttendance.type", Code: "unknown_value"},
+	}
+
+	// When
+	_, err := newDraftFromArgs(t, input)
+
+	// Then
+	var invalid *domain.ValidationError
+	require.ErrorAs(t, err, &invalid)
+	assert.Equal(t, expected, invalid.Fields)
 }

@@ -34,7 +34,7 @@ here is a change there.
 | Work time | Full time or part time, required at submit. The form pre-selects full time. (proposed) |
 | Skills | At least one is required at submit, up to 10, picked from a normalized list, so that "golang" and "go" are one tag. They keep the order the employer gave. (owner: the order idea. proposed: the limit of 10, the minimum of one and the list) |
 | Description | Required at submit, plain text for now. The page shows it as paragraphs, and the markup carries it as `<p>` elements. For a remote job it must say so and say where applicants may live, as Google asks. (owner: required, plain text for now. proposed: the `<p>` markup) |
-| How to apply | A link or an email, required at submit. (proposed) |
+| How to apply | Where the Apply button leads: an `https` page, such as the employer's own form, or an email address. The candidate applies outside our site and we receive no application, so this is not a quick apply. Required at submit, because Google rejects a job with no way to apply. (proposed) |
 
 The description is a placeholder to improve. We will come back to decide its
 format and editor (backlog entry 26). It stays required, because Google

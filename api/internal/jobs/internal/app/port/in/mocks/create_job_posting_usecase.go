@@ -49,22 +49,24 @@ func (_m *CreateJobPostingUseCase) EXPECT() *CreateJobPostingUseCase_Expecter {
 }
 
 // Create provides a mock function for the type CreateJobPostingUseCase
-func (_mock *CreateJobPostingUseCase) Create(ctx context.Context, cmd in.CreateJobPostingCommand) (domain.JobPosting, error) {
+func (_mock *CreateJobPostingUseCase) Create(ctx context.Context, cmd in.CreateJobPostingCommand) (*domain.JobPosting, error) {
 	ret := _mock.Called(ctx, cmd)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Create")
 	}
 
-	var r0 domain.JobPosting
+	var r0 *domain.JobPosting
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, in.CreateJobPostingCommand) (domain.JobPosting, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, in.CreateJobPostingCommand) (*domain.JobPosting, error)); ok {
 		return returnFunc(ctx, cmd)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, in.CreateJobPostingCommand) domain.JobPosting); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, in.CreateJobPostingCommand) *domain.JobPosting); ok {
 		r0 = returnFunc(ctx, cmd)
 	} else {
-		r0 = ret.Get(0).(domain.JobPosting)
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*domain.JobPosting)
+		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, in.CreateJobPostingCommand) error); ok {
 		r1 = returnFunc(ctx, cmd)
@@ -104,12 +106,12 @@ func (_c *CreateJobPostingUseCase_Create_Call) Run(run func(ctx context.Context,
 	return _c
 }
 
-func (_c *CreateJobPostingUseCase_Create_Call) Return(jobPosting domain.JobPosting, err error) *CreateJobPostingUseCase_Create_Call {
+func (_c *CreateJobPostingUseCase_Create_Call) Return(jobPosting *domain.JobPosting, err error) *CreateJobPostingUseCase_Create_Call {
 	_c.Call.Return(jobPosting, err)
 	return _c
 }
 
-func (_c *CreateJobPostingUseCase_Create_Call) RunAndReturn(run func(ctx context.Context, cmd in.CreateJobPostingCommand) (domain.JobPosting, error)) *CreateJobPostingUseCase_Create_Call {
+func (_c *CreateJobPostingUseCase_Create_Call) RunAndReturn(run func(ctx context.Context, cmd in.CreateJobPostingCommand) (*domain.JobPosting, error)) *CreateJobPostingUseCase_Create_Call {
 	_c.Call.Return(run)
 	return _c
 }
