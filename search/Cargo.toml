@@ -4,3 +4,6 @@ version = "0.0.0"
 edition = "2024"
 rust-version = "1.100"
 publish = false
+
+[dev-dependencies]
+rstest = { version = "0.29.1", default-features = false }
