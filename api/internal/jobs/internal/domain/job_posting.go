@@ -48,37 +48,37 @@ func NewDraft(
 		Status:   StatusDraft,
 	}
 
-	var fields, problems []FieldError
+	var errs, problems []FieldError
 	if posting.Title, problems = optionalText("title", &title, maxTitleRunes, false); len(problems) > 0 {
-		fields = append(fields, problems...)
+		errs = append(errs, problems...)
 	} else if posting.Title == "" {
-		fields = append(fields, FieldError{Field: "title", Code: CodeRequired})
+		errs = append(errs, FieldError{Field: "title", Code: CodeRequired})
 	}
 
 	posting.CompanyName, problems = optionalText("companyName", companyName, maxCompanyNameRunes, false)
-	fields = append(fields, problems...)
+	errs = append(errs, problems...)
 	posting.Description, problems = optionalText("description", description, maxDescriptionRunes, true)
-	fields = append(fields, problems...)
+	errs = append(errs, problems...)
 	posting.Apply, problems = newApply(apply)
-	fields = append(fields, problems...)
+	errs = append(errs, problems...)
 	posting.WorkTime, problems = newWorkTime(workTime)
-	fields = append(fields, problems...)
+	errs = append(errs, problems...)
 	workModelsValid := true
 	if posting.WorkModels, problems = newWorkModels(workModels); len(problems) > 0 {
-		fields = append(fields, problems...)
+		errs = append(errs, problems...)
 		workModelsValid = false
 	}
 	posting.HybridAttendance, problems = newHybridAttendance(hybridAttendance)
-	fields = append(fields, problems...)
+	errs = append(errs, problems...)
 
 	// A draft may have no work models yet, so an empty list is not a conflict.
 	if workModelsValid && posting.HybridAttendance.Kind != "" &&
 		len(posting.WorkModels) > 0 && !slices.Contains(posting.WorkModels, WorkModelHybrid) {
-		fields = append(fields, FieldError{Field: "hybridAttendance", Code: CodeNotAllowed})
+		errs = append(errs, FieldError{Field: "hybridAttendance", Code: CodeNotAllowed})
 	}
 
-	if len(fields) > 0 {
-		return nil, &ValidationError{Fields: fields}
+	if len(errs) > 0 {
+		return nil, &ValidationError{Fields: errs}
 	}
 
 	return posting, nil
