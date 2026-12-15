@@ -79,41 +79,22 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   files. A new module adds its paths to the `layer-` rules there.
 
 ## HTTP (per 0004)
-- Route with chi v5. Handlers are plain `http.Handler`s.
-- A module's public face returns its handlers as a struct of
-  `http.HandlerFunc` fields. chi stays out of its public API. A handler
-  reads path parameters with `r.PathValue`, and its doc comment names them,
-  because the path is defined in `cmd/server`.
-- `cmd/server` creates the router in `routes.go`, registers each handler
-  under its method and path, and starts the server. All paths start with
-  `/api/v1`.
+Before writing or changing a handler, a route or middleware, read
+`api/docs/http.md`. It holds routing, middleware and the status codes.
 - Each top-level path segment belongs to exactly one module's handlers, so a
   module can later move to its own service behind a path-based route. Never
   register one module's handler under another module's segment. Use query
   parameters instead, such as `GET /jobs?companyId=...`.
-- Handlers contain only handler logic. Middleware that applies to a single
-  endpoint lives in `platform/httpserver/middleware` and is applied in
-  `cmd/server` when the route is registered, such as `api.With(...)`.
 - A handler only decodes the request, calls an inbound port, and maps the
-  result or error to a response. No business logic.
-- Request and response types live in the HTTP adapter, never the domain
-  types.
-- Validation rules live in `domain`. The HTTP layer only decodes and maps.
+  result or error to a response. No business logic. Validation rules live in
+  `domain`. Request and response types live in the HTTP adapter, never the
+  domain types.
 - When a job posting validation rule or limit changes, name the frontend
   impact in the report.
-- Malformed requests return 400, a body over the limit 413, and a broken
-  domain rule 422 with a list of `{field, code}`. `errs.ErrUnavailable` returns
-  503, because nothing was saved. A deadline returns 504, and the
-  outcome is unknown. Any other error returns 500.
-- `platform/httpserver` builds the server and runs it with graceful
-  shutdown. Middleware for every route lives in
-  `platform/httpserver/middleware`.
 - Authentication runs before the handler. The handler passes the caller's
   identity to the use case as an explicit input, and the use case decides
   whether the caller may act. Domain and `app` code never read identity from
   the request context.
-- No OpenAPI tooling yet. Huma on chi is planned once contract tests or the
-  frontend need an API contract.
 
 ## Shared code
 - `internal/platform/<function>`: technical infrastructure only, such as the

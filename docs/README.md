@@ -97,3 +97,5 @@ their folder does not say it.
 - `../api/docs/testing.md`: how to write tests in `api/`, unit and database
   adapter: what to test, structure, names, tables, errors, mocks and
   integration tests.
+- `../api/docs/http.md`: how to write handlers, routes and middleware in
+  `api/`, and which status code each error returns.
