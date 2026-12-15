@@ -9,9 +9,12 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 
 ## Module rules (per 0001)
 - A module exposes a small public interface.
-- Never read or write another module's tables.
 - Each module owns its tables and migrations, in its own Postgres schema.
-- Cross-module effects go through interfaces or events.
+  Never read or write another module's tables.
+- Cross-module effects go through interfaces or events. A module that needs
+  another's data defines an outbound port, and a small adapter in it calls
+  the other module's public face, which `cmd/server` passes in. Never share
+  another module's data through a shared package.
 
 ## Structure (per 0012)
 - Group code by module first. A module has four layers: `domain`
@@ -75,13 +78,9 @@ Before writing or changing a handler, a route or middleware, read
   what they do, never `util`, `common` or `helpers`.
 - Shared domain values: none until a second module truly needs the same one.
   Creating one needs the owner's approval. Keep it tiny and free of I/O.
-- Never share another module's data through a shared package. The consuming
-  module defines an outbound port. A small adapter in that module implements
-  it by calling the other module's public face, which `cmd/server` passes in
-  when it wires the modules.
 
 ## Design
-- Keep it simple. Keep each module's public API minimal.
+- Keep it simple.
 - No speculative abstractions inside a module. Interfaces at module
   boundaries are allowed, because they enable later extraction.
 - Prefer immutable data: value types, no shared mutable state without a
