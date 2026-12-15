@@ -75,8 +75,8 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - A module owns its handlers. `cmd/server` owns the paths: it creates the
   router, registers each handler under its method and path, and wires the
   modules together.
-- Layer rules inside a module are not compiler-enforced. A linter for them
-  is not set up yet. Ask first.
+- depguard in `.golangci.yml` checks the layer rules above in non-test
+  files. A new module adds its paths to the `layer-` rules there.
 
 ## HTTP (per 0004)
 - Route with chi v5. Handlers are plain `http.Handler`s.

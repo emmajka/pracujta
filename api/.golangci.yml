@@ -14,6 +14,7 @@ linters:
   enable:
     - bodyclose
     - copyloopvar
+    - depguard
     - dupl
     - errorlint
     - gochecknoinits
@@ -74,6 +75,55 @@ linters:
         # We do not write package comments.
         - name: package-comments
           disabled: true
+    depguard:
+      # The layer rules of api/CLAUDE.md, for non-test files. Packages match
+      # by prefix, and a trailing $ means an exact match. A new module adds
+      # its paths to the layer- rules.
+      rules:
+        layer-domain:
+          list-mode: strict
+          files:
+            - "**/internal/*/internal/domain/**"
+            - "!$test"
+          allow:
+            - $gostd
+        layer-port:
+          list-mode: strict
+          files:
+            - "**/internal/*/internal/app/port/**"
+            - "!**/mocks/**"
+            - "!$test"
+          allow:
+            - $gostd
+            - pracujta/internal/jobs/internal/domain$
+        layer-usecase:
+          list-mode: strict
+          files:
+            - "**/internal/*/internal/app/usecase/**"
+            - "!$test"
+          allow:
+            - $gostd
+            - pracujta/internal/jobs/internal/app/port/in$
+            - pracujta/internal/jobs/internal/app/port/out$
+            - pracujta/internal/jobs/internal/domain$
+        layer-adapter:
+          list-mode: lax
+          files:
+            - "**/internal/*/internal/adapter/**"
+            - "!$test"
+          deny:
+            - pkg: pracujta/internal/jobs/internal/app/usecase
+              desc: an adapter implements or calls a port, never a use case
+        platform:
+          list-mode: lax
+          files:
+            - "**/internal/platform/**"
+            - "!$test"
+          allow:
+            - pracujta/internal/platform/
+          deny:
+            - pkg: pracujta/
+              desc: platform never imports a module or cmd
   exclusions:
     rules:
       - path: _test\.go

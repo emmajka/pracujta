@@ -196,12 +196,6 @@ request context reaches the repo. Still open, each needing its own decision:
 - Frontend component tests and end-to-end tests, once a frontend exists.
 Source: testing discussion 2026-12-08.
 
-### 18. Layer rules inside a module are not enforced (`decide`)
-The compiler blocks one module from importing another's layers, but nothing
-checks the rules inside a module, such as `domain` importing nothing.
-Options: depguard (a golangci-lint linter) or go-arch-lint.
-Source: testing discussion 2026-12-08.
-
 ### 19. Automate the test conventions (`build`)
 Three checks are manual today: every `_test.go` file matches a source file,
 tests can fail, and the committed mocks are current. Options: a small script
@@ -742,6 +736,11 @@ stored.
 
 ### 3. Write the first unit tests (`build`)
 Done in `5edbb21` (handler tests). The domain and use case tests came before.
+
+### 18. Layer rules inside a module are not enforced (`decide`)
+Done on 2026-12-15: depguard rules in `api/.golangci.yml` check the imports
+of each layer in non-test files. depguard won over go-arch-lint because it
+ships with golangci-lint, so `make check` runs it with no new tool.
 
 ### 20. Unit tests for platform code (`build`)
 Done in `5cb77ec`: the middlewares, the generators, `logger.New` and the
