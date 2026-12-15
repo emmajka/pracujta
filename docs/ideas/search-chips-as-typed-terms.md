@@ -27,6 +27,15 @@ The alternative is one request field per chip kind. It loses the order, so
 `NOT` before a chip and `OR` between kinds cannot be said. Fields stay right
 for inputs that are not in the text box, such as a pay range.
 
+Proposed, not decided (owner discussion 2026-12-15): only `skill` chips at
+launch. Places go in a separate location filter. justjoin.it has a location
+filter (`research/market.md`), and the owner describes it as a separate
+window, which was not checked. Our reasoning: a place has a radius, remote
+groups and work models, which a single word says poorly. The suggest list
+still offers places, and picking one sets that filter. A `company` chip may
+follow. The examples above use `place:` only to show the syntax. Suggestions
+come from backlog entry 58.
+
 Open questions:
 - Which kinds exist at launch (skill, position, company, place?), and which
   index field each one maps to.
@@ -35,4 +44,4 @@ Open questions:
 - Whether two chips of one kind default to OR, as the filters do (entry 39).
 - How to exclude a chip: `NOT` before it, since `-` is part of the word.
 
-Related: `search-box-query-parsing.md`, backlog entry 54.
+Related: `search-box-query-parsing.md`, backlog entries 54 and 58.

@@ -486,8 +486,9 @@ per field. The fields in `design/job-posting-fields.md` need more:
 - Posting language: dropped from the fields for now
   (`ideas/posting-language-and-translations.md`). How search learns the text
   language is open: entered by the employer, detected, or one configuration.
-- Places: each place of a posting with its city point, region and country,
-  and every alternate name for typing (`design/locations.md`).
+- Places: each place of a posting with its city point, region and country
+  (`design/locations.md`). Names for typing are in the suggestions index
+  (entry 58), not in the posting.
 - Counts and facets count postings, never locations (a posting has up to 10).
 The contract is the owner's file, so the sessions in `api/` and `search/`
 propose changes and do not make them. Related: 26, 38, 39 and 44.
@@ -636,11 +637,13 @@ Proposed in `ideas/search-chips-as-typed-terms.md` and
 `design/search-query-syntax.md`. A chip is written `kind:value` inside the
 text, so order and operators survive and a page URL restores the chips.
 Today `skill:java` parses as one plain word. To decide:
-- The kinds at launch and the index field of each.
+- The kinds at launch and the index field of each. Proposed: `skill` only.
+  Places are chosen in a separate location filter, and a place suggestion
+  sets that filter instead of adding a chip (see the idea file and entry 58).
 - Whether a typed value that no suggestion offered is accepted.
 - How an id with spaces or quotes is written, and how a chip is excluded.
 - Whether the parser knows the kinds, or the query builder does.
-Related: 39 and 55.
+Related: 39, 55 and 58.
 Source: search discussion 2026-12-15.
 
 ### 55. Apply the search session's contract proposals (`decide`)
@@ -651,9 +654,11 @@ that the API writes the index. The proposed edits are to be collected in
 `search/docs/contract-proposals.md` (not written yet): the boundary, the query
 and suggest shapes, the text grammar wording
 (`design/search-query-syntax.md`), the error body and codes, and the document
-fields. The method is argued in `research/search-request-method.md`. The
-contract is the owner's file, so the sessions in `api/` and `search/` propose
-and do not edit. Related: 44, 45 and 54.
+fields. Proposed for the shapes: a `lang` parameter on suggest and on facet
+labels (entry 58). The method is argued in
+`research/search-request-method.md`. The contract is the owner's file, so the
+sessions in `api/` and `search/` propose and do not edit. Related: 44, 45, 54
+and 58.
 Source: search discussion 2026-12-15.
 
 ### 56. Search service HTTP layer: next steps (`build`)
@@ -676,6 +681,57 @@ Not set up, so not forgotten: a dependency audit (`cargo deny` or
 kept as code (the numbers in `research/rust-http-stack.md` came from throwaway
 programs) and a clippy rule against `println!` once logging exists.
 Source: search discussion 2026-12-15.
+
+### 58. A shared suggestions index (`decide`)
+Proposed, not decided. The owner wants PostgreSQL as the source of truth and
+the search engine as the read model wherever possible. Next to the
+`job_postings` index there would be one `suggestions` index for what a user
+types: places, skills and companies. One document shape with a `kind` field
+and a few optional fields per kind: a place's parent names and population, a
+skill's aliases (`go` and `golang`), a company's name. The API writes it from
+PostgreSQL (entry 55) and it can be rebuilt from there at any time. The
+search service reads it for `GET /v1/suggest`. The posting form could use the
+same endpoint with a kind and a type, such as `place` and `city`.
+Where each kind comes from today:
+- Places: the planned `locations` and `location_names` tables
+  (`design/locations.md`), with a proposed `population` column. Nothing is
+  built.
+- Skills: no table. Who curates the list and how aliases are stored are open
+  (question 9 in `design/job-posting-fields.md`).
+- Companies: no table in `api/`. Today a company is only the typed
+  `companyName` on a posting (entry 49). Which module owns the name is open.
+- Positions: the contract lists them. There is no source, so they are left out
+  of the first version.
+Languages (decision 0002), proposed:
+- A place, skill or company is one document with a name per language, not a
+  document per language. A user may type "Munich" on the Polish page, so a
+  query searches the names in all product languages.
+- The request carries `lang`. The answer shows the name in that language, or
+  in the default language when it is missing (question 6 in
+  `design/job-posting-fields.md`).
+- A place's suggestion label, such as "Wroclaw, Lower Silesia, Poland", is
+  stored per language, since it needs the parent names. Renaming a region then
+  reindexes its cities, as with a changing group (entry 53).
+- A `language` field on a document fits only language-specific kinds, such as
+  positions (job titles).
+- Posting text (title, description) belongs to the `job_postings` index, and
+  its language is deferred (`ideas/posting-language-and-translations.md`).
+  As far as we know, the engine sets text analysis per field, so a language
+  would choose a field such as `title.pl`, and a plain `language` value alone
+  would not change the analysis. Not checked in the docs.
+To decide:
+- Whether suggest returns counts. Live counts change with every publish, so
+  they would come from the `job_postings` index, not from this one.
+- When each kind is pushed: places and skills change rarely, companies change
+  with employers.
+- How names are matched: accent folding, including the Polish l with a
+  stroke, alternate names and exonyms (entry 52), and prefix match. To be
+  measured in the entry 38 benchmark.
+- Whether the form and the candidate box share one endpoint.
+- Which kinds exist at launch (entry 54).
+Posting validation should not read this index: the use case checks in
+PostgreSQL that a place code exists. Related: 38, 40, 45, 51, 52, 54 and 55.
+Source: search and locations discussion 2026-12-15.
 
 ## Done
 

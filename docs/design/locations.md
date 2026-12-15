@@ -26,6 +26,10 @@ decision is 0011. What is built is listed under "Build state".
   addresses. An office and hybrid work at one address are two rows.
 - The row with the lowest `position` is the primary one, which a card shows
   first, such as "Warsaw +2". (proposed)
+- `population` is empty unless the loader finds it in the source. Its only
+  use is to rank suggestions, so "Wro" offers Wroclaw before a village. It is
+  here and not only in the index, because the index must be rebuildable from
+  PostgreSQL (backlog entry 58). (proposed)
 
 ```sql
 CREATE TABLE jobs.locations (
@@ -36,6 +40,7 @@ CREATE TABLE jobs.locations (
     country_code text             REFERENCES jobs.locations (code),
     latitude     double precision,
     longitude    double precision,
+    population   bigint,
     created_at   timestamptz      NOT NULL DEFAULT now(),
     updated_at   timestamptz
 );
@@ -196,8 +201,11 @@ index needs, for each place of a posting:
 - the city with its coordinates, and its region and country from the
   `country_code` and the parent
 - the remote areas with groups expanded to countries, and a flag for the world
-- every alternate name of a place for typing, though the table keeps only the
-  languages of the product (per 0002)
+
+Names for typing are not in the postings index. They belong to the
+suggestions index (backlog entry 58), which is built from `location_names`.
+That table keeps only the languages of the product (per 0002), so alternate
+spellings and exonyms are open (backlog entry 52).
 
 A group's members can change, and a live posting keeps the group it was
 posted with. A change of members therefore needs a reindex of the postings
