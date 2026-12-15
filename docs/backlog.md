@@ -486,6 +486,8 @@ per field. The fields in `design/job-posting-fields.md` need more:
 - Posting language: dropped from the fields for now
   (`ideas/posting-language-and-translations.md`). How search learns the text
   language is open: entered by the employer, detected, or one configuration.
+- Places: each place of a posting with its city point, region and country,
+  and every alternate name for typing (`design/locations.md`).
 - Counts and facets count postings, never locations (a posting has up to 10).
 The contract is the owner's file, so the sessions in `api/` and `search/`
 propose changes and do not make them. Related: 26, 38, 39 and 44.
@@ -520,14 +522,15 @@ tests. A slice is one commit, except the first:
    never stored. Locations, seniority, pay and skills return in later slices.
    Step 3: the migration, the repo and the request fields of the handler, for
    the scalar fields only.
-2. Reference data: a port, tables and translations for countries, country
-   groups, cities (GeoNames), contract types and seniority, and the seniority
-   field.
+2. Reference data: a port, tables and translations for locations
+   (`design/locations.md`, seeded by entry 51), contract types and seniority,
+   and the seniority field.
 3. Transactions: a decision record that supersedes 0008, and the code, before
    the first child table (entry 27). Done on 2026-12-14 (per 0010), ahead of
    order and not used yet.
-4. Locations and remote areas, stored in two tables. They replace the work
-   model list and the single hybrid attendance.
+4. Locations and remote areas, one `job_posting_locations` row per work
+   option (per 0011). They replace the work model list and the single hybrid
+   attendance.
 5. Contract options with pay.
 6. Skills, with their order.
 On 2026-12-14 the owner moved office and hybrid to each city and added
@@ -577,6 +580,56 @@ is not sure the field is worth building and wants to come back to it. The
 idea, a possible shape and the open questions are in
 `ideas/working-hours.md`.
 Source: discussion 2026-12-14.
+
+### 51. Seed the locations (`decide`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+The location tables (`design/locations.md`, per 0011) start empty, so the API
+cannot take locations until they are loaded. Needed is a loader command, run
+after the migrations. It is not a migration: Go migrations are not allowed,
+and a plain SQL file with over 100,000 rows would be unwieldy. It must be
+safe to run again, and it needs no new dependency, since Go's standard
+library reads zip, CSV and JSON. To decide:
+- Which GeoNames city file (over 500, 1,000, 5,000 or 15,000 people, plus
+  administrative seats) and which countries to load first.
+- What counts as a country. CLDR's world also holds `AQ`, `AC`, `CP`, `DG`
+  and `TA` under `QO`, and Kosovo (`XK`) has no ISO assignment that we
+  checked.
+- Where the GeoNames credit (CC BY 4.0) and the CLDR notice (Unicode License
+  v3) appear.
+- How the downloaded files are pinned, so a load can be repeated.
+- The member lists of our own groups: EMEA, APAC, the EEA and Schengen. The
+  EEA and Schengen have official pages but no machine-readable list that we
+  found.
+The loader's tests must check that the world group holds every country, that
+a city's country code matches its parents, that every place has a name in the
+default language, that coordinates are on cities only, both or neither, that
+no group holds a group, and that dissolved countries (`CS`, `AN`) are
+skipped.
+Source: locations discussion 2026-12-15.
+
+### 52. Telling places apart and finding them by name (`decide`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Several places may share a name, though that is not counted in the data yet.
+The city picker needs something to tell them apart, such as the region. To
+decide:
+- How the type-ahead matches names: every alternate name, with and without
+  diacritics, and exonyms such as Warsaw and Warszawa.
+- Whether districts become places. Boards show a city and its district, and
+  TERYT and GeoNames both list them.
+- Whether named areas such as the Tri-City (Trójmiasto) are seeded, and who
+  curates them.
+- The slug of a place for landing pages (entries 39 and 42).
+Source: locations discussion 2026-12-15.
+
+### 53. Retired places and changing groups (`decide`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+A place can be retired: GeoNames publishes deleted places every day, and
+`CS` and `AN` no longer exist. A posting's foreign key blocks deleting a place
+that is in use. To decide:
+- The rule for a retired place: a successor, or a kept row marked as retired.
+- Which live postings are reindexed when a group's members change, and
+  whether membership needs dates.
+Source: locations discussion 2026-12-15.
 
 ## Done
 

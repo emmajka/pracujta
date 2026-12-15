@@ -1,7 +1,7 @@
 # Market research
 
 - Scope: global
-- Last checked: 2026-12-11
+- Last checked: 2026-12-15
 
 Who we compete with, what they charge and what their sites do. Written
 before the vision, so the vision can be tested against facts.
@@ -236,6 +236,35 @@ Read on 2026-12-14.
 - Not seen: the posting forms of justjoin.it and pracuj.pl, which need an
   employer account. No Fluff Jobs was not checked.
 
+Checked on 2026-12-15 in the listing API of justjoin.it (an endpoint without
+public documentation, found in the browser's network panel, so it may change).
+The sample was the 500 newest offers of the 20,503 that the page title showed.
+It is not random. Verified for this sample:
+- 386 offers had one location and 114 had two or more, up to 14.
+- 1 offer had two locations in one city (Warsaw, two streets).
+- All 862 locations had a street, including those of remote offers.
+- Each offer has one `workplaceType` (hybrid, office or remote). That confirms
+  the inference above that a listing has one work model.
+
+Where users look for a place, read on 2026-12-15 from web search summaries.
+The pages were not opened (secondary):
+- Remote boards filter by region. Himalayas lists EMEA, APAC, the Americas,
+  subregions and countries (https://himalayas.app/jobs/locations). EU Remote
+  Jobs has AMER, APAC, EMEA and Europe with countries under each
+  (https://euremotejobs.com/job-listings/). Remotive takes countries or
+  regions and says it follows the UN geographical subregions
+  (https://support.remotive.com/en/article/how-to-use-filters-9vh8i1/). We Work
+  Remotely lists the USA, Europe, the UK, EMEA and "anywhere in the world"
+  (https://weworkremotely.com/why-we-work-remotely-is-the-best-job-board-to-find-your-next-remote-job).
+- Wellfound filters by the company's headquarters, not by where a candidate
+  may live (https://help.wellfound.com/article/762-remote-job-search-filters).
+- Polish boards offer the Tri-City (Trójmiasto: Gdansk, Gdynia and Sopot) as a
+  location: pracuj.pl (https://www.pracuj.pl/praca/trojmiasto), Bulldogjob
+  (https://bulldogjob.pl/companies/jobs/s/city,trójmiasto) and RocketJobs
+  ("Trójmiasto +30 km", https://rocketjobs.pl/oferty-pracy/trojmiasto).
+- Bulldogjob offers a radius from 5 to 100 km. For pracuj.pl only the `rd`
+  parameter in its URLs was seen, and that it sets a radius is our inference.
+
 ## Employer expectations
 One source, sponsored by Grupa Pracuj (marked as product placement), so not
 independent: employers want forced specifics at posting time, niche
@@ -255,3 +284,5 @@ https://spidersweb.pl/2026/06/pracodawcy-nowoczesny-jobboard-it-widelki-ai.html
 - Traffic and market share, except company-supplied figures.
 - Whether the net or gross basis applies to the justjoin.it list prices.
 - Employer posting forms, dashboards, apply flows and mobile apps.
+- The radius options of pracuj.pl, and the remote region filters from their
+  own pages (only search summaries were read).

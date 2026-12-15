@@ -1,7 +1,7 @@
 # SEO and Google for Jobs
 
 - Scope: global
-- Last checked: 2026-12-11
+- Last checked: 2026-12-15
 
 How job pages reach candidates through Google, and what that means for our
 data and for the URLs of search and filter pages. Confidence labels are
@@ -51,6 +51,13 @@ https://developers.google.com/search/docs/appearance/structured-data/job-posting
 - Rechecked on 2026-12-14, with part of the page read only as a summary: no
   way to express hybrid work or office days was found, and no country group
   such as the EU is mentioned.
+- Rechecked on 2026-12-15 for the location properties, with the first 39,907
+  of 54,720 characters read verbatim and the rest only as a summary:
+  `addressCountry` is the one property that `jobLocation` must have, and the
+  page says to include as many other address properties as possible. Its
+  examples of `applicantLocationRequirements` use a country and a state. The
+  part that was read has nothing on a worldwide or EU-wide job, or on hybrid
+  work.
 - Everything in the markup must be visible on the job page. Google's example
   of a violation is a salary in the markup that the page does not show.
 - `validThrough` is required for a job that has an expiry date. Leave it out

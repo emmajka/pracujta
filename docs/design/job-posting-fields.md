@@ -25,10 +25,10 @@ here is a change there.
 |-------|------|
 | Title | The job title only, with no job codes, addresses, salaries or company names, as Google asks. The existing limit of 200 characters stays. Code cannot detect a job code reliably, so the form hint and the review catch it. (owner) |
 | Company name | A temporary stand-in: text typed by the employer, so postings can be tried before accounts exist. Once they exist, it comes from the employer that the signed-in member acts for, never from the request (backlog entry 49). Required at submit because Google requires the hiring organization. (owner, 2026-12-14: the stand-in and taking it from the account. proposed: the submit rule) |
-| Locations | The cities where the job has an office, 1 to 10, each with office, hybrid or both. At least one is required at submit unless the posting is remote only. Google requires a job location, except for a remote job that says where applicants may live. A city is picked from a list, never typed, and its country follows from it. Fuller addresses are open. (owner: the cap of 10. owner, 2026-12-14: the choice per city and the list. proposed: the rest) |
-| Work model | Remote, hybrid and office. Office and hybrid are chosen per city, and any remote area makes the posting remote, so the employer enters no separate list. Each is an option the candidate may choose. Remote means the employee may work 100% remotely. At least one city or remote area is required at submit. (owner: several allowed. owner, 2026-12-14: per city. proposed: the rest) |
-| Hybrid attendance | Per hybrid city, required at submit: a number of office days, or a range such as 1 to 2, and a period, week or month, or "to be agreed". Both ends of a range stay within 1 to 4 days a week or 1 to 16 a month, and the maximum is above the minimum. Search normalizes to a weekly equivalent, so 2 per month is half a day a week. "To be agreed" is shown but not searchable. (owner: the idea. owner, 2026-12-14: per city and ranges. proposed: the rest) |
-| Remote areas | Where the applicant may live while working remotely: countries, country groups such as the EU, or worldwide, which stands alone. Up to 50 entries. A group is kept as picked, so the page says "EU", and is expanded to countries when sent to search and Google. There are no exclusions: the form can start from a group's countries and let the employer untick some. (owner: the idea. owner, 2026-12-14: groups kept as picked, no exclusions, the limit of 50. proposed: the rest) |
+| Locations | The sites where the job has an office or hybrid work, up to 10, where a site is a city with an optional street address. Each site has one or more work options: office, hybrid or office access. Several offices in one city are allowed, with different street addresses. At least one site or remote area is required at submit. Google requires a job location, except for a remote job that says where applicants may live. A city is picked from a list, never typed, and its country follows from it. The street address is optional text of up to 200 characters on one line, and the city is always public, so an employer may leave the address out. Storage and codes: `locations.md`. (owner: the cap of 10. owner, 2026-12-14: the choice per city and the list. owner, 2026-12-15: several offices in one city. proposed: the street address and the rest) |
+| Work model | Remote, hybrid and office, and a trial value, office access: a voluntary office for a remote job (`locations.md`). Office, hybrid and office access are chosen per site, and any remote area makes the posting remote, so the employer enters no separate list. Each is an option the candidate may choose. Remote means the employee may work 100% remotely. Office access needs a remote area. At least one site or remote area is required at submit. (owner: several allowed. owner, 2026-12-14: per city. proposed: office access and the rest) |
+| Hybrid attendance | Per hybrid site: a number of office days, or a range such as 1 to 2, and a period, week or month, or "to be agreed". The form makes the employer pick one of them. The API cannot tell a chosen "to be agreed" from a blank, so it accepts a hybrid site without days at submit. Both ends of a range stay within 1 to 4 days a week or 1 to 16 a month, and the maximum is above the minimum. Search normalizes to a weekly equivalent, so 2 per month is half a day a week. "To be agreed" is shown but not searchable. Empty days mean "to be agreed", with no separate type. (owner: the idea. owner, 2026-12-14: per city, ranges and no type. proposed: the rest) |
+| Remote areas | Where the applicant may live while working remotely: countries, groups such as the EU or Europe, proposed ones such as EMEA (with no member list yet), or worldwide, the group of all countries, which stands alone. Up to 50 entries. A group is kept as picked, so the page says "EU", and is expanded to countries when sent to search and Google. There are no exclusions: the form can start from a group's countries and let the employer untick some. (owner: the idea. owner, 2026-12-14: groups kept as picked, no exclusions, the limit of 50. proposed: the rest) |
 | Contract options | One or more, and at least one is required at submit. Each has a contract type and its own pay, so a candidate sees every pay on the card. (owner) |
 | Pay | Required at submit for every contract option. The minimum is mandatory and the maximum is optional. The employer enters the currency and the period (hour, day, week, month or year). Gross or net defaults from the contract type (gross for UoP, net plus VAT for B2B) and is asked for the other types. (owner: mandatory, the minimum, the period entered by the employer. proposed: the rest) |
 | Seniority | Exactly one of five levels, required at submit: intern, junior, mid, senior, lead or manager. A posting is for one role at one level, and an employer who hires at several levels posts separately. This keeps search and filters clear and stops merged "junior to principal" postings that would reduce the number of postings. justjoin.it also stores one level per offer, and pracuj.pl allows several (`../research/market.md`). (owner) |
@@ -97,8 +97,7 @@ per domain or country, or carry extra data such as a Google mapping.
 | Seniority levels | table | Domain fields are data (`../vision.md`). Medicine may use other names. |
 | Skills | table | Large and growing, with aliases and counts for search facets. |
 | Categories and domains | table | Named as data in `../vision.md`. |
-| Areas | table | Countries, seeded from ISO 3166, groups with an official member list such as the EU, and the world, with translated names. A second table holds each group's members. |
-| Cities | table | Seeded from GeoNames, with translated names. |
+| Locations | table | Countries, groups such as the EU and the world, regions and cities, with translated names. A second table holds each group's members. Sources and codes: `locations.md`. |
 
 - Not PostgreSQL enums: the PostgreSQL documentation says existing values
   cannot be removed from an enum or reordered without recreating the type, and
@@ -148,6 +147,12 @@ per domain or country, or carry extra data such as a Google mapping.
   require the office of a given city for their own reasons. This replaces
   the earlier proposal that the work model belongs to the posting, not to a
   location. (owner, 2026-12-14)
+- One city may have several offices, such as one on A Street and one on B
+  Street in Warsaw, each a site of its own. In a sample of the 500 newest
+  offers at justjoin.it, 1 listed two sites in one city, so it looks rare,
+  though the sample is not random (`../research/market.md`). Search by city
+  does not change, because it matches the city and not the street. (owner,
+  2026-12-15)
 - One city may offer both office and hybrid. It means there is an office, the
   candidate may come every day, and only the hybrid days are required. It
   also lets the posting be found by people who want office work. (owner,
@@ -162,32 +167,42 @@ per domain or country, or carry extra data such as a Google mapping.
 The create request, when the API takes these fields (proposed):
 ```json
 "locations": [
-  {"cityId": 123, "workModels": ["office", "hybrid"],
-   "hybridAttendance": {"type": "schedule", "minDays": 1, "maxDays": 2,
-                        "period": "week"}}
-],
-"remoteAreas": ["PL", "RO"]
+  {"code": "gn-9002", "workModel": "office", "streetAddress": "A Street 1"},
+  {"code": "gn-9002", "workModel": "hybrid", "streetAddress": "B Street 2",
+   "hybridAttendance": {"minDays": 1, "maxDays": 2, "period": "week"}},
+  {"code": "PL", "workModel": "remote"},
+  {"code": "RO", "workModel": "remote"}
+]
 ```
-The city ID is a placeholder. `maxDays` is left out when the employer gives
-one number.
+The codes are placeholders (`locations.md`). One entry is one work option, so
+an office and hybrid work at one address are two entries. `maxDays` is left
+out when the employer gives one number, and `hybridAttendance` is left out
+or empty for "to be agreed".
 
-## Cities and country groups
-- A city is identified by its GeoNames ID, which makes GeoNames our city
-  list. (owner, 2026-12-14)
+## Cities and groups
+- A city is identified by its GeoNames ID with the prefix `gn-`, which makes
+  GeoNames our city list. (owner, 2026-12-14. proposed: the prefix)
 - GeoNames data is under CC BY 4.0: commercial use is allowed and it asks for
   credit. Its city files are cut by population, from over 500 to over 15,000,
-  and a separate file has names by language. Read on 2026-12-14:
+  or by administrative seat, and a separate file has names by language. Read
+  on 2026-12-14:
   https://download.geonames.org/export/dump/readme.txt and
   https://www.geonames.org/export/.
-- A country group needs an official member list, such as the EU or the EEA.
-  "Europe" is too vague. (proposed)
-- The domain checks only that a city ID and an area code are well formed.
-  The use case checks that they exist (see "Implementation notes").
+- A group has a published list of members, such as the EU or the EEA. Boards
+  also offer Europe, EMEA and APAC for remote jobs, so continents and
+  subregions come from CLDR, and EMEA and APAC would be our own groups. A
+  group may also hold cities, such as the Tri-City (Trójmiasto), which boards
+  offer as a location (`../research/market.md`, `locations.md`). (proposed)
+- The domain checks only that a location code is present and at most 32
+  characters. The use case checks that it exists (see "Implementation
+  notes"). (proposed: the 32 is a guess)
 
 ## The add posting form (proposed)
-- One card per city, with two checkboxes: "Office, every working day" and
-  "Hybrid". Ticking hybrid shows the days, one number or a range, or "to be
-  agreed".
+- One card per site, a city with an optional street address, with two
+  checkboxes: "Office, every working day" and "Hybrid". Ticking hybrid shows
+  the days, one number or a range, or "to be agreed". An "add another
+  address" action adds a card for the same city. Each ticked box becomes one
+  entry of the request, so a card with both boxes sends two.
 - Remote is a separate list, where the employer picks countries, groups such
   as the EU, or "Worldwide".
 - No work model or area is ticked in advance.
@@ -221,7 +236,7 @@ in the markup to be visible on the page (`../research/seo.md`).
 |------|--------|
 | Title | `title` |
 | Company name | `hiringOrganization` |
-| Locations | one `jobLocation` entry per city. No way to express hybrid work or office days was found, so only the page text carries them. |
+| Locations | one `jobLocation` entry per office or hybrid site, with `addressCountry` from the city's country code, which Google requires. No way to express hybrid work or office days was found, so only the page text carries them. |
 | Remote | Any posting with a remote area carries `jobLocationType` `TELECOMMUTE`, with `applicantLocationRequirements` as a list of countries, groups expanded, and keeps its `jobLocation` entries when it also has cities. Google's examples allow both. Hybrid alone and office alone never carry it. The description must also say that the job can be 100% remote and where applicants may live. Worldwide has no documented form (open question 7). |
 | Pay | `baseSalary`, one per posting, taken from the first contract option shown on the page. The conversion to `HOUR`, `DAY`, `WEEK`, `MONTH` or `YEAR` is open. A computed figure never goes into the markup, because Google asks for the employer's actual figure. |
 | Contract type and work time | `employmentType`, several values allowed. Work time gives `FULL_TIME` or `PART_TIME`. The contract type adds its own value: B2B is `CONTRACTOR`, an internship is `INTERN`, and UoP adds nothing. Mandate and specific-task contracts map to `CONTRACTOR`, not verified. |
@@ -240,17 +255,9 @@ in the markup to be visible on the page (`../research/seo.md`).
 - The new columns are nullable, because a draft may be incomplete and the old
   app version must keep working during a rollout (`api/CLAUDE.md`).
 
-Storage of locations and remote areas. Work models are not stored: they follow
-from these rows.
-
-| Table | Holds | Rules |
-|-------|-------|-------|
-| `job_posting_locations` | posting, city, position, `office`, `hybrid`, hybrid kind, minimum and maximum days, period | One row per city. At least one of `office` and `hybrid`. The hybrid columns are empty unless `hybrid`. |
-| `job_posting_remote_areas` | posting, area code, position | One row per area. |
-
-The reference tables are cities, areas (a country, a group or the world) and
-the members of each group. Both new tables also have `created_at` and
-`updated_at` (`api/CLAUDE.md`).
+Storage of locations: one row per work option, in `job_posting_locations`.
+Work models are not stored: they follow from the rows. The tables, the codes
+and the rules that the database leaves to the domain are in `locations.md`.
 
 ## Not now
 - The posting's own language, and translated versions of a posting. See
@@ -276,23 +283,30 @@ the members of each group. Both new tables also have `created_at` and
 3. Whether the law allows a one-sided pay range (backlog entry 21).
 4. The format of the description and how an employer edits it.
 5. Whether extra locations are priced, as an add-on (backlog entry 36 and
-   epic question 18).
+   epic question 18), and whether a second office in the same city counts as
+   an extra location.
 6. The default language for label fallback, and who reviews the labels.
 7. Whether Google accepts a country group such as the EU expanded to
    countries, and how a worldwide posting can be expressed. With no city it
    has neither a job location nor a country, and we know of no valid markup
-   for it.
+   for it. Worldwide is the group of all countries, so expanding it is
+   possible, but the guidance for it was not found on Google's page.
 8. Whether a new contract type needs code for its pay basis handling, and the
    conversion of pay to Google's units.
 9. The skills list: who curates it, and how an employer suggests a missing
    skill.
 10. Which GeoNames city file and which countries to load first, and where the
-    credit to GeoNames appears.
+    credit to GeoNames appears. Tracked in backlog entry 51.
 11. How a range of office days is normalized for search.
+12. Whether a region may be a remote area. Google's examples use a state, and
+    nothing was found for a Polish voivodeship.
+13. Whether employers use office access, and whether it stays
+    (`locations.md`, "Office access (trial)").
 
 ## Related
 Backlog entries 1, 26, 42, 45, 47 and 50, `../research/seo.md`,
 `../research/market.md`, `job-posting-storage.md`, `job-posting-api.md`,
-`search-service-contract.md`, `../ideas/pay-calculator.md`,
+`search-service-contract.md`, `locations.md`,
+`../ideas/pay-calculator.md`,
 `../ideas/posting-language-and-translations.md`,
 `../ideas/working-hours.md`.

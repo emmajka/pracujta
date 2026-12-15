@@ -72,6 +72,9 @@ their folder does not say it.
 - `design/job-posting-fields.md`: the fields of a posting, the rules for
   locations, pay, work model and skills, which option lists are code or
   data, and how it all maps to Google's markup. In progress.
+- `design/locations.md`: how places are stored (cities, regions, countries
+  and groups), the codes, where the data comes from, and what the database
+  and the domain each check. In progress.
 - `design/job-posting-api.md`: the endpoints of a posting from create to
   submit, why submit is a POST, and where validation and atomicity apply. Not
   built, proposals only.

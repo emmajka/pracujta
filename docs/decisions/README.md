@@ -58,3 +58,4 @@ easily reversible choices.
 | [0008](0008-defer-database-transactions.md) | Defer database transactions | superseded by 0010 | api |
 | [0009](0009-test-database-adapters-against-a-real-postgresql.md) | Test database adapters against a real PostgreSQL | accepted | api |
 | [0010](0010-run-transactions-through-the-context-again.md) | Run transactions through the context again | accepted | api |
+| [0011](0011-model-places-as-one-locations-table.md) | Model places as one locations table | accepted | api/jobs |
