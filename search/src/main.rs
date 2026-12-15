@@ -1,4 +1,4 @@
-use pracujta_search::text::{Term, TextQuery};
+use pracujta_search::query::text::{Term, TextQuery};
 
 fn main() {
     let q = TextQuery {
