@@ -631,6 +631,52 @@ that is in use. To decide:
   whether membership needs dates.
 Source: locations discussion 2026-12-15.
 
+### 54. Chips as typed terms: syntax and kinds (`decide`)
+Proposed in `ideas/search-chips-as-typed-terms.md` and
+`design/search-query-syntax.md`. A chip is written `kind:value` inside the
+text, so order and operators survive and a page URL restores the chips.
+Today `skill:java` parses as one plain word. To decide:
+- The kinds at launch and the index field of each.
+- Whether a typed value that no suggestion offered is accepted.
+- How an id with spaces or quotes is written, and how a chip is excluded.
+- Whether the parser knows the kinds, or the query builder does.
+Related: 39 and 55.
+Source: search discussion 2026-12-15.
+
+### 55. Apply the search session's contract proposals (`decide`)
+`design/search-service-contract.md` still describes `PUT` and `DELETE`
+indexing. The owner decided that the search service is read-only, queries the
+engine and has two endpoints, `POST /v1/search` and `GET /v1/suggest`, and
+that the API writes the index. The proposed edits are to be collected in
+`search/docs/contract-proposals.md` (not written yet): the boundary, the query
+and suggest shapes, the text grammar wording
+(`design/search-query-syntax.md`), the error body and codes, and the document
+fields. The method is argued in `research/search-request-method.md`. The
+contract is the owner's file, so the sessions in `api/` and `search/` propose
+and do not edit. Related: 44, 45 and 54.
+Source: search discussion 2026-12-15.
+
+### 56. Search service HTTP layer: next steps (`build`)
+`search/` has `POST /v1/search`, which takes plain text, parses it, prints the
+result and answers 200. It binds port 8080 in code, the same default as the
+API. Next, in separate commits:
+- A JSON request, `{ "text": ... }`, and a typed response.
+- An error type that maps to the contract's machine-readable codes. axum's own
+  rejections are plain text, so the JSON extractor needs wrapping.
+- Settings from the environment, graceful shutdown, logging and a deadline per
+  request.
+A new crate such as `thiserror` or `tower-http` needs the owner's approval.
+`serde` and axum's `json` feature are unused until the JSON step. Related: 44
+and 55.
+Source: search discussion 2026-12-15.
+
+### 57. Search tooling left out for now (`decide`)
+Not set up, so not forgotten: a dependency audit (`cargo deny` or
+`cargo audit`, which needs an install), CI (entry 11), coverage, benchmarks
+kept as code (the numbers in `research/rust-http-stack.md` came from throwaway
+programs) and a clippy rule against `println!` once logging exists.
+Source: search discussion 2026-12-15.
+
 ## Done
 
 ### 1. Request fields are accepted but dropped (`decide`)

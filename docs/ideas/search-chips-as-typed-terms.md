@@ -1,0 +1,38 @@
+# Search chips as typed terms in the text
+
+- Status: idea
+- Date: 2026-12-15
+- Scope: global
+
+The owner wants chips in the search box. Typing `jav` suggests `skill: Java`,
+and choosing it turns the typed part into a chip. Operators could be offered
+the same way. The question is what the search service receives for a chip.
+
+The idea: a chip is a typed term inside the text, written `kind:value`, such
+as `skill:java OR skill:scala place:berlin`. The page draws it as a chip and
+turns a chip back into that text.
+- Order and operators survive, so `OR` and `NOT` work between chips as they
+  do between words (`design/search-query-syntax.md`).
+- The request keeps one `text` field. A shared page URL restores the chips
+  from its keyword parameter.
+- A chip is an exact match on its kind's field. A plain word is a text match,
+  so it can also hit titles, descriptions and other word forms. This is our
+  reasoning, not measured.
+- Operator chips (`AND`, `OR`, `NOT`) stay in the page. It offers them
+  locally and inserts the word, so `/v1/suggest` returns data only.
+- Without parentheses the grouping is invisible. The page could outline an
+  `OR` group.
+
+The alternative is one request field per chip kind. It loses the order, so
+`NOT` before a chip and `OR` between kinds cannot be said. Fields stay right
+for inputs that are not in the text box, such as a pay range.
+
+Open questions:
+- Which kinds exist at launch (skill, position, company, place?), and which
+  index field each one maps to.
+- Whether a typed `skill:rust` that no suggestion offered is accepted.
+- How an id with spaces or quotes is written, such as `skill:"..."`.
+- Whether two chips of one kind default to OR, as the filters do (entry 39).
+- How to exclude a chip: `NOT` before it, since `-` is part of the word.
+
+Related: `search-box-query-parsing.md`, backlog entry 54.

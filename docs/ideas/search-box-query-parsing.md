@@ -30,5 +30,6 @@ Open questions:
   engine (backlog entry 38)?
 - Is the filter an OR within one field by default, and how is the choice shown?
 
-Related: backlog entry 39 for the query rules, and no web component exists
+Related: backlog entry 39 for the query rules, `search-chips-as-typed-terms.md`
+for chips written as typed terms in the text, and no web component exists
 yet.
