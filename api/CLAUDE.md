@@ -159,22 +159,18 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 
 ## Migrations
 - Migrations are plain SQL files in `internal/<module>/migrations/`, owned
-  by that module. No Go migrations. Forward-only: no `-- +goose Down`.
-- Create one with `make migration name=<snake_case_name>` from `api/`. It
-  adds the next five-digit number and the `-- +goose Up` line. Never
-  renumber a migration that has been applied.
-- goose applies them as a separate step, never from application code. Locally
-  the `migrate-<module>` compose service runs it.
-- Never run `goose down`. Without a Down section it marks the migration as
-  pending without undoing it. Fix mistakes with a new migration.
-- A migration must work with the previous app version, because old and new
-  code run side by side during a rollout. Drop old columns in a later release.
+  by that module, applied by goose and never from application code.
+  Forward-only: no `-- +goose Down`.
+- Create one with `make migration name=<snake_case_name>` from `api/`. Never
+  edit or renumber an applied migration, and never run `goose down`. Fix a
+  mistake with a new migration.
+- A migration must work with the previous app version. Drop old columns in a
+  later release.
 - A new table has `created_at timestamptz NOT NULL DEFAULT now()` and a
   nullable `updated_at timestamptz` with no default and no trigger. Only the
   application sets `updated_at` (owner).
-- A module's version table is `public.goose_<module>_version`. The module's
-  first migration creates the module's schema.
-- Operating instructions: `README.md`.
+- A module's first migration creates its schema. Commands and details are in
+  `README.md`.
 
 ## Configuration
 - Settings that differ per deploy, and all secrets, come from environment

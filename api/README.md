@@ -125,12 +125,10 @@ docker compose up -d
    value to `goose_<module>_version`.
 
 ### Rules
-- Never run `goose down`. Migrations have no Down block, so goose marks the
-  migration as pending without undoing it. The next `up` then fails because
-  the objects already exist.
-- Never edit or renumber a migration that has been applied. Write a new one.
-- A migration must work with the previous app version, because old and new
-  code run side by side during a rollout. Drop old columns in a later release.
+The rules for writing migrations are in `CLAUDE.md`. Also good to know:
+- `CLAUDE.md` forbids `goose down` because migrations have no Down block, so
+  goose marks the migration as pending without undoing it. The next `up` then
+  fails because the objects already exist.
 - If two branches add the same number, goose stops with `duplicate version`.
   If a lower number is merged after a higher one was applied, goose stops
   with `missing migrations`. Renumber the unapplied file in both cases.
