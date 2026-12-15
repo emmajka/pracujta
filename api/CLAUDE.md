@@ -9,8 +9,7 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 
 ## Module rules (per 0001)
 - A module exposes a small public interface.
-- Never import another module's internals, and never read or write another
-  module's tables.
+- Never read or write another module's tables.
 - Each module owns its tables and migrations, in its own Postgres schema.
 - Cross-module effects go through interfaces or events.
 
@@ -72,9 +71,8 @@ Before writing or changing a handler, a route or middleware, read
 
 ## Shared code
 - `internal/platform/<function>`: technical infrastructure only, such as the
-  database, logging and the HTTP server. No business rules. It never
-  imports a module. Name packages by what they do, never `util`, `common`
-  or `helpers`.
+  database, logging and the HTTP server. No business rules. Name packages by
+  what they do, never `util`, `common` or `helpers`.
 - Shared domain values: none until a second module truly needs the same one.
   Creating one needs the owner's approval. Keep it tiny and free of I/O.
 - Never share another module's data through a shared package. The consuming
@@ -93,11 +91,8 @@ Before writing or changing a handler, a route or middleware, read
   Tables have no ID default. Each entity has its own ID type, such as
   `domain.JobPostingID`. The UUID never leaves the backend.
 - A resource that is shown outside the backend also has a `public_id` (per
-  0005): 10 random characters of lowercase Crockford base32, generated through
-  `platform/publicid`. It is `UNIQUE`, never changes and is the `id` in API
-  responses. The database does not check its format. On a collision the repo
-  returns `out.ErrPublicIDTaken`, and the use case retries with new IDs, up
-  to 5 attempts.
+  0005), generated through `platform/publicid`. Its doc comment holds the
+  format, the collision handling and the reasons.
 - Safety check for public IDs: this is system-critical code. When a change
   touches a `public_id` column or constraint, a table that has one (such as
   `jobs.job_postings`), or anything that creates, stores, parses or exposes
@@ -160,8 +155,7 @@ Before writing or changing a handler, a route or middleware, read
   request.
 - Every outbound call has its own timeout. Never use `http.DefaultClient`.
 - Timeout values are constants in code, in `platform/httpserver` and
-  `platform/pg`. `writeTimeout` must stay above `readTimeout` plus the
-  request deadline, and `statementTimeout` above the request deadline.
+  `platform/pg`. Their doc comments say which must stay above which.
 
 ## Naming
 - Name a dependency (a struct field, constructor parameter or wiring
