@@ -27,48 +27,22 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   `domain` and `platform`.
 - A port needed by several use cases is defined once. Do not add a port
   before it is needed.
-- Errors live in `domain` by default. Driven adapters translate outside
-  errors (such as a database's "no rows") into domain errors, and driving
-  adapters map domain errors to responses. An error that exists only for a
-  port's contract may live in that port's package. This should be rare.
-- One exception to the rule above: `errs.ErrUnavailable`, in `platform/errs`,
-  says a dependency could not be reached. It is technical and cross-cutting,
-  so every module shares it. A driven adapter or platform helper returns
-  `errs.Unavailable(reason, err)` only when the connection failed and so
-  nothing was changed. A call that timed out after the request was sent may
-  have changed something and never carries it. The handler checks it with
-  `errors.Is`.
-- `errs.Unavailable` prints only the reason, so the reason must be safe to
-  log: no user, database name, password, URL or token. The cause stays in the
-  chain for `errors.Is`, `errors.As` and a debugger, and is never printed.
-  Any other failure stays a plain wrapped error. The repo does not log. A repo
-  passes every database error through `pg.WrapError`, which marks a failed
-  connection as unavailable.
-- `platform/errs` is only for technical errors that two or more modules
-  share, one file per error. A module's own business errors stay in its
-  `domain`.
-- `cmd/server` builds each database pool with `pg.NewPool` and passes it to
-  the module's public face. A module never builds infrastructure itself. A
-  second module that needs its own pool gets its own, built the same way.
-- A use case that needs several writes to succeed or fail together runs them
-  in `out.TxProvider.InTx` (per 0010). Repos take part when they get their
-  connection from `pg.DB.Executor(ctx)` and are called with the `ctx`
-  that the callback gets. A nested `InTx` fails with `pg.ErrNestedTx`.
-- Nothing uses a transaction yet: repos use the pool directly. The design is
-  in `docs/design/transactions.md`.
+- Errors live in `domain` by default, and adapters translate them. Return
+  `errs.Unavailable` only when a connection failed, so nothing changed, with
+  a reason that is safe to log. Before adding, translating or wrapping an
+  error, read `api/docs/errors.md`.
+- `cmd/server` builds each module's database pool with `pg.NewPool` and
+  passes it to the module's public face. A module never builds
+  infrastructure itself.
+- Several writes that must succeed or fail together run in
+  `out.TxProvider.InTx` (per 0010). Read `docs/design/transactions.md` first.
 - SQL statements carry as little logic as possible (owner): no `NULLIF`,
   `CASE` or similar. The application decides what to store, `NULL` included.
 - Thin modules may stay flat (a single `app` package) and split into the
   structure above when their logic grows.
-- Adapters are grouped by direction. Driving adapters (such as `rest`)
-  live in `adapter/in` and call inbound ports. Driven adapters (such as
-  `postgres` or `email`) live in `adapter/out` and implement outbound
-  ports. One package per technology and direction. Never name a package
-  `http`, because it clashes with `net/http`.
-- Inbound port interfaces end with `UseCase`, such as
-  `CreateJobPostingUseCase`, in a file ending `_usecase.go`. Their
-  implementations in `usecase` do not repeat the suffix. Outbound ports are
-  named for what they do. Storage ports end with `Repo`.
+- Driving adapters (such as `rest`) live in `adapter/in`, driven ones (such
+  as `postgres`) in `adapter/out`. One package per technology and direction.
+  Never name a package `http`, because it clashes with `net/http`.
 - A module keeps its layers under its own `internal/` folder. The package
   above it is the module's public face. The compiler then blocks imports of
   one module's layers by another module.
@@ -198,6 +172,10 @@ Before writing or changing a handler, a route or middleware, read
   `uuidGen out.UUIDGenerator`. Any other abbreviation needs the owner's
   approval.
 - Receivers stay short, as Go convention says (`h`, `u`).
+- Inbound port interfaces end with `UseCase`, such as
+  `CreateJobPostingUseCase`, in a file ending `_usecase.go`, and their
+  implementations drop the suffix. Storage ports end with `Repo`. Other
+  outbound ports are named for what they do.
 
 ## Code documentation
 - The default is no comment. Add one only when a reader could not learn the

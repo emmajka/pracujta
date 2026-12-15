@@ -99,3 +99,5 @@ their folder does not say it.
   integration tests.
 - `../api/docs/http.md`: how to write handlers, routes and middleware in
   `api/`, and which status code each error returns.
+- `../api/docs/errors.md`: where errors live in `api/`, how they cross
+  layers, and when to return `errs.Unavailable`.
