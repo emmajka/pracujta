@@ -101,3 +101,5 @@ their folder does not say it.
   `api/`, and which status code each error returns.
 - `../api/docs/errors.md`: where errors live in `api/`, how they cross
   layers, and when to return `errs.Unavailable`.
+- `../api/docs/comments.md`: the two exceptions to the comment rules in
+  `api/`: decision-critical code and test markers.

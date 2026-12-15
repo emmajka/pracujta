@@ -426,6 +426,12 @@ Review it for three things:
 Decide per section what moves, one concern per change. Rules that must never
 break are advice in a `CLAUDE.md`. Entry 19 covers checks that enforce some of
 them.
+Progress on 2026-12-15: all three reviews are done, and the file has 209
+lines. Guides moved to `api/docs/http.md`, `errors.md` and `comments.md`, and
+procedures to "Add a module" and "Add a setting" in `api/README.md`. What is
+left is mostly rules with no clear trigger. Next: check whether handler and
+error work follows the new guides, and drop rules as checks from entry 19
+replace them.
 Source: documentation review 2026-12-11.
 
 ### 42. Visibility in Poland without Google's job panel (`decide`)

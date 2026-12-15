@@ -177,12 +177,8 @@ Before writing or changing a handler, a route or middleware, read
 - Never claim behavior the code does not have yet, planned features included.
 - A comment is at most 2 lines of at most 80 characters, in plain words. A
   doc comment starts with the name of the thing it describes.
-- Exception: decision-critical code, such as an ID format or a security
-  choice, may carry a longer doc comment on its main type. It gives the
-  rationale and the rejected alternatives. Lines stay within 80 characters.
-  The owner decides what counts as decision-critical.
-- Exception: in tests, keep the `// Given`, `// When` and `// Then` markers
-  (see `api/docs/testing.md`). They show structure and explain nothing.
+- Two exceptions, for decision-critical code and for test markers, are in
+  `api/docs/comments.md`.
 - When a change touches a commented element, update or delete its comment.
 - Before saying work is done, re-read every comment you added or changed.
   Delete each one that a new teammate would not miss.
