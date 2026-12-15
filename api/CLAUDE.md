@@ -123,14 +123,10 @@ Before writing or changing a handler, a route or middleware, read
 ## Configuration
 - Settings that differ per deploy, and all secrets, come from environment
   variables. Behavior constants (timeouts, limits, routes) stay in code.
-- Only `cmd/server` reads the environment, in `cmd/server/config.go`, with
-  `caarlos0/env` struct tags. Modules and platform packages never read it.
-  They receive plain values from `cmd/server`.
-- A new variable goes into the config struct and into `.env.example`. A
-  required one uses `required,notEmpty`. An optional one has an `envDefault`.
-- Never commit real values. `.env` is git-ignored and `.env.example` holds
-  placeholders. The server does not load `.env`, so set the variables in the
-  shell or the IDE run configuration.
+- Only `cmd/server` reads the environment, in `cmd/server/config.go`.
+  Modules and platform packages receive plain values from it.
+- Never commit real values. `.env` is git-ignored, and `.env.example` holds
+  placeholders. To add a setting, follow "Add a setting" in `README.md`.
 
 ## Logging
 - Log with the `slog` package functions, such as `slog.InfoContext(ctx, ...)`.

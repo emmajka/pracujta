@@ -30,10 +30,22 @@ Run the commands from `api/`.
    DATABASE_URL=postgres://pracujta:pracujta@127.0.0.1:5432/pracujta?sslmode=disable
    ```
 3. Start the server. Stop it with Ctrl+C. The server does not read `.env`
-   itself, so `make run` loads it into the environment first.
+   itself, so `make run` loads it into the environment first. To start it
+   from an IDE, set the variables in the IDE's run configuration.
    ```bash
    make run
    ```
+
+## Add a setting
+Settings that differ per deploy, and all secrets, come from environment
+variables. The rules are in `CLAUDE.md`.
+1. Add a field to the config struct in `cmd/server/config.go`, with a
+   `caarlos0/env` struct tag. A required one uses `required,notEmpty`. An
+   optional one has an `envDefault`.
+2. Add the variable to `.env.example` with a placeholder and a comment, like
+   the others.
+3. Pass the value from `cmd/server` to the module or platform package that
+   needs it.
 
 ## Commands
 Run them from `api/`.
