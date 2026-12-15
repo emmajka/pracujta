@@ -413,9 +413,9 @@ reconciliation is needed. Needs the real latency numbers from entry 38.
 Source: search discussion 2026-12-10.
 
 ### 41. Trim `api/CLAUDE.md` below 200 lines (`decide`)
-`api/CLAUDE.md` has 265 lines, above the 200-line target in
+`api/CLAUDE.md` had 277 lines on 2026-12-15, above the 200-line target in
 `research/agent-instructions.md`. Longer files reduce how well the rules are
-followed. The largest sections are Structure (58 lines) and HTTP (35).
+followed. The largest sections were Structure (63 lines) and HTTP (36).
 Review it for three things:
 - Sections that are guides, not rules. They would move to `api/docs/`, named
   in one line, per the placement rule in `docs/README.md`.

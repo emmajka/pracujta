@@ -190,15 +190,13 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 
 ## Logging
 - Log with the `slog` package functions, such as `slog.InfoContext(ctx, ...)`.
-  Use the `Context` variant when a context is available. Never use the `log`
-  package.
+  Never use the `log` package.
 - `cmd/server` builds the logger from `LOG_LEVEL` and `LOG_FORMAT` and sets
   it as the default once. Do not pass a logger around or store one in a
   struct or a context.
-- A message is a constant string. Details go into attributes with camelCase
-  keys, such as `"error", err`.
-- The key for an error is always `"error"`. Keys must be listed under
-  `allowed-keys` in `.golangci.yml`. Add a new key there only on purpose.
+- sloglint in `.golangci.yml` checks the `Context` variants, constant
+  messages and camelCase keys. An error's key is `"error"`. Add a key to
+  `allowed-keys` only on purpose.
 - Never log personal data, credentials or connection strings. Candidate data
   is personal data under GDPR.
 - Never log the `Detail` of a database error (`pgconn.PgError.Detail`). It
@@ -268,10 +266,5 @@ integration tests.
 
 ## Conventions
 - Before saying work is done, run `make check` from `api/`, and show the
-  output. It runs `go build ./...`, `go vet -tags integration ./...`,
-  `golangci-lint run` and `go test -race -shuffle=on ./...`. It compiles and
-  lints the integration tests but does not run them.
-- Put a blank line before `return` and before branch statements (`break`,
-  `continue`, `goto`, `fallthrough`), unless the statement is alone in its
-  block. The `nlreturn` linter checks this.
+  output. It compiles and lints the integration tests but does not run them.
 - Do not document commands that do not exist yet. Add them when they exist.
