@@ -9,6 +9,7 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 
 ## Module rules (per 0001)
 - A module exposes a small public interface.
+- Before adding a module, follow "Add a module" in `README.md`.
 - Each module owns its tables and migrations, in its own Postgres schema.
   Never read or write another module's tables.
 - Cross-module effects go through interfaces or events. A module that needs
@@ -51,8 +52,7 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - A module owns its handlers. `cmd/server` owns the paths: it creates the
   router, registers each handler under its method and path, and wires the
   modules together.
-- depguard in `.golangci.yml` checks the layer rules above in non-test
-  files. A new module adds its paths to the `layer-` rules there.
+- depguard in `.golangci.yml` checks the layer rules above in non-test files.
 
 ## HTTP (per 0004)
 Before writing or changing a handler, a route or middleware, read
@@ -118,8 +118,7 @@ Before writing or changing a handler, a route or middleware, read
 - A new table has `created_at timestamptz NOT NULL DEFAULT now()` and a
   nullable `updated_at timestamptz` with no default and no trigger. Only the
   application sets `updated_at` (owner).
-- A module's first migration creates its schema. Commands and details are in
-  `README.md`.
+- Commands and details are in `README.md`.
 
 ## Configuration
 - Settings that differ per deploy, and all secrets, come from environment
@@ -203,7 +202,7 @@ integration tests.
   integration tests after a change to a repo, a migration, `platform/pg` or a
   module's wiring.
 - Never edit the generated mocks. After a port changes, regenerate them with
-  `make mocks`. A new module adds one entry to `.mockery.yml`.
+  `make mocks`.
 - A plan that adds a struct with methods says how it is tested. A plan for a
   change lists the test cases per unit and the existing tests it found, for
   the owner to approve.

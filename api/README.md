@@ -117,13 +117,6 @@ docker compose down -v
 docker compose up -d
 ```
 
-### Add migrations for a new module
-1. Create `internal/<module>/migrations/`. Start its first migration with
-   `CREATE SCHEMA <module>;`.
-2. Copy the `migrate-jobs` service in `docker-compose.yml` as
-   `migrate-<module>`. Change the migrations volume, and change the `-table`
-   value to `goose_<module>_version`.
-
 ### Rules
 The rules for writing migrations are in `CLAUDE.md`. Also good to know:
 - Per 0013, migrations have no Down block, so `goose down` marks the
@@ -134,3 +127,26 @@ The rules for writing migrations are in `CLAUDE.md`. Also good to know:
   with `missing migrations`. Renumber the unapplied file in both cases.
 - Each migration runs in a transaction. A migration that must run outside
   one, such as `CREATE INDEX CONCURRENTLY`, needs `-- +goose NO TRANSACTION`.
+
+## Add a module
+Run the steps from `api/`. The rules for modules and layers are in
+`CLAUDE.md` (per 0001 and 0012).
+1. Create `internal/<module>/` for the module's public face, and its layers
+   under `internal/<module>/internal/`: `domain`, `port/in`, `port/out`,
+   `app/usecase` and `adapter`. A thin module may start as one `app` package.
+2. Create `internal/<module>/migrations/`. Start its first migration with
+   `CREATE SCHEMA <module>;`.
+3. Copy the `migrate-jobs` service in `docker-compose.yml` as
+   `migrate-<module>`. Change the migrations volume, and change the `-table`
+   value to `goose_<module>_version`.
+4. In `cmd/server`, build the module's pool with `pg.NewPool`, pass it to the
+   module's public face, and register its handlers in `routes.go` under a
+   top-level path segment of its own.
+5. Add the module's `port` package to `.mockery.yml`, like the `jobs` entry,
+   and run `make mocks`.
+6. In the depguard rules of `.golangci.yml`, add the module's `domain` to
+   `layer-port`, its `port/in`, `port/out` and `domain` to `layer-usecase`,
+   and its `app/` to the deny list of `layer-adapter`.
+7. A package with database tests calls `pgtest.Run` from its `TestMain`, with
+   the module's migrations directory.
+8. Run `make check`.
