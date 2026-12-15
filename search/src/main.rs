@@ -1,10 +1,9 @@
-use pracujta_search::query::text::{Term, TextQuery};
+use pracujta_search::http::router_v1;
+use tokio::net::TcpListener;
 
-fn main() {
-    let q = TextQuery {
-        required: vec![vec![Term::Word("java"), Term::Word("scala")]],
-        excluded: vec![Term::Word("php")],
-    };
+#[tokio::main]
+async fn main() -> std::io::Result<()> {
+    let listener = TcpListener::bind("127.0.0.1:8080").await?;
 
-    println!("{q:#?}")
+    axum::serve(listener, router_v1()).await
 }
