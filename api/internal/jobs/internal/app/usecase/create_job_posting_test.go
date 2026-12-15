@@ -9,11 +9,11 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"pracujta/internal/jobs/internal/app/port/in"
-	"pracujta/internal/jobs/internal/app/port/out"
-	portoutMocks "pracujta/internal/jobs/internal/app/port/out/mocks"
 	"pracujta/internal/jobs/internal/app/usecase"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/port/in"
+	"pracujta/internal/jobs/internal/port/out"
+	portoutMocks "pracujta/internal/jobs/internal/port/out/mocks"
 )
 
 const createJobPostingValidTitle = "Go developer"

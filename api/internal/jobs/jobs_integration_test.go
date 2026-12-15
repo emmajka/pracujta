@@ -16,8 +16,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/jobs"
-	"pracujta/internal/jobs/internal/app/port/out"
-	portoutMocks "pracujta/internal/jobs/internal/app/port/out/mocks"
+	"pracujta/internal/jobs/internal/port/out"
+	portoutMocks "pracujta/internal/jobs/internal/port/out/mocks"
 	"pracujta/internal/platform/pg/pgtest"
 	"pracujta/internal/platform/publicid"
 	"pracujta/internal/platform/uuid"

@@ -7,8 +7,8 @@ import (
 
 	"pracujta/internal/jobs/internal/adapter/in/rest"
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
-	"pracujta/internal/jobs/internal/app/port/out"
 	"pracujta/internal/jobs/internal/app/usecase"
+	"pracujta/internal/jobs/internal/port/out"
 )
 
 // Handlers are the module's endpoints. cmd/server registers each one under

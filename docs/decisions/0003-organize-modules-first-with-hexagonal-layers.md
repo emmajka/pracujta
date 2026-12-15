@@ -1,6 +1,6 @@
 # 0003: Organize modules first, with hexagonal layers inside
 
-- Status: accepted
+- Status: superseded by 0012
 - Date: 2026-12-06
 - Scope: api
 - Supersedes: none

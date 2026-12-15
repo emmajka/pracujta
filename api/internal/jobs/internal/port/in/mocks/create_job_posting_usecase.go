@@ -6,8 +6,8 @@ package mocks
 
 import (
 	"context"
-	"pracujta/internal/jobs/internal/app/port/in"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/port/in"
 
 	mock "github.com/stretchr/testify/mock"
 )

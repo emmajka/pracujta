@@ -13,9 +13,9 @@ import (
 	"github.com/stretchr/testify/mock"
 
 	"pracujta/internal/jobs/internal/adapter/in/rest"
-	"pracujta/internal/jobs/internal/app/port/in"
-	portinMocks "pracujta/internal/jobs/internal/app/port/in/mocks"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/port/in"
+	portinMocks "pracujta/internal/jobs/internal/port/in/mocks"
 	"pracujta/internal/platform/errs"
 )
 

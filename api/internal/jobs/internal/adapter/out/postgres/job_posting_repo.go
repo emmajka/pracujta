@@ -6,8 +6,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"pracujta/internal/jobs/internal/app/port/out"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/port/out"
 	"pracujta/internal/platform/pg"
 )
 

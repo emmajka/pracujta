@@ -9,6 +9,6 @@ pkgname: mocks
 filename: "{{.InterfaceFile | base}}"
 
 packages:
-  pracujta/internal/jobs/internal/app/port:
+  pracujta/internal/jobs/internal/port:
     config:
       recursive: true

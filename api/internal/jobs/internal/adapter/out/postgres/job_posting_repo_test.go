@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
-	"pracujta/internal/jobs/internal/app/port/out"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/port/out"
 	"pracujta/internal/platform/errs"
 )
 

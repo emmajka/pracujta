@@ -14,14 +14,14 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - Each module owns its tables and migrations, in its own Postgres schema.
 - Cross-module effects go through interfaces or events.
 
-## Structure (per 0003)
-- Group code by module first. A module has three layers: `domain`
-  (entities and rules, no I/O), `app` and `adapter`.
-- `app` has three packages: `usecase` (use case implementations), `port/in`
-  (inbound ports: interfaces the use cases implement) and `port/out`
-  (outbound ports: interfaces the use cases need).
+## Structure (per 0012)
+- Group code by module first. A module has four layers: `domain`
+  (entities and rules, no I/O), `port`, `app` and `adapter`.
+- `port` holds `in` (inbound ports: interfaces the use cases implement) and
+  `out` (outbound ports: interfaces the use cases need). `app` holds
+  `usecase` (use case implementations).
 - Adapters either implement an outbound port (database, email, another
-  module) or call an inbound port (HTTP). An adapter never imports `usecase`.
+  module) or call an inbound port (HTTP). An adapter never imports `app`.
 - Dependencies point inward: `domain` imports nothing, ports import
   `domain`, `usecase` imports ports and `domain`, adapters import ports,
   `domain` and `platform`.

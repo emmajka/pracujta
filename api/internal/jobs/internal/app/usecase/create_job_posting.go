@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"log/slog"
 
-	"pracujta/internal/jobs/internal/app/port/in"
-	"pracujta/internal/jobs/internal/app/port/out"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/port/in"
+	"pracujta/internal/jobs/internal/port/out"
 )
 
 var _ in.CreateJobPostingUseCase = (*CreateJobPosting)(nil)

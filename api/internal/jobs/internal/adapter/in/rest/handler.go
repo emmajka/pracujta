@@ -8,8 +8,8 @@ import (
 	"log/slog"
 	"net/http"
 
-	"pracujta/internal/jobs/internal/app/port/in"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/port/in"
 	"pracujta/internal/platform/errs"
 )
 

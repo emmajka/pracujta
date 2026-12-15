@@ -161,9 +161,9 @@ file and this guide disagree, the guide wins and the file is fixed.
   test file. Test it through the exported handler that uses it.
 
 ## Mock imports
-- Import a `mocks` package with an alias: the path under `app/` or `adapter/`,
-  joined and in lowercase, plus `Mocks`. `app/port/out/mocks` is
-  `portoutMocks`, and `app/port/in/mocks` is `portinMocks`.
+- Import a `mocks` package with an alias: the path from `port/` or under
+  `adapter/`, joined and in lowercase, plus `Mocks`. `port/out/mocks` is
+  `portoutMocks`, and `port/in/mocks` is `portinMocks`.
 - The mock types carry the interface name, so `portoutMocks.UUIDGenerator` and
   `portoutMocks.NewUUIDGenerator(t)`.
 

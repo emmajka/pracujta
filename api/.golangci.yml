@@ -90,7 +90,7 @@ linters:
         layer-port:
           list-mode: strict
           files:
-            - "**/internal/*/internal/app/port/**"
+            - "**/internal/*/internal/port/**"
             - "!**/mocks/**"
             - "!$test"
           allow:
@@ -103,8 +103,8 @@ linters:
             - "!$test"
           allow:
             - $gostd
-            - pracujta/internal/jobs/internal/app/port/in$
-            - pracujta/internal/jobs/internal/app/port/out$
+            - pracujta/internal/jobs/internal/port/in$
+            - pracujta/internal/jobs/internal/port/out$
             - pracujta/internal/jobs/internal/domain$
         layer-adapter:
           list-mode: lax
@@ -112,8 +112,8 @@ linters:
             - "**/internal/*/internal/adapter/**"
             - "!$test"
           deny:
-            - pkg: pracujta/internal/jobs/internal/app/usecase
-              desc: an adapter implements or calls a port, never a use case
+            - pkg: pracujta/internal/jobs/internal/app/
+              desc: an adapter implements or calls a port, never app code
         platform:
           list-mode: lax
           files:
