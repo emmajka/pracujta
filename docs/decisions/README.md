@@ -60,3 +60,4 @@ easily reversible choices.
 | [0010](0010-run-transactions-through-the-context-again.md) | Run transactions through the context again | accepted | api |
 | [0011](0011-model-places-as-one-locations-table.md) | Model places as one locations table | accepted | api/jobs |
 | [0012](0012-give-ports-their-own-layer-next-to-domain-app-and-adapter.md) | Give ports their own layer next to domain, app and adapter | accepted | api |
+| [0013](0013-write-forward-only-migrations.md) | Write forward-only migrations | accepted | api |

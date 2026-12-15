@@ -126,9 +126,9 @@ docker compose up -d
 
 ### Rules
 The rules for writing migrations are in `CLAUDE.md`. Also good to know:
-- `CLAUDE.md` forbids `goose down` because migrations have no Down block, so
-  goose marks the migration as pending without undoing it. The next `up` then
-  fails because the objects already exist.
+- Per 0013, migrations have no Down block, so `goose down` marks the
+  migration as pending without undoing it. The next `up` then fails because
+  the objects already exist.
 - If two branches add the same number, goose stops with `duplicate version`.
   If a lower number is merged after a higher one was applied, goose stops
   with `missing migrations`. Renumber the unapplied file in both cases.

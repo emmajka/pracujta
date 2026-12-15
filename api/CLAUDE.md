@@ -157,7 +157,7 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
 - Do not add any library, framework, tool or Go dependency (including
   `go get`) without asking first. Prefer the standard library.
 
-## Migrations
+## Migrations (per 0013)
 - Migrations are plain SQL files in `internal/<module>/migrations/`, owned
   by that module, applied by goose and never from application code.
   Forward-only: no `-- +goose Down`.
