@@ -64,6 +64,8 @@ their folder does not say it.
     and accessibility evidence, scroll and prefetch facts, and measurements.
   - `agent-instructions.md`: how an AI assistant loads its instruction files,
     how long they should be and what belongs in them.
+  - `agent-task-handoff.md`: how to write a build task for an AI agent, how
+    much spec pays off, and how the result is checked.
   - `search-request-method.md`: GET, POST or QUERY for a search endpoint:
     what the standards and search products say.
   - `rust-http-stack.md`: the crates for the search spike's HTTP and JSON,
