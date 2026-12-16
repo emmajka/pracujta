@@ -546,12 +546,13 @@ tests. A slice is one commit, except the first:
    order and not used yet.
 4. Locations and remote areas, one `job_posting_locations` row per work
    option (per 0011). They replace the work model list and the single hybrid
-   attendance.
+   attendance. The domain rules are built (2026-12-15, in `NewDraft`). The
+   lookup port, the tables, the repo and the request fields are not.
 5. Contract options with pay.
 6. Skills, with their order.
 On 2026-12-14 the owner moved office and hybrid to each city and added
-remote areas (`design/job-posting-fields.md`). The domain changes for that
-before step 3 of slice 1, and the new rows are stored in slice 4. (proposed)
+remote areas (`design/job-posting-fields.md`). The new rows are stored in
+slice 4. (proposed)
 Create needs only the title. Required fields are checked at submit, which
 comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45, 50
 and 60.
@@ -561,16 +562,18 @@ Source: fields discussion 2026-12-12.
 ### 48. Invisible characters that the posting rules accept (`decide`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 `domain.NewDraft` accepts these, and probably should not:
-- a company name that is only a zero-width space (U+200B) or a byte order
-  mark (U+FEFF);
-- a line or paragraph separator (U+2028, U+2029) in a company name;
-- a right-to-left override (U+202E) in a company name, description, apply
-  link or apply email;
+- a company name or street address that is only a zero-width space (U+200B)
+  or a byte order mark (U+FEFF);
+- a line or paragraph separator (U+2028, U+2029) in a company name or street
+  address;
+- a right-to-left override (U+202E) in a company name, description, street
+  address, apply link or apply email;
 - a zero-width space in the path of an apply link, or before the `@` of an
   apply email.
 Decide which to refuse before a posting can be published. The title has its
 own gaps (entry 4).
-Source: a probe of the domain rules, 2026-12-14.
+Source: a probe of the domain rules, 2026-12-14, and of the street address,
+2026-12-16.
 
 ### 49. The company name is typed by the client (`build`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)

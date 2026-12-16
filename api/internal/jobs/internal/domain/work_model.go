@@ -1,42 +1,22 @@
 package domain
 
-import "fmt"
-
-// WorkModel values combine: a posting may offer several.
+// WorkModel is how the work is done at one location of a posting.
 type WorkModel string
 
 const (
-	WorkModelRemote WorkModel = "remote" // all of the work can be done remotely
-	WorkModelHybrid WorkModel = "hybrid"
 	WorkModelOffice WorkModel = "office"
+	WorkModelHybrid WorkModel = "hybrid"
+	// WorkModelRemote means all of the work can be done remotely.
+	WorkModelRemote WorkModel = "remote"
+	// WorkModelOfficeAccess is an office that staff may use, never required.
+	WorkModelOfficeAccess WorkModel = "office_access"
 )
 
-// maxWorkModels is one of each. A longer list gets a single error instead of
-// one per item, so a large request cannot cause a huge error response.
-const maxWorkModels = 3
-
-// newWorkModels keeps the order that the employer gave.
-func newWorkModels(values []string) ([]WorkModel, []FieldError) {
-	if len(values) > maxWorkModels {
-		return nil, []FieldError{{Field: "workModels", Code: CodeTooLong}}
+func isWorkModel(model WorkModel) bool {
+	switch model {
+	case WorkModelOffice, WorkModelHybrid, WorkModelRemote, WorkModelOfficeAccess:
+		return true
+	default:
+		return false
 	}
-
-	var models []WorkModel
-	var problems []FieldError
-	seen := make(map[WorkModel]bool, len(values))
-	for i, v := range values {
-		field := fmt.Sprintf("workModels[%d]", i)
-		model := WorkModel(v)
-		switch {
-		case model != WorkModelRemote && model != WorkModelHybrid && model != WorkModelOffice:
-			problems = append(problems, FieldError{Field: field, Code: CodeUnknownValue})
-		case seen[model]:
-			problems = append(problems, FieldError{Field: field, Code: CodeDuplicate})
-		default:
-			seen[model] = true
-			models = append(models, model)
-		}
-	}
-
-	return models, problems
 }

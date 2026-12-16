@@ -8,13 +8,11 @@ import (
 
 // CreateJobPostingCommand holds raw, unchecked input. A nil field was not sent.
 type CreateJobPostingCommand struct {
-	Title            string
-	CompanyName      *string
-	Description      *string
-	Apply            *domain.ApplyInput
-	WorkTime         *string
-	WorkModels       []string
-	HybridAttendance *domain.HybridAttendanceInput
+	Title       string
+	CompanyName *string
+	Description *string
+	Apply       *domain.ApplyInput
+	WorkTime    *string
 }
 
 // CreateJobPostingUseCase creates a new job posting as a draft.

@@ -44,12 +44,9 @@ rejects a posting without a complete description.
 
 ## Checked by the domain
 `domain.NewDraft` applies these rules. The API passes the title, company name,
-description, how to apply and work time to it. Work models and hybrid
-attendance are not in the request yet (backlog entry 47).
-
-The domain still takes one list of work models and one hybrid attendance for
-the whole posting. Office and hybrid per city, and remote areas (see
-"Locations and remote areas"), replace that and are not built yet.
+description, how to apply and work time to it. It does not accept locations
+yet (backlog entry 47). For them the domain takes the list and the type of
+each place code.
 
 | Field | Rule |
 |-------|------|
@@ -58,8 +55,7 @@ the whole posting. Office and hybrid per city, and remote areas (see
 | Description | At most 20,000. Line breaks and tabs are the only control characters allowed. |
 | How to apply | The type is `link` or `email`. A link is `https`, at most 2,048, with a host name, a port from 1 to 65535 if any, and no spaces, `"`, `<`, `>` or user info. An email is one plain address with a host name, at most 254. |
 | Work time | `full_time` or `part_time`. |
-| Work model | `remote`, `hybrid` or `office`, at most three, no repeats. |
-| Hybrid attendance | `schedule` with 1 to 4 days a week or 1 to 16 a month, or `agreed`. Refused unless the work models include `hybrid`, in a draft too. |
+| Locations | At most 80 rows, of which at most 10 sites (a city and a street) and 50 remote rows. A row has a code (at most 32 characters, no control characters), a work model (`office`, `hybrid`, `remote` or `office_access`), an optional street of at most 200 characters on one line, and for `hybrid` an optional attendance: minimum days, optional maximum days above it, and `week` or `month`, within 1 to 4 days a week or 1 to 16 a month. No attendance means "to be agreed". A city is needed for office, hybrid and office access, and a country or a group for remote. Refused: a repeated row, the world with another remote row, and office access without a remote row. Details: `locations.md`. |
 
 A host name has at least two labels made of letters, digits and hyphens. No
 label starts or ends with a hyphen, and the last one has a letter. So IP
@@ -69,6 +65,9 @@ For the frontend:
 - Lengths count Unicode code points, after trimming. JavaScript's `length`
   counts UTF-16 units, so the two differ for most emoji.
 - Text is kept as sent, apart from trimming, so a page must escape it.
+- Errors on locations name the row, such as `locations[0].code` and
+  `locations[0].hybridAttendance.minDays`. A list that is too long gets one
+  `locations` error. The API does not accept locations yet.
 - A `mailto:` link must percent-encode the address, because `?`, `&` and `%`
   mean something else there
   (https://www.rfc-editor.org/rfc/rfc6068, read on 2026-12-14).
@@ -195,9 +194,11 @@ or empty for "to be agreed".
   subregions come from CLDR, and EMEA and APAC would be our own groups. A
   group may also hold cities, such as the Tri-City (Trójmiasto), which boards
   offer as a location (`../research/market.md`, `locations.md`). (proposed)
-- The domain checks only that a location code is present and at most 32
-  characters. The use case checks that it exists (see "Implementation
-  notes"). (proposed: the 32 is a guess)
+- The domain checks that a location code is present, at most 32 characters
+  and free of control characters and invalid UTF-8. From the place types it
+  is given, it also checks that the code exists and that the kind of place
+  fits the work model. The use case does not look the types up yet (see
+  "Implementation notes"). (proposed: the 32 is a guess)
 
 ## The add posting form (proposed)
 - One card per site, a city with an optional street address, with two
@@ -250,9 +251,10 @@ in the markup to be visible on the page (`../research/seo.md`).
   occurs and no library is needed. The API takes decimal strings, as the
   create request does today. Currencies with another number of decimals are
   not supported for now.
-- A code from a table (contract type, seniority, city, area, skill) is checked
-  by the use case through an outbound port, because the domain does no I/O. An
-  unknown code is the error `unknown_value`.
+- A code from a table (contract type, seniority, city, area, skill) is looked
+  up by the use case through an outbound port, because the domain does no I/O.
+  An unknown code is the error `unknown_value`. For places, the use case passes
+  the types of the codes to the domain, which does the check.
 - In validation errors, a field inside a list is written like `pay[0].min`.
 - The new columns are nullable, because a draft may be incomplete and the old
   app version must keep working during a rollout (`api/CLAUDE.md`).

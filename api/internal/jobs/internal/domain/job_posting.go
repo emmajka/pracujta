@@ -1,9 +1,5 @@
 package domain
 
-import (
-	"slices"
-)
-
 // JobPostingID is the internal UUID. It never leaves the backend.
 type JobPostingID string
 
@@ -18,20 +14,19 @@ const maxTitleRunes = 200
 
 // JobPosting has zero values for the fields that the employer left out.
 type JobPosting struct {
-	ID               JobPostingID
-	PublicID         JobPostingPublicID
-	Title            string
-	Status           Status
-	CompanyName      string // typed text until accounts exist (backlog 49)
-	Description      string
-	Apply            Apply
-	WorkTime         WorkTime
-	WorkModels       []WorkModel
-	HybridAttendance HybridAttendance
+	ID          JobPostingID
+	PublicID    JobPostingPublicID
+	Title       string
+	Status      Status
+	CompanyName string // typed text until accounts exist (backlog 49)
+	Description string
+	Apply       Apply
+	WorkTime    WorkTime
+	Locations   []PostingLocation
 }
 
 // NewDraft returns a *ValidationError when a field breaks a rule. A nil pointer
-// means the field was not sent.
+// means the field was not sent. placeTypes holds the type of each known code.
 func NewDraft(
 	id JobPostingID,
 	publicID JobPostingPublicID,
@@ -39,8 +34,8 @@ func NewDraft(
 	companyName, description *string,
 	apply *ApplyInput,
 	workTime *string,
-	workModels []string,
-	hybridAttendance *HybridAttendanceInput,
+	locations []LocationInput,
+	placeTypes map[string]PlaceType,
 ) (*JobPosting, error) {
 	posting := &JobPosting{
 		ID:       id,
@@ -63,19 +58,8 @@ func NewDraft(
 	errs = append(errs, problems...)
 	posting.WorkTime, problems = newWorkTime(workTime)
 	errs = append(errs, problems...)
-	workModelsValid := true
-	if posting.WorkModels, problems = newWorkModels(workModels); len(problems) > 0 {
-		errs = append(errs, problems...)
-		workModelsValid = false
-	}
-	posting.HybridAttendance, problems = newHybridAttendance(hybridAttendance)
+	posting.Locations, problems = newLocations(locations, placeTypes)
 	errs = append(errs, problems...)
-
-	// Attendance describes hybrid work, so even a draft must list that model.
-	if workModelsValid && posting.HybridAttendance.Kind != "" &&
-		!slices.Contains(posting.WorkModels, WorkModelHybrid) {
-		errs = append(errs, FieldError{Field: "hybridAttendance", Code: CodeNotAllowed})
-	}
 
 	if len(errs) > 0 {
 		return nil, &ValidationError{Fields: errs}

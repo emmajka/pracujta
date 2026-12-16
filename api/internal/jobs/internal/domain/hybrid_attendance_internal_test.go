@@ -10,36 +10,34 @@ import (
 func TestNewHybridAttendance(t *testing.T) {
 	t.Parallel()
 
-	agreed := HybridAttendance{Kind: "agreed"}
-	week := func(days int) HybridAttendance { return HybridAttendance{Kind: "schedule", Days: days, Period: "week"} }
-	month := func(days int) HybridAttendance {
-		return HybridAttendance{Kind: "schedule", Days: days, Period: "month"}
+	week := func(minDays, maxDays int) HybridAttendance {
+		return HybridAttendance{MinDays: minDays, MaxDays: maxDays, Period: "week"}
 	}
-	schedule := func(days int, period string) *HybridAttendanceInput {
-		return &HybridAttendanceInput{Type: "schedule", Days: &days, Period: period}
+	month := func(minDays, maxDays int) HybridAttendance {
+		return HybridAttendance{MinDays: minDays, MaxDays: maxDays, Period: "month"}
 	}
 	tests := []struct {
 		name     string
 		in       *HybridAttendanceInput
 		expected HybridAttendance
 	}{
-		{name: "nil is absent", in: nil, expected: HybridAttendance{}},
-		{name: "to be agreed", in: &HybridAttendanceInput{Type: "agreed"}, expected: agreed},
-		{name: "1 day a week", in: schedule(1, "week"), expected: week(1)},
-		{name: "2 days a week", in: schedule(2, "week"), expected: week(2)},
-		{name: "3 days a week", in: schedule(3, "week"), expected: week(3)},
-		{name: "4 days a week", in: schedule(4, "week"), expected: week(4)},
-		{name: "1 day a month", in: schedule(1, "month"), expected: month(1)},
-		{name: "5 days a month is above the weekly limit", in: schedule(5, "month"), expected: month(5)},
-		{name: "15 days a month", in: schedule(15, "month"), expected: month(15)},
-		{name: "16 days a month", in: schedule(16, "month"), expected: month(16)},
+		{name: "nil is to be agreed", in: nil, expected: HybridAttendance{}},
+		{name: "empty object is to be agreed", in: &HybridAttendanceInput{}, expected: HybridAttendance{}},
+		{name: "1 day a week", in: &HybridAttendanceInput{MinDays: new(1), Period: "week"}, expected: week(1, 0)},
+		{name: "4 days a week", in: &HybridAttendanceInput{MinDays: new(4), Period: "week"}, expected: week(4, 0)},
+		{name: "1 day a month", in: &HybridAttendanceInput{MinDays: new(1), Period: "month"}, expected: month(1, 0)},
+		{name: "5 days a month is above the weekly limit", in: &HybridAttendanceInput{MinDays: new(5), Period: "month"}, expected: month(5, 0)},
+		{name: "16 days a month", in: &HybridAttendanceInput{MinDays: new(16), Period: "month"}, expected: month(16, 0)},
+		{name: "1 to 2 days a week", in: &HybridAttendanceInput{MinDays: new(1), MaxDays: new(2), Period: "week"}, expected: week(1, 2)},
+		{name: "1 to 4 days a week", in: &HybridAttendanceInput{MinDays: new(1), MaxDays: new(4), Period: "week"}, expected: week(1, 4)},
+		{name: "15 to 16 days a month", in: &HybridAttendanceInput{MinDays: new(15), MaxDays: new(16), Period: "month"}, expected: month(15, 16)},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
 			// When
-			actual, problems := newHybridAttendance(tt.in)
+			actual, problems := newHybridAttendance(tt.in, "locations[0].hybridAttendance")
 
 			// Then
 			assert.Empty(t, problems)
@@ -51,66 +49,50 @@ func TestNewHybridAttendance(t *testing.T) {
 func TestNewHybridAttendance_Rejects(t *testing.T) {
 	t.Parallel()
 
-	typeRequired := []FieldError{{Field: "hybridAttendance.type", Code: "required"}}
-	typeUnknown := []FieldError{{Field: "hybridAttendance.type", Code: "unknown_value"}}
-	daysRequired := FieldError{Field: "hybridAttendance.days", Code: "required"}
-	daysOutOfRange := FieldError{Field: "hybridAttendance.days", Code: "out_of_range"}
-	daysNotAllowed := FieldError{Field: "hybridAttendance.days", Code: "not_allowed"}
-	periodRequired := FieldError{Field: "hybridAttendance.period", Code: "required"}
-	periodUnknown := FieldError{Field: "hybridAttendance.period", Code: "unknown_value"}
-	periodNotAllowed := FieldError{Field: "hybridAttendance.period", Code: "not_allowed"}
-	agreed := func(days *int, period string) HybridAttendanceInput {
-		return HybridAttendanceInput{Type: "agreed", Days: days, Period: period}
-	}
-	schedule := func(days *int, period string) HybridAttendanceInput {
-		return HybridAttendanceInput{Type: "schedule", Days: days, Period: period}
-	}
+	minRequired := FieldError{Field: "locations[2].hybridAttendance.minDays", Code: "required"}
+	minOutOfRange := FieldError{Field: "locations[2].hybridAttendance.minDays", Code: "out_of_range"}
+	maxOutOfRange := FieldError{Field: "locations[2].hybridAttendance.maxDays", Code: "out_of_range"}
+	periodRequired := FieldError{Field: "locations[2].hybridAttendance.period", Code: "required"}
+	periodUnknown := FieldError{Field: "locations[2].hybridAttendance.period", Code: "unknown_value"}
 	tests := []struct {
 		name     string
 		in       HybridAttendanceInput
 		expected []FieldError
 	}{
-		{name: "empty object", in: HybridAttendanceInput{}, expected: typeRequired},
-		{name: "days and period without a type", in: HybridAttendanceInput{Days: new(2), Period: "week"}, expected: typeRequired},
-		{name: "unknown type", in: HybridAttendanceInput{Type: "weekly"}, expected: typeUnknown},
-		{name: "type in capitals", in: HybridAttendanceInput{Type: "Agreed"}, expected: typeUnknown},
-		{name: "type with a leading space", in: HybridAttendanceInput{Type: " schedule"}, expected: typeUnknown},
-		{name: "blank type", in: HybridAttendanceInput{Type: " "}, expected: typeUnknown},
-		{name: "unknown type hides other problems", in: HybridAttendanceInput{Type: "x", Days: new(99), Period: "year"}, expected: typeUnknown},
-
-		{name: "agreed with days", in: agreed(new(2), ""), expected: []FieldError{daysNotAllowed}},
-		{name: "agreed with zero days", in: agreed(new(0), ""), expected: []FieldError{daysNotAllowed}},
-		{name: "agreed with a period", in: agreed(nil, "week"), expected: []FieldError{periodNotAllowed}},
-		{name: "agreed with an unknown period", in: agreed(nil, "year"), expected: []FieldError{periodNotAllowed}},
-		{name: "agreed with days and period", in: agreed(new(2), "week"), expected: []FieldError{daysNotAllowed, periodNotAllowed}},
-
-		{name: "schedule alone", in: schedule(nil, ""), expected: []FieldError{daysRequired, periodRequired}},
-		{name: "schedule without days a week", in: schedule(nil, "week"), expected: []FieldError{daysRequired}},
-		{name: "schedule without days a month", in: schedule(nil, "month"), expected: []FieldError{daysRequired}},
-		{name: "schedule without a period", in: schedule(new(2), ""), expected: []FieldError{periodRequired}},
-		{name: "unknown period", in: schedule(new(2), "year"), expected: []FieldError{periodUnknown}},
-		{name: "day as a period", in: schedule(new(2), "day"), expected: []FieldError{periodUnknown}},
-		{name: "period in capitals", in: schedule(new(2), "Week"), expected: []FieldError{periodUnknown}},
-		{name: "period with a trailing space", in: schedule(new(2), "month "), expected: []FieldError{periodUnknown}},
-		{name: "0 days a week", in: schedule(new(0), "week"), expected: []FieldError{daysOutOfRange}},
-		{name: "0 days a month", in: schedule(new(0), "month"), expected: []FieldError{daysOutOfRange}},
-		{name: "negative days", in: schedule(new(-1), "week"), expected: []FieldError{daysOutOfRange}},
-		{name: "smallest number of days", in: schedule(new(math.MinInt), "month"), expected: []FieldError{daysOutOfRange}},
-		{name: "5 days a week", in: schedule(new(5), "week"), expected: []FieldError{daysOutOfRange}},
-		{name: "17 days a month", in: schedule(new(17), "month"), expected: []FieldError{daysOutOfRange}},
-		{name: "largest number of days", in: schedule(new(math.MaxInt), "month"), expected: []FieldError{daysOutOfRange}},
-		{name: "many days without a period", in: schedule(new(99), ""), expected: []FieldError{periodRequired}},
-		{name: "many days with an unknown period", in: schedule(new(99), "year"), expected: []FieldError{periodUnknown}},
-		{name: "0 days without a period", in: schedule(new(0), ""), expected: []FieldError{daysOutOfRange, periodRequired}},
-		{name: "0 days with an unknown period", in: schedule(new(0), "year"), expected: []FieldError{daysOutOfRange, periodUnknown}},
-		{name: "no days and an unknown period", in: schedule(nil, "year"), expected: []FieldError{daysRequired, periodUnknown}},
+		{name: "period without days", in: HybridAttendanceInput{Period: "week"}, expected: []FieldError{minRequired}},
+		{name: "days without a period", in: HybridAttendanceInput{MinDays: new(2)}, expected: []FieldError{periodRequired}},
+		{name: "maximum alone", in: HybridAttendanceInput{MaxDays: new(3)}, expected: []FieldError{minRequired, periodRequired}},
+		{name: "maximum and period without a minimum", in: HybridAttendanceInput{MaxDays: new(3), Period: "month"}, expected: []FieldError{minRequired}},
+		{name: "unknown period", in: HybridAttendanceInput{MinDays: new(2), Period: "year"}, expected: []FieldError{periodUnknown}},
+		{name: "day as a period", in: HybridAttendanceInput{MinDays: new(2), Period: "day"}, expected: []FieldError{periodUnknown}},
+		{name: "period in capitals", in: HybridAttendanceInput{MinDays: new(2), Period: "Week"}, expected: []FieldError{periodUnknown}},
+		{name: "period with a trailing space", in: HybridAttendanceInput{MinDays: new(2), Period: "month "}, expected: []FieldError{periodUnknown}},
+		{name: "0 days a week", in: HybridAttendanceInput{MinDays: new(0), Period: "week"}, expected: []FieldError{minOutOfRange}},
+		{name: "0 days a month", in: HybridAttendanceInput{MinDays: new(0), Period: "month"}, expected: []FieldError{minOutOfRange}},
+		{name: "negative days", in: HybridAttendanceInput{MinDays: new(-1), Period: "week"}, expected: []FieldError{minOutOfRange}},
+		{name: "smallest number of days", in: HybridAttendanceInput{MinDays: new(math.MinInt), Period: "month"}, expected: []FieldError{minOutOfRange}},
+		{name: "5 days a week", in: HybridAttendanceInput{MinDays: new(5), Period: "week"}, expected: []FieldError{minOutOfRange}},
+		{name: "17 days a month", in: HybridAttendanceInput{MinDays: new(17), Period: "month"}, expected: []FieldError{minOutOfRange}},
+		{name: "largest number of days", in: HybridAttendanceInput{MinDays: new(math.MaxInt), Period: "month"}, expected: []FieldError{minOutOfRange}},
+		{name: "many days with an unknown period", in: HybridAttendanceInput{MinDays: new(99), Period: "year"}, expected: []FieldError{periodUnknown}},
+		{name: "0 days without a period", in: HybridAttendanceInput{MinDays: new(0)}, expected: []FieldError{minOutOfRange, periodRequired}},
+		{name: "0 days with an unknown period", in: HybridAttendanceInput{MinDays: new(0), Period: "year"}, expected: []FieldError{minOutOfRange, periodUnknown}},
+		{name: "maximum equal to the minimum", in: HybridAttendanceInput{MinDays: new(2), MaxDays: new(2), Period: "week"}, expected: []FieldError{maxOutOfRange}},
+		{name: "maximum below the minimum", in: HybridAttendanceInput{MinDays: new(3), MaxDays: new(2), Period: "week"}, expected: []FieldError{maxOutOfRange}},
+		{name: "maximum of 0", in: HybridAttendanceInput{MinDays: new(1), MaxDays: new(0), Period: "week"}, expected: []FieldError{maxOutOfRange}},
+		{name: "negative maximum", in: HybridAttendanceInput{MinDays: new(1), MaxDays: new(-3), Period: "month"}, expected: []FieldError{maxOutOfRange}},
+		{name: "maximum of 5 days a week", in: HybridAttendanceInput{MinDays: new(1), MaxDays: new(5), Period: "week"}, expected: []FieldError{maxOutOfRange}},
+		{name: "maximum of 17 days a month", in: HybridAttendanceInput{MinDays: new(1), MaxDays: new(17), Period: "month"}, expected: []FieldError{maxOutOfRange}},
+		{name: "good maximum beside a bad minimum", in: HybridAttendanceInput{MinDays: new(0), MaxDays: new(3), Period: "week"}, expected: []FieldError{minOutOfRange}},
+		{name: "bad minimum and a maximum below it", in: HybridAttendanceInput{MinDays: new(5), MaxDays: new(3), Period: "week"}, expected: []FieldError{minOutOfRange, maxOutOfRange}},
+		{name: "unknown period hides the upper limit", in: HybridAttendanceInput{MinDays: new(1), MaxDays: new(99), Period: "year"}, expected: []FieldError{periodUnknown}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
 			// When
-			actual, problems := newHybridAttendance(&tt.in)
+			actual, problems := newHybridAttendance(&tt.in, "locations[2].hybridAttendance")
 
 			// Then
 			assert.Equal(t, tt.expected, problems)

@@ -75,25 +75,21 @@ func TestCreateJobPosting_SavesDraftWithEveryField(t *testing.T) {
 
 	// Given
 	cmd := in.CreateJobPostingCommand{
-		Title:            createJobPostingValidTitle,
-		CompanyName:      new("Acme"),
-		Description:      new("First line\nł"),
-		Apply:            &domain.ApplyInput{Type: "link", Value: "https://example.com/apply"},
-		WorkTime:         new("part_time"),
-		WorkModels:       []string{"hybrid", "remote"},
-		HybridAttendance: &domain.HybridAttendanceInput{Type: "schedule", Days: new(2), Period: "week"},
+		Title:       createJobPostingValidTitle,
+		CompanyName: new("Acme"),
+		Description: new("First line\nł"),
+		Apply:       &domain.ApplyInput{Type: "link", Value: "https://example.com/apply"},
+		WorkTime:    new("part_time"),
 	}
 	expected := &domain.JobPosting{
-		ID:               "u1",
-		PublicID:         "p1",
-		Title:            createJobPostingValidTitle,
-		Status:           "draft",
-		CompanyName:      "Acme",
-		Description:      "First line\nł",
-		Apply:            domain.Apply{Kind: "link", Value: "https://example.com/apply"},
-		WorkTime:         "part_time",
-		WorkModels:       []domain.WorkModel{"hybrid", "remote"},
-		HybridAttendance: domain.HybridAttendance{Kind: "schedule", Days: 2, Period: "week"},
+		ID:          "u1",
+		PublicID:    "p1",
+		Title:       createJobPostingValidTitle,
+		Status:      "draft",
+		CompanyName: "Acme",
+		Description: "First line\nł",
+		Apply:       domain.Apply{Kind: "link", Value: "https://example.com/apply"},
+		WorkTime:    "part_time",
 	}
 	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()

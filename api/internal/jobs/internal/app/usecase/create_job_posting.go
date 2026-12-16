@@ -15,8 +15,6 @@ var _ in.CreateJobPostingUseCase = (*CreateJobPosting)(nil)
 
 const maxPublicIDAttempts = 5
 
-// CreateJobPosting checks work models and hybrid attendance but does not
-// store them.
 type CreateJobPosting struct {
 	jobPostingRepo out.JobPostingRepo
 	uuidGen        out.UUIDGenerator
@@ -73,8 +71,8 @@ func (u *CreateJobPosting) newDraft(cmd in.CreateJobPostingCommand) (*domain.Job
 		cmd.Description,
 		cmd.Apply,
 		cmd.WorkTime,
-		cmd.WorkModels,
-		cmd.HybridAttendance,
+		nil,
+		nil,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("new job posting draft: %w", err)

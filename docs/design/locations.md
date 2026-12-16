@@ -127,7 +127,8 @@ The database holds keys, `NOT NULL`, uniques and one-column value lists, and
 nothing else (owner, 2026-12-15). Every other rule is in the domain:
 - office, hybrid and office access need a city, and remote needs a country or
   a group
-- hybrid fields only on hybrid rows, and a street address only on city rows
+- hybrid fields only on hybrid rows, and no street address on a remote row
+  (a remote row is never a city)
 - no same work model, location and street twice. The database has a unique
   key for this too, and an empty street counts as a value: an office with no
   street and an office on A Street in one city are two different rows.
@@ -137,8 +138,10 @@ nothing else (owner, 2026-12-15). Every other rule is in the domain:
 - office access needs at least one remote row
 - at most 10 sites and 50 remote rows, and 80 rows in all, so a list that is
   too long gets one error instead of one per row (the 80 is proposed)
-- a code is present and at most 32 characters
-- every code exists (the use case looks the codes up through a port)
+- a code is present, at most 32 characters and has no control characters or
+  invalid UTF-8, since PostgreSQL rejects NUL and the lookup would fail
+- every code exists. The use case looks the types of the codes up through a
+  port and passes them to the domain, which does the check.
 
 The cost: apart from the unique key, a bug or a hand-written SQL edit can
 store a row that the domain would refuse, and the database will not stop it.
@@ -232,7 +235,12 @@ The mapping is in `job-posting-fields.md`, and what Google says is in
 - The UK, Great Britain and England (parked by the owner).
 
 ## Build state
-Nothing is built yet.
+Built: the domain rules above, except the database ones. `domain.NewDraft`
+takes the location rows and the type of each code, and
+`domain.LocationCodes` lists the codes to look up.
+
+Not built: the migrations, the lookup port, the repo and the HTTP field. The
+create request does not take locations, so none are checked or stored.
 
 ## Related
 Decision 0011, `job-posting-fields.md`, backlog entries 45, 47, 51, 52 and 53,

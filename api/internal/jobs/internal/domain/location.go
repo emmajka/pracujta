@@ -1,0 +1,229 @@
+package domain
+
+import (
+	"fmt"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+)
+
+// LocationCode is the key of a place. It is text, and its format is not
+// checked beyond the length and the characters.
+type LocationCode string
+
+type PlaceType string
+
+const (
+	PlaceTypeCity    PlaceType = "city"
+	PlaceTypeRegion  PlaceType = "region"
+	PlaceTypeCountry PlaceType = "country"
+	PlaceTypeGroup   PlaceType = "group"
+)
+
+const (
+	maxLocationCodeRunes  = 32
+	maxStreetAddressRunes = 200
+	// maxLocationRows stops a long list before any row is checked, so a large
+	// request cannot cause a huge error response.
+	maxLocationRows    = 80
+	maxLocationSites   = 10
+	maxRemoteLocations = 50
+	// worldLocationCode is the group of every country, so it stands alone.
+	worldLocationCode LocationCode = "001"
+)
+
+// LocationInput is one work option as sent. A nil pointer was not sent.
+type LocationInput struct {
+	Code             string
+	WorkModel        string
+	StreetAddress    *string
+	HybridAttendance *HybridAttendanceInput
+}
+
+// PostingLocation is one work option of a posting. A city with an office and
+// hybrid work has two. The slice index is its position.
+type PostingLocation struct {
+	Code             LocationCode
+	WorkModel        WorkModel
+	StreetAddress    string
+	HybridAttendance HybridAttendance
+}
+
+// LocationCodes returns each code that passes the code rules once, in the
+// order given. A list over the row limit gives none.
+func LocationCodes(inputs []LocationInput) []string {
+	if len(inputs) > maxLocationRows {
+		return nil
+	}
+
+	var codes []string
+	seen := make(map[string]bool, len(inputs))
+	for _, in := range inputs {
+		if checkLocationCode(in.Code) != "" || seen[in.Code] {
+			continue
+		}
+		seen[in.Code] = true
+		codes = append(codes, in.Code)
+	}
+
+	return codes
+}
+
+// newLocations keeps the order given. A code missing from placeTypes is
+// unknown. The rules across rows run only when every row is valid.
+func newLocations(inputs []LocationInput, placeTypes map[string]PlaceType) ([]PostingLocation, []FieldError) {
+	if len(inputs) == 0 {
+		return nil, nil
+	}
+	if len(inputs) > maxLocationRows {
+		return nil, []FieldError{{Field: "locations", Code: CodeTooLong}}
+	}
+
+	locations := make([]PostingLocation, 0, len(inputs))
+	var problems []FieldError
+	for i, in := range inputs {
+		location, rowProblems := newLocation(i, in, placeTypes)
+		locations = append(locations, location)
+		problems = append(problems, rowProblems...)
+	}
+	if len(problems) == 0 {
+		problems = checkLocationSet(locations)
+	}
+	if len(problems) > 0 {
+		return nil, problems
+	}
+
+	return locations, nil
+}
+
+func newLocation(index int, in LocationInput, placeTypes map[string]PlaceType) (PostingLocation, []FieldError) {
+	field := fmt.Sprintf("locations[%d]", index)
+	model := WorkModel(in.WorkModel)
+
+	var problems []FieldError
+	if code := checkPlace(in.Code, model, placeTypes); code != "" {
+		problems = append(problems, FieldError{Field: field + ".code", Code: code})
+	}
+	switch {
+	case in.WorkModel == "":
+		problems = append(problems, FieldError{Field: field + ".workModel", Code: CodeRequired})
+	case !isWorkModel(model):
+		problems = append(problems, FieldError{Field: field + ".workModel", Code: CodeUnknownValue})
+	}
+
+	street, streetProblems := optionalText(field+".streetAddress", in.StreetAddress, maxStreetAddressRunes, false)
+	problems = append(problems, streetProblems...)
+	if street != "" && model == WorkModelRemote {
+		problems = append(problems, FieldError{Field: field + ".streetAddress", Code: CodeNotAllowed})
+	}
+
+	var attendance HybridAttendance
+	switch {
+	case model == WorkModelHybrid:
+		var attendanceProblems []FieldError
+		attendance, attendanceProblems = newHybridAttendance(in.HybridAttendance, field+".hybridAttendance")
+		problems = append(problems, attendanceProblems...)
+	case isWorkModel(model) && in.HybridAttendance != nil:
+		problems = append(problems, FieldError{Field: field + ".hybridAttendance", Code: CodeNotAllowed})
+	}
+	if len(problems) > 0 {
+		return PostingLocation{}, problems
+	}
+
+	return PostingLocation{
+		Code:             LocationCode(in.Code),
+		WorkModel:        model,
+		StreetAddress:    street,
+		HybridAttendance: attendance,
+	}, nil
+}
+
+// checkLocationCode returns an error code, or "" when the code may be looked
+// up. PostgreSQL rejects NUL and invalid UTF-8, so they are refused here.
+func checkLocationCode(code string) string {
+	switch {
+	case code == "":
+		return CodeRequired
+	case utf8.RuneCountInString(code) > maxLocationCodeRunes:
+		return CodeTooLong
+	case !utf8.ValidString(code) || strings.ContainsFunc(code, unicode.IsControl):
+		return CodeInvalidCharacters
+	default:
+		return ""
+	}
+}
+
+// checkPlace judges the code and, when the work model is known, whether that
+// kind of place fits it. It returns an error code, or "".
+func checkPlace(code string, model WorkModel, placeTypes map[string]PlaceType) string {
+	if problem := checkLocationCode(code); problem != "" {
+		return problem
+	}
+
+	place, ok := placeTypes[code]
+	switch {
+	case !ok:
+		return CodeUnknownValue
+	case !isWorkModel(model):
+		return ""
+	case model == WorkModelRemote:
+		if place != PlaceTypeCountry && place != PlaceTypeGroup {
+			return CodeNotAllowed
+		}
+	case place != PlaceTypeCity:
+		return CodeNotAllowed
+	}
+
+	return ""
+}
+
+type locationOptionKey struct {
+	code      LocationCode
+	workModel WorkModel
+	street    string
+}
+
+type locationSiteKey struct {
+	code   LocationCode
+	street string
+}
+
+// checkLocationSet applies the rules that need several rows. A site is a city
+// with a street, so an office and hybrid work at one address are one site.
+func checkLocationSet(locations []PostingLocation) []FieldError {
+	remote := 0
+	for _, location := range locations {
+		if location.WorkModel == WorkModelRemote {
+			remote++
+		}
+	}
+
+	var problems []FieldError
+	options := make(map[locationOptionKey]bool, len(locations))
+	sites := make(map[locationSiteKey]bool)
+	for i, location := range locations {
+		field := fmt.Sprintf("locations[%d]", i)
+		option := locationOptionKey{location.Code, location.WorkModel, location.StreetAddress}
+		if options[option] {
+			problems = append(problems, FieldError{Field: field, Code: CodeDuplicate})
+		}
+		options[option] = true
+
+		switch location.WorkModel {
+		case WorkModelRemote:
+			if location.Code == worldLocationCode && remote > 1 {
+				problems = append(problems, FieldError{Field: field + ".code", Code: CodeNotAllowed})
+			}
+		default:
+			sites[locationSiteKey{location.Code, location.StreetAddress}] = true
+			if location.WorkModel == WorkModelOfficeAccess && remote == 0 {
+				problems = append(problems, FieldError{Field: field + ".workModel", Code: CodeNotAllowed})
+			}
+		}
+	}
+	if len(sites) > maxLocationSites || remote > maxRemoteLocations {
+		problems = append([]FieldError{{Field: "locations", Code: CodeTooLong}}, problems...)
+	}
+
+	return problems
+}

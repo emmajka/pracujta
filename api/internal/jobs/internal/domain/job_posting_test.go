@@ -15,13 +15,13 @@ import (
 
 // newDraftArgs holds the arguments of NewDraft that the cases vary.
 type newDraftArgs struct {
-	title            string
-	companyName      *string
-	description      *string
-	apply            *domain.ApplyInput
-	workTime         *string
-	workModels       []string
-	hybridAttendance *domain.HybridAttendanceInput
+	title       string
+	companyName *string
+	description *string
+	apply       *domain.ApplyInput
+	workTime    *string
+	locations   []domain.LocationInput
+	placeTypes  map[string]domain.PlaceType
 }
 
 func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, error) {
@@ -29,7 +29,7 @@ func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, erro
 
 	return domain.NewDraft(
 		"job-1", "abcdefghjk", args.title, args.companyName, args.description,
-		args.apply, args.workTime, args.workModels, args.hybridAttendance,
+		args.apply, args.workTime, args.locations, args.placeTypes,
 	)
 }
 
@@ -116,21 +116,30 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 		{
 			name: "all fields",
 			input: newDraftArgs{
-				companyName:      new(" Acme "),
-				description:      new(" Build things.\nWork in a team. "),
-				apply:            &domain.ApplyInput{Type: "link", Value: "https://example.com/jobs/1"},
-				workTime:         new("full_time"),
-				workModels:       []string{"remote", "hybrid"},
-				hybridAttendance: &domain.HybridAttendanceInput{Type: "schedule", Days: new(2), Period: "week"},
+				companyName: new(" Acme "),
+				description: new(" Build things.\nWork in a team. "),
+				apply:       &domain.ApplyInput{Type: "link", Value: "https://example.com/jobs/1"},
+				workTime:    new("full_time"),
+				locations: []domain.LocationInput{
+					{Code: "PL", WorkModel: "remote"},
+					{
+						Code: "gn-1", WorkModel: "hybrid", StreetAddress: new(" A Street 1 "),
+						HybridAttendance: &domain.HybridAttendanceInput{MinDays: new(1), MaxDays: new(2), Period: "week"},
+					},
+				},
+				placeTypes: map[string]domain.PlaceType{"PL": "country", "gn-1": "city"},
 			},
 			expected: domain.JobPosting{
 				CompanyName: "Acme",
 				Description: "Build things.\nWork in a team.",
 				Apply:       domain.Apply{Kind: "link", Value: "https://example.com/jobs/1"},
 				WorkTime:    "full_time",
-				WorkModels:  []domain.WorkModel{"remote", "hybrid"},
-				HybridAttendance: domain.HybridAttendance{
-					Kind: "schedule", Days: 2, Period: "week",
+				Locations: []domain.PostingLocation{
+					{Code: "PL", WorkModel: "remote"},
+					{
+						Code: "gn-1", WorkModel: "hybrid", StreetAddress: "A Street 1",
+						HybridAttendance: domain.HybridAttendance{MinDays: 1, MaxDays: 2, Period: "week"},
+					},
 				},
 			},
 		},
@@ -138,11 +147,6 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 			name:     "blank optional text counts as absent",
 			input:    newDraftArgs{companyName: new("  "), description: new("\n\t ")},
 			expected: domain.JobPosting{},
-		},
-		{
-			name:     "office work without hybrid attendance",
-			input:    newDraftArgs{workModels: []string{"office"}},
-			expected: domain.JobPosting{WorkModels: []domain.WorkModel{"office"}},
 		},
 		{
 			name:     "company name of 200 runes is the limit",
@@ -189,52 +193,15 @@ func TestNewDraft_RejectsOptionalFields(t *testing.T) {
 		expected []domain.FieldError
 	}{
 		{
-			name:     "hybrid attendance without work models",
-			input:    newDraftArgs{hybridAttendance: &domain.HybridAttendanceInput{Type: "agreed"}},
-			expected: []domain.FieldError{{Field: "hybridAttendance", Code: "not_allowed"}},
-		},
-		{
-			name: "hybrid attendance for office work only",
+			name: "a broken location is reported beside another broken field",
 			input: newDraftArgs{
-				workModels:       []string{"office"},
-				hybridAttendance: &domain.HybridAttendanceInput{Type: "schedule", Days: new(2), Period: "week"},
-			},
-			expected: []domain.FieldError{{Field: "hybridAttendance", Code: "not_allowed"}},
-		},
-		{
-			name: "hybrid attendance for remote and office work",
-			input: newDraftArgs{
-				workModels:       []string{"remote", "office"},
-				hybridAttendance: &domain.HybridAttendanceInput{Type: "schedule", Days: new(2), Period: "week"},
-			},
-			expected: []domain.FieldError{{Field: "hybridAttendance", Code: "not_allowed"}},
-		},
-		{
-			name: "agreed attendance for remote work only",
-			input: newDraftArgs{
-				workModels:       []string{"remote"},
-				hybridAttendance: &domain.HybridAttendanceInput{Type: "agreed"},
-			},
-			expected: []domain.FieldError{{Field: "hybridAttendance", Code: "not_allowed"}},
-		},
-		{
-			name: "attendance with a bad work model reports only the work model",
-			input: newDraftArgs{
-				workModels:       []string{"office", "moon"},
-				hybridAttendance: &domain.HybridAttendanceInput{Type: "agreed"},
-			},
-			expected: []domain.FieldError{{Field: "workModels[1]", Code: "unknown_value"}},
-		},
-		{
-			name: "attendance conflict is reported beside another broken field",
-			input: newDraftArgs{
-				companyName:      new(strings.Repeat("a", 201)),
-				workModels:       []string{"office"},
-				hybridAttendance: &domain.HybridAttendanceInput{Type: "agreed"},
+				companyName: new(strings.Repeat("a", 201)),
+				locations:   []domain.LocationInput{{Code: "PL", WorkModel: "office"}},
+				placeTypes:  map[string]domain.PlaceType{"PL": "country"},
 			},
 			expected: []domain.FieldError{
 				{Field: "companyName", Code: "too_long"},
-				{Field: "hybridAttendance", Code: "not_allowed"},
+				{Field: "locations[0].code", Code: "not_allowed"},
 			},
 		},
 		{
@@ -283,12 +250,12 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 
 	// Given
 	input := newDraftArgs{
-		companyName:      new(strings.Repeat("a", 201)),
-		description:      new("a\x00b"),
-		apply:            &domain.ApplyInput{Type: "link", Value: "http://example.com"},
-		workTime:         new("x"),
-		workModels:       []string{"x"},
-		hybridAttendance: &domain.HybridAttendanceInput{Type: "x"},
+		companyName: new(strings.Repeat("a", 201)),
+		description: new("a\x00b"),
+		apply:       &domain.ApplyInput{Type: "link", Value: "http://example.com"},
+		workTime:    new("x"),
+		locations:   []domain.LocationInput{{Code: "PL", WorkModel: "x"}},
+		placeTypes:  map[string]domain.PlaceType{"PL": "country"},
 	}
 	expected := []domain.FieldError{
 		{Field: "title", Code: "required"},
@@ -296,8 +263,7 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 		{Field: "description", Code: "invalid_characters"},
 		{Field: "apply.value", Code: "invalid_format"},
 		{Field: "workTime", Code: "unknown_value"},
-		{Field: "workModels[0]", Code: "unknown_value"},
-		{Field: "hybridAttendance.type", Code: "unknown_value"},
+		{Field: "locations[0].workModel", Code: "unknown_value"},
 	}
 
 	// When
