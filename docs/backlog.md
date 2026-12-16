@@ -562,6 +562,7 @@ Create needs only the title. Required fields are checked at submit, which
 comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45, 50
 and 60.
 Done when: every slice is built, each one by its spec's list.
+Spec: `specs/store-draft-locations.md`
 Source: fields discussion 2026-12-12.
 
 ### 48. Invisible characters that the posting rules accept (`decide`)
