@@ -6,7 +6,7 @@
 How an AI coding assistant loads its instruction files (our `CLAUDE.md`
 files), how long they should be and what belongs in them. The sources
 describe one tool and may change, so each claim has a date. Confidence labels
-are explained in `market.md`.
+are explained in `README.md`.
 
 ## What the sources say
 Verified, read on 2026-12-11 on the tool maker's own pages.

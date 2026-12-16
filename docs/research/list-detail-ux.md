@@ -5,7 +5,7 @@
 
 What is known about showing a posting's details from the search list: a
 separate page, a side pane, or a card that expands in place. Confidence
-labels are explained in `market.md`. Most UX evidence here is from
+labels are explained in `README.md`. Most UX evidence here is from
 e-commerce or from vendors, and none is about job boards, so it is
 analogy. Our own inferences are marked.
 

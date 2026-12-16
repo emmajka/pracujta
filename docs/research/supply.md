@@ -5,7 +5,7 @@
 
 Where the first job postings can come from, and what is legally safe. This
 is research, not legal advice. Confidence labels are explained in
-`market.md`.
+`README.md`.
 
 ## Options
 | Route | Status |

@@ -4,7 +4,7 @@
 - Last checked: 2026-12-09
 
 How to check that an employer is a real company, and which Polish registers
-can help. Confidence labels are explained in `market.md`.
+can help. Confidence labels are explained in `README.md`.
 
 ## Direction
 Agreed on 2026-12-09, details to be settled when the employer account is

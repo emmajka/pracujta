@@ -5,7 +5,7 @@
 
 How job pages reach candidates through Google, and what that means for our
 data and for the URLs of search and filter pages. Confidence labels are
-explained in `market.md`.
+explained in `README.md`.
 
 ## What Google requires
 Source: Google's job posting guide, read in full on 2026-12-11 (the page says

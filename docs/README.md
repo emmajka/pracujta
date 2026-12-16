@@ -42,7 +42,7 @@ their folder does not say it.
 - `roadmap.md`: the order of work as milestones with exit checks. Draft.
 - `backlog.md`: deferred work and open questions.
 - `ideas/`: ideas that are not decided. Read `ideas/README.md` first.
-- `research/`: sourced research, each file with a confidence label per claim.
+- `research/`: sourced research. Read `research/README.md` first.
   - `market.md`: competitors, owners, prices and what their sites do.
   - `supply.md`: where the first job postings can come from, and the legal
     limits.

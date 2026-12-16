@@ -5,7 +5,7 @@
 
 How competitors search and filter, which engines could power our search, and
 what speed and caching rules apply. Nothing here is built or decided.
-Confidence labels are explained in `market.md`. "Measured" means our own
+Confidence labels are explained in `README.md`. "Measured" means our own
 queries on the live site, signed out, on 2026-12-10, and counts are one-day
 snapshots. A measured claim is verified for that day only.
 

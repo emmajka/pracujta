@@ -38,7 +38,7 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
 - Verify before saying work is done: run the checks that exist and show the
   output.
 - Research: facts with sources, not rumors or guesses. Say what you could
-  not verify.
+  not verify (format: `docs/research/README.md`).
 - No AI features (chatbots etc.) for now.
 - Deferred work and open questions go to `docs/backlog.md` (rules at its
   top); propose an entry when we defer something. Ideas that are not

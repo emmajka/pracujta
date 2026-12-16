@@ -4,7 +4,7 @@
 - Last checked: 2026-12-10
 
 How job boards earn, which Polish and EU rules limit each option, and what
-that means for us. Confidence labels are explained in `market.md`. Nothing
+that means for us. Confidence labels are explained in `README.md`. Nothing
 here is legal or tax advice, and nothing is decided.
 
 ## What incumbents report

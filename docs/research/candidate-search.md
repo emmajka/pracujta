@@ -6,7 +6,7 @@
 What is known about letting employers search a pool of registered
 candidates, often called a CV database ("baza CV"). This is research, not
 legal advice, and no lawyer has reviewed it. Confidence labels are explained
-in `market.md`. Only four pages were read in full: the Indeed help page, the
+in `README.md`. Only four pages were read in full: the Indeed help page, the
 Aplikuj.pl employer page, the eRecruiter offer page and the 100Hires
 comparison. Everything else comes from search-result summaries and is marked
 secondary or unverified. Our own inferences are marked as such.

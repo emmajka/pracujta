@@ -4,7 +4,7 @@
 - Last checked: 2026-12-09
 
 What is known about reaching employers and candidates cheaply in Poland.
-Confidence labels are explained in `market.md`. Most marketing advice found
+Confidence labels are explained in `README.md`. Most marketing advice found
 comes from vendors, so little here is verified.
 
 ## Outreach to employers: the legal question

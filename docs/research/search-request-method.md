@@ -5,7 +5,7 @@
 
 Which HTTP method a search endpoint should use, and what standards and
 products say. Nothing here is built or decided. Confidence labels are
-explained in `market.md`.
+explained in `README.md`.
 
 ## Standards
 - RFC 9110 calls GET the primary mechanism of information retrieval and "the

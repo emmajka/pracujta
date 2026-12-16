@@ -5,7 +5,7 @@
 
 Which crates the search spike uses for HTTP and JSON, and what we measured.
 Nothing here is decided: whether search is a Rust service at all is backlog
-entry 44. Confidence labels are explained in `market.md`. "Measured" means our
+entry 44. Confidence labels are explained in `README.md`. "Measured" means our
 own run. The benchmark programs were throwaway code in a scratch folder and
 were not kept, so a number can be repeated only by writing them again.
 

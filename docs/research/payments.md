@@ -5,7 +5,7 @@
 
 How competitors take payment, which payment methods can be reversed by the
 payer, and what that means for the checkout design. Confidence labels are
-explained in `market.md`. Nothing here is legal or tax advice.
+explained in `README.md`. Nothing here is legal or tax advice.
 
 ## How competitors sell
 Read on 2026-12-10, signed out, public pages only.

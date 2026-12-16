@@ -4,13 +4,8 @@
 - Last checked: 2026-12-15
 
 Who we compete with, what they charge and what their sites do. Written
-before the vision, so the vision can be tested against facts.
-
-Confidence labels used below:
-- verified: read on the owner's own page or in the owner's own release.
-- secondary: reported by a third party, or read from a summary of the source.
-- vendor: from a vendor that sells a product in this market. Not independent.
-- unverified: not checked, or sources conflict.
+before the vision, so the vision can be tested against facts. Confidence
+labels are explained in `README.md`.
 
 ## Owners and structure
 - Grupa Pracuj owns pracuj.pl, theprotocol.it and eRecruiter, and agreed to
