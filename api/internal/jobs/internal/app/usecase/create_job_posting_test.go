@@ -1,6 +1,7 @@
 package usecase_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"testing"
@@ -19,10 +20,12 @@ import (
 const createJobPostingValidTitle = "Go developer"
 
 type createJobPostingTest struct {
-	jobPostingRepoMock *portoutMocks.JobPostingRepo
-	locationRepoMock   *portoutMocks.LocationRepo
-	uuidGenMock        *portoutMocks.UUIDGenerator
-	publicIDGenMock    *portoutMocks.PublicIDGenerator
+	txProviderMock             *portoutMocks.TxProvider
+	jobPostingRepoMock         *portoutMocks.JobPostingRepo
+	jobPostingLocationRepoMock *portoutMocks.JobPostingLocationRepo
+	locationRepoMock           *portoutMocks.LocationRepo
+	uuidGenMock                *portoutMocks.UUIDGenerator
+	publicIDGenMock            *portoutMocks.PublicIDGenerator
 
 	target *usecase.CreateJobPosting
 }
@@ -30,18 +33,29 @@ type createJobPostingTest struct {
 func newCreateJobPostingTestSetup(t *testing.T) createJobPostingTest {
 	t.Helper()
 
+	txProviderMock := portoutMocks.NewTxProvider(t)
 	jobPostingRepoMock := portoutMocks.NewJobPostingRepo(t)
+	jobPostingLocationRepoMock := portoutMocks.NewJobPostingLocationRepo(t)
 	locationRepoMock := portoutMocks.NewLocationRepo(t)
 	uuidGenMock := portoutMocks.NewUUIDGenerator(t)
 	publicIDGenMock := portoutMocks.NewPublicIDGenerator(t)
 
 	return createJobPostingTest{
-		jobPostingRepoMock: jobPostingRepoMock,
-		locationRepoMock:   locationRepoMock,
-		uuidGenMock:        uuidGenMock,
-		publicIDGenMock:    publicIDGenMock,
+		txProviderMock:             txProviderMock,
+		jobPostingRepoMock:         jobPostingRepoMock,
+		jobPostingLocationRepoMock: jobPostingLocationRepoMock,
+		locationRepoMock:           locationRepoMock,
+		uuidGenMock:                uuidGenMock,
+		publicIDGenMock:            publicIDGenMock,
 
-		target: usecase.NewCreateJobPosting(jobPostingRepoMock, locationRepoMock, uuidGenMock, publicIDGenMock),
+		target: usecase.NewCreateJobPosting(
+			txProviderMock,
+			jobPostingRepoMock,
+			jobPostingLocationRepoMock,
+			locationRepoMock,
+			uuidGenMock,
+			publicIDGenMock,
+		),
 	}
 }
 
@@ -54,6 +68,11 @@ func createJobPostingDraft(id, publicID string) *domain.JobPosting {
 	}
 }
 
+// createJobPostingRunInTx stands in for a transaction that only runs fn.
+func createJobPostingRunInTx(ctx context.Context, fn func(context.Context) error) error {
+	return fn(ctx)
+}
+
 func TestCreateJobPosting_SavesDraftWithGeneratedIDs(t *testing.T) {
 	t.Parallel()
 	ts := newCreateJobPostingTestSetup(t)
@@ -62,7 +81,9 @@ func TestCreateJobPosting_SavesDraftWithGeneratedIDs(t *testing.T) {
 	expected := createJobPostingDraft("11111111-1111-1111-1111-111111111111", "abcdefghjk")
 	ts.uuidGenMock.EXPECT().NewUUID().Return("11111111-1111-1111-1111-111111111111", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("abcdefghjk").Once()
+	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(createJobPostingRunInTx).Once()
 	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, expected).Return(nil).Once()
+	ts.jobPostingLocationRepoMock.EXPECT().Create(mock.Anything, expected.ID, expected.Locations).Return(nil).Once()
 
 	// When
 	actual, err := ts.target.Create(t.Context(), in.CreateJobPostingCommand{Title: "  Go developer "})
@@ -108,7 +129,9 @@ func TestCreateJobPosting_SavesDraftWithEveryField(t *testing.T) {
 		Return(map[string]domain.PlaceType{"gn-2": "city", "PL": "country", "gn-1": "city"}, nil).Once()
 	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
+	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(createJobPostingRunInTx).Once()
 	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, expected).Return(nil).Once()
+	ts.jobPostingLocationRepoMock.EXPECT().Create(mock.Anything, expected.ID, expected.Locations).Return(nil).Once()
 
 	// When
 	actual, err := ts.target.Create(t.Context(), cmd)
@@ -131,9 +154,11 @@ func TestCreateJobPosting_RetriesWithNewIDsWhenPublicIDTaken(t *testing.T) {
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p2").Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p3").Once()
+	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(createJobPostingRunInTx).Times(3)
 	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, createJobPostingDraft("u1", "p1")).Return(taken).Once()
 	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, createJobPostingDraft("u2", "p2")).Return(taken).Once()
 	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, expected).Return(nil).Once()
+	ts.jobPostingLocationRepoMock.EXPECT().Create(mock.Anything, expected.ID, expected.Locations).Return(nil).Once()
 
 	// When
 	actual, err := ts.target.Create(t.Context(), in.CreateJobPostingCommand{Title: createJobPostingValidTitle})
@@ -165,11 +190,15 @@ func TestCreateJobPosting_PublicIDRetryLimit(t *testing.T) {
 			taken := fmt.Errorf("insert job posting: %w", out.ErrPublicIDTaken)
 			ts.uuidGenMock.EXPECT().NewUUID().Return("u", nil).Times(tt.expectedAttempts)
 			ts.publicIDGenMock.EXPECT().NewPublicID().Return("p").Times(tt.expectedAttempts)
+			ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(createJobPostingRunInTx).
+				Times(tt.expectedAttempts)
 			if tt.taken > 0 {
 				ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, mock.Anything).Return(taken).Times(tt.taken)
 			}
 			if tt.expectedErr == nil {
 				ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil).Once()
+				ts.jobPostingLocationRepoMock.EXPECT().Create(mock.Anything, mock.Anything, mock.Anything).
+					Return(nil).Once()
 			}
 
 			// When
@@ -194,6 +223,7 @@ func TestCreateJobPosting_DoesNotRetryOtherErrors(t *testing.T) {
 	boom := errors.New("boom")
 	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
+	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(createJobPostingRunInTx).Once()
 	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, mock.Anything).Return(boom).Once()
 
 	// When
@@ -279,9 +309,11 @@ func TestCreateJobPosting_LooksUpLocationsOnce(t *testing.T) {
 	ts.uuidGenMock.EXPECT().NewUUID().Return("u2", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p2").Once()
+	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(createJobPostingRunInTx).Times(2)
 	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, first).
 		Return(fmt.Errorf("execute: %w", out.ErrPublicIDTaken)).Once()
 	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, expected).Return(nil).Once()
+	ts.jobPostingLocationRepoMock.EXPECT().Create(mock.Anything, expected.ID, expected.Locations).Return(nil).Once()
 
 	// When
 	actual, err := ts.target.Create(t.Context(), cmd)
@@ -309,4 +341,94 @@ func TestCreateJobPosting_ReturnsLookupErrorWithoutSaving(t *testing.T) {
 	// Then
 	require.ErrorIs(t, err, boom)
 	assert.Nil(t, actual)
+}
+
+type createJobPostingTxKey struct{}
+
+func TestCreateJobPosting_SavesLocationsInTheTransaction(t *testing.T) {
+	t.Parallel()
+	ts := newCreateJobPostingTestSetup(t)
+
+	// Given
+	cmd := in.CreateJobPostingCommand{
+		Title:     createJobPostingValidTitle,
+		Locations: []domain.LocationInput{{Code: "PL", WorkModel: "remote"}},
+	}
+	expected := createJobPostingDraft("u1", "p1")
+	expected.Locations = []domain.PostingLocation{{Code: "PL", WorkModel: "remote"}}
+	inTx := mock.MatchedBy(func(ctx context.Context) bool {
+		return ctx.Value(createJobPostingTxKey{}) != nil
+	})
+	ts.locationRepoMock.EXPECT().GetTypesByCodes(mock.Anything, []string{"PL"}).
+		Return(map[string]domain.PlaceType{"PL": "country"}, nil).Once()
+	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
+	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
+	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).
+		RunAndReturn(func(ctx context.Context, fn func(context.Context) error) error {
+			return fn(context.WithValue(ctx, createJobPostingTxKey{}, true))
+		}).Once()
+	// The location rows refer to the posting, so it must be saved first.
+	savePosting := ts.jobPostingRepoMock.EXPECT().Create(inTx, expected).Return(nil).Once()
+	ts.jobPostingLocationRepoMock.EXPECT().Create(inTx, expected.ID, expected.Locations).
+		Return(nil).Once().NotBefore(savePosting)
+
+	// When
+	actual, err := ts.target.Create(t.Context(), cmd)
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestCreateJobPosting_ReturnsLocationSaveError(t *testing.T) {
+	t.Parallel()
+	ts := newCreateJobPostingTestSetup(t)
+
+	// Given
+	boom := errors.New("boom")
+	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
+	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
+	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(createJobPostingRunInTx).Once()
+	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil).Once()
+	ts.jobPostingLocationRepoMock.EXPECT().Create(mock.Anything, mock.Anything, mock.Anything).Return(boom).Once()
+
+	// When
+	actual, err := ts.target.Create(t.Context(), in.CreateJobPostingCommand{Title: createJobPostingValidTitle})
+
+	// Then
+	require.ErrorIs(t, err, boom)
+	assert.Nil(t, actual)
+}
+
+func TestCreateJobPosting_RetriesInANewTransaction(t *testing.T) {
+	t.Parallel()
+	ts := newCreateJobPostingTestSetup(t)
+
+	// Given
+	var txResults []error
+	expected := createJobPostingDraft("u2", "p2")
+	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
+	ts.uuidGenMock.EXPECT().NewUUID().Return("u2", nil).Once()
+	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
+	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p2").Once()
+	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).
+		RunAndReturn(func(ctx context.Context, fn func(context.Context) error) error {
+			err := fn(ctx)
+			txResults = append(txResults, err)
+
+			return err
+		}).Times(2)
+	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, createJobPostingDraft("u1", "p1")).
+		Return(fmt.Errorf("execute: %w", out.ErrPublicIDTaken)).Once()
+	ts.jobPostingRepoMock.EXPECT().Create(mock.Anything, expected).Return(nil).Once()
+	ts.jobPostingLocationRepoMock.EXPECT().Create(mock.Anything, expected.ID, expected.Locations).Return(nil).Once()
+
+	// When
+	_, err := ts.target.Create(t.Context(), in.CreateJobPostingCommand{Title: createJobPostingValidTitle})
+
+	// Then
+	require.NoError(t, err)
+	require.Len(t, txResults, 2)
+	require.ErrorIs(t, txResults[0], out.ErrPublicIDTaken)
+	require.NoError(t, txResults[1])
 }

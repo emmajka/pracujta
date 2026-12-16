@@ -16,27 +16,32 @@ var _ in.CreateJobPostingUseCase = (*CreateJobPosting)(nil)
 const maxPublicIDAttempts = 5
 
 type CreateJobPosting struct {
-	jobPostingRepo out.JobPostingRepo
-	locationRepo   out.LocationRepo
-	uuidGen        out.UUIDGenerator
-	publicIDGen    out.PublicIDGenerator
+	txProvider             out.TxProvider
+	jobPostingRepo         out.JobPostingRepo
+	jobPostingLocationRepo out.JobPostingLocationRepo
+	locationRepo           out.LocationRepo
+	uuidGen                out.UUIDGenerator
+	publicIDGen            out.PublicIDGenerator
 }
 
 func NewCreateJobPosting(
+	txProvider out.TxProvider,
 	jobPostingRepo out.JobPostingRepo,
+	jobPostingLocationRepo out.JobPostingLocationRepo,
 	locationRepo out.LocationRepo,
 	uuidGen out.UUIDGenerator,
 	publicIDGen out.PublicIDGenerator,
 ) *CreateJobPosting {
 	return &CreateJobPosting{
-		jobPostingRepo: jobPostingRepo,
-		locationRepo:   locationRepo,
-		uuidGen:        uuidGen,
-		publicIDGen:    publicIDGen,
+		txProvider:             txProvider,
+		jobPostingRepo:         jobPostingRepo,
+		jobPostingLocationRepo: jobPostingLocationRepo,
+		locationRepo:           locationRepo,
+		uuidGen:                uuidGen,
+		publicIDGen:            publicIDGen,
 	}
 }
 
-// Create checks the locations of a draft but does not store them.
 func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCommand) (*domain.JobPosting, error) {
 	placeTypeByCode, err := u.lookUpPlaceTypes(ctx, cmd.Locations)
 	if err != nil {
@@ -49,14 +54,17 @@ func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCo
 			return nil, err
 		}
 
-		err = u.jobPostingRepo.Create(ctx, draft)
+		// A failed insert aborts its transaction, so each attempt needs a new one.
+		err = u.txProvider.InTx(ctx, func(ctx context.Context) error {
+			return u.saveDraft(ctx, draft)
+		})
 		if errors.Is(err, out.ErrPublicIDTaken) && attempt < maxPublicIDAttempts {
 			slog.WarnContext(ctx, "public id taken", "attempt", attempt)
 
 			continue
 		}
 		if err != nil {
-			return nil, fmt.Errorf("create job posting: %w", err)
+			return nil, fmt.Errorf("save job posting draft: %w", err)
 		}
 
 		return draft, nil
@@ -78,6 +86,17 @@ func (u *CreateJobPosting) lookUpPlaceTypes(
 	}
 
 	return placeTypeByCode, nil
+}
+
+func (u *CreateJobPosting) saveDraft(ctx context.Context, draft *domain.JobPosting) error {
+	if err := u.jobPostingRepo.Create(ctx, draft); err != nil {
+		return fmt.Errorf("create job posting: %w", err)
+	}
+	if err := u.jobPostingLocationRepo.Create(ctx, draft.ID, draft.Locations); err != nil {
+		return fmt.Errorf("create job posting locations: %w", err)
+	}
+
+	return nil
 }
 
 // newDraft makes a draft with fresh IDs, so a retry never reuses an ID.

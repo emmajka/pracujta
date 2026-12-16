@@ -55,11 +55,11 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 		"public_id":    string(posting.PublicID),
 		"title":        posting.Title,
 		"status":       string(posting.Status),
-		"company_name": nullIfEmpty(posting.CompanyName),
-		"description":  nullIfEmpty(posting.Description),
-		"apply_type":   nullIfEmpty(string(posting.Apply.Kind)),
-		"apply_value":  nullIfEmpty(posting.Apply.Value),
-		"work_time":    nullIfEmpty(string(posting.WorkTime)),
+		"company_name": nullIfZero(posting.CompanyName),
+		"description":  nullIfZero(posting.Description),
+		"apply_type":   nullIfZero(string(posting.Apply.Kind)),
+		"apply_value":  nullIfZero(posting.Apply.Value),
+		"work_time":    nullIfZero(string(posting.WorkTime)),
 	})
 	// Only a broken public ID constraint means a retry with a new ID can work.
 	// Any other violation, such as a duplicate id, stays a plain error. A row
@@ -74,14 +74,4 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 	}
 
 	return nil
-}
-
-// nullIfEmpty stores a field the employer left out, an empty string in the
-// domain, as NULL.
-func nullIfEmpty(s string) *string {
-	if s == "" {
-		return nil
-	}
-
-	return &s
 }
