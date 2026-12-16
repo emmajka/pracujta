@@ -60,5 +60,6 @@ easily reversible choices.
 | [0010](0010-run-transactions-through-the-context-again.md) | Run transactions through the context again | accepted | api |
 | [0011](0011-model-places-as-one-locations-table.md) | Model places as one locations table | accepted | api/jobs |
 | [0012](0012-give-ports-their-own-layer-next-to-domain-app-and-adapter.md) | Give ports their own layer next to domain, app and adapter | accepted | api |
-| [0013](0013-write-forward-only-migrations.md) | Write forward-only migrations | accepted | api |
+| [0013](0013-write-forward-only-migrations.md) | Write forward-only migrations | superseded by 0015 | api |
 | [0014](0014-hand-each-build-task-over-as-a-short-test-first-spec.md) | Hand each build task over as a short, test-first spec | accepted | global |
+| [0015](0015-edit-migrations-in-place-until-the-first-deploy.md) | Edit migrations in place until the first deploy | accepted | api |

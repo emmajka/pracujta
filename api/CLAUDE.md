@@ -106,15 +106,16 @@ Before writing or changing a handler, a route or middleware, read
 - Do not add any library, framework, tool or Go dependency (including
   `go get`) without asking first. Prefer the standard library.
 
-## Migrations (per 0013)
+## Migrations (per 0015)
 - Migrations are plain SQL files in `internal/<module>/migrations/`, owned
-  by that module, applied by goose and never from application code.
-  Forward-only: no `-- +goose Down`.
-- Create one with `make migration name=<snake_case_name>` from `api/`. Never
-  edit or renumber an applied migration, and never run `goose down`. Fix a
-  mistake with a new migration.
-- A migration must work with the previous app version. Drop old columns in a
-  later release.
+  by that module, applied by goose and never from application code. No
+  `-- +goose Down`, and never run `goose down`.
+- Create one with `make migration name=<snake_case_name>` from `api/`.
+  Until the first deploy, edit a migration in place and reset the local and
+  test databases. After it, never edit or renumber an applied migration;
+  fix a mistake with a new migration.
+- After the first deploy, a migration must work with the previous app
+  version. Drop old columns in a later release.
 - A new table has `created_at timestamptz NOT NULL DEFAULT now()` and a
   nullable `updated_at timestamptz` with no default and no trigger. Only the
   application sets `updated_at` (owner).

@@ -1,6 +1,6 @@
 # 0013: Write forward-only migrations
 
-- Status: accepted
+- Status: superseded by 0015
 - Date: 2026-12-15
 - Scope: api
 - Supersedes: none

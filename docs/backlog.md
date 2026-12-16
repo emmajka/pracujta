@@ -554,6 +554,8 @@ before step 3 of slice 1, and the new rows are stored in slice 4. (proposed)
 Create needs only the title. Required fields are checked at submit, which
 comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45 and
 50.
+Done when: every slice is built, each one by its spec's list.
+Spec: `specs/store-the-scalar-fields.md` (slice 1, step 3).
 Source: fields discussion 2026-12-12.
 
 ### 48. Invisible characters that the posting rules accept (`decide`)
