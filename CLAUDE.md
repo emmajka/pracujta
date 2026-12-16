@@ -40,11 +40,9 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
 - Research: facts with sources, not rumors or guesses. Say what you could
   not verify.
 - No AI features (chatbots etc.) for now.
-- Deferred work and open questions go to `docs/backlog.md`. Ideas that are
-  not decided go to `docs/ideas/`. Propose an entry when we defer something.
-  A new backlog entry goes at the end of Later with the next number. A
-  number is an ID: never reuse or renumber it. A finished entry moves to
-  Done, a dropped one to Dropped, and keeps its number.
+- Deferred work and open questions go to `docs/backlog.md` (rules at its
+  top); propose an entry when we defer something. Ideas that are not
+  decided go to `docs/ideas/`.
 
 ## Repo map
 - `api/`: Go backend, a modular monolith. See `api/CLAUDE.md`.

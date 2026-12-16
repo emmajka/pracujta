@@ -13,7 +13,8 @@ How to use it:
 - A number is an ID. Never reuse it, renumber it or delete the entry, so
   other files can refer to it. Write "entry 17" in prose, never a bare
   number. The position in the file is the priority.
-- A new entry takes the highest number in the file plus one. Find it with
+- A new entry takes the highest number in the file plus one, and goes at
+  the end of Later. Find the number with
   `grep -o '^### [0-9]*' docs/backlog.md | cut -d' ' -f2 | sort -n | tail -1`.
 - Move an entry to Done with the commit or PR when it is finished. Move a
   dropped one to Dropped with a one-line reason. Both keep their number. A

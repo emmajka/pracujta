@@ -18,6 +18,7 @@ goes here.
 | How to build one tricky thing | `design/` if it spans components, else `<component>/docs/` |
 | How to write code or tests in a component: structure, names, examples, reasons | `<component>/docs/` |
 | A concrete task, or a question to settle | `backlog.md` |
+| A step-by-step procedure the agent repeats | `.claude/skills/<name>/SKILL.md`. It lists steps and points to the rules; it never restates them |
 | Why we build this, for whom, what we bet on | `vision.md` |
 | The order of work, as milestones and epics | `roadmap.md` |
 | Sourced research: market, supply, SEO, search, verification, marketing, payments, revenue, candidate search, list and detail UX, agent instructions | `research/` |
