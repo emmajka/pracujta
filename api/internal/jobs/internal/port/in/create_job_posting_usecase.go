@@ -13,6 +13,7 @@ type CreateJobPostingCommand struct {
 	Description *string
 	Apply       *domain.ApplyInput
 	WorkTime    *string
+	Seniority   *string
 	Locations   []domain.LocationInput
 }
 

@@ -104,6 +104,7 @@ func TestCreateJobPosting_SavesDraftWithEveryField(t *testing.T) {
 		Description: new("First line\nł"),
 		Apply:       &domain.ApplyInput{Type: "link", Value: "https://example.com/apply"},
 		WorkTime:    new("part_time"),
+		Seniority:   new("senior"),
 		Locations: []domain.LocationInput{
 			{Code: "gn-2", WorkModel: "office"},
 			{Code: "PL", WorkModel: "remote"},
@@ -119,6 +120,7 @@ func TestCreateJobPosting_SavesDraftWithEveryField(t *testing.T) {
 		Description: "First line\nł",
 		Apply:       domain.Apply{Kind: "link", Value: "https://example.com/apply"},
 		WorkTime:    "part_time",
+		Seniority:   "senior",
 		Locations: []domain.PostingLocation{
 			{Code: "gn-2", WorkModel: "office"},
 			{Code: "PL", WorkModel: "remote"},

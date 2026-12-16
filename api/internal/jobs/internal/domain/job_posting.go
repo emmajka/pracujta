@@ -22,6 +22,7 @@ type JobPosting struct {
 	Description string
 	Apply       Apply
 	WorkTime    WorkTime
+	Seniority   Seniority
 	Locations   []PostingLocation
 }
 
@@ -33,7 +34,7 @@ func NewDraft(
 	title string,
 	companyName, description *string,
 	apply *ApplyInput,
-	workTime *string,
+	workTime, seniority *string,
 	locations []LocationInput,
 	placeTypeByCode map[string]PlaceType,
 ) (*JobPosting, error) {
@@ -57,6 +58,8 @@ func NewDraft(
 	posting.Apply, problems = newApply(apply)
 	errs = append(errs, problems...)
 	posting.WorkTime, problems = newWorkTime(workTime)
+	errs = append(errs, problems...)
+	posting.Seniority, problems = newSeniority(seniority)
 	errs = append(errs, problems...)
 	posting.Locations, problems = newLocations(locations, placeTypeByCode)
 	errs = append(errs, problems...)

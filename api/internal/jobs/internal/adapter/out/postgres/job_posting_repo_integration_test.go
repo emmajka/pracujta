@@ -139,25 +139,31 @@ func TestJobPostingRepo_Create_StoresScalarFields(t *testing.T) {
 		name               string
 		apply              domain.Apply
 		workTime           domain.WorkTime
+		seniority          domain.Seniority
 		expectedApplyType  string
 		expectedApplyValue string
 		expectedWorkTime   string
+		expectedSeniority  string
 	}{
 		{
 			name:               "email and part time",
 			apply:              domain.Apply{Kind: domain.ApplyKindEmail, Value: "jobs@example.com"},
 			workTime:           domain.WorkTimePart,
+			seniority:          domain.SeniorityJunior,
 			expectedApplyType:  "email",
 			expectedApplyValue: "jobs@example.com",
 			expectedWorkTime:   "part_time",
+			expectedSeniority:  "junior",
 		},
 		{
 			name:               "link and full time",
 			apply:              domain.Apply{Kind: domain.ApplyKindLink, Value: "https://example.com/jobs/1"},
 			workTime:           domain.WorkTimeFull,
+			seniority:          domain.SenioritySenior,
 			expectedApplyType:  "link",
 			expectedApplyValue: "https://example.com/jobs/1",
 			expectedWorkTime:   "full_time",
+			expectedSeniority:  "senior",
 		},
 	}
 	for _, tt := range tests {
@@ -171,21 +177,58 @@ func TestJobPostingRepo_Create_StoresScalarFields(t *testing.T) {
 			posting.Description = "First line\nSecond line"
 			posting.Apply = tt.apply
 			posting.WorkTime = tt.workTime
+			posting.Seniority = tt.seniority
 
 			// When
 			actual := ts.target.Create(t.Context(), posting)
 
 			// Then
 			require.NoError(t, actual)
-			var companyName, description, applyType, applyValue, workTime string
+			var companyName, description, applyType, applyValue, workTime, seniority string
 			require.NoError(t, ts.pool.QueryRow(t.Context(),
-				"SELECT company_name, description, apply_type, apply_value, work_time FROM jobs.job_postings").
-				Scan(&companyName, &description, &applyType, &applyValue, &workTime))
+				"SELECT company_name, description, apply_type, apply_value, work_time, seniority FROM jobs.job_postings").
+				Scan(&companyName, &description, &applyType, &applyValue, &workTime, &seniority))
 			assert.Equal(t, "Acme", companyName)
 			assert.Equal(t, "First line\nSecond line", description)
 			assert.Equal(t, tt.expectedApplyType, applyType)
 			assert.Equal(t, tt.expectedApplyValue, applyValue)
 			assert.Equal(t, tt.expectedWorkTime, workTime)
+			assert.Equal(t, tt.expectedSeniority, seniority)
+		})
+	}
+}
+
+func TestJobPostingRepo_Create_StoresEverySeniority(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name      string
+		seniority string
+	}{
+		{name: "intern", seniority: "intern"},
+		{name: "junior", seniority: "junior"},
+		{name: "mid", seniority: "mid"},
+		{name: "senior", seniority: "senior"},
+		{name: "lead", seniority: "lead"},
+		{name: "manager", seniority: "manager"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newJobPostingRepoTestSetup(t)
+
+			// Given
+			posting := jobPostingRepoPosting(jobPostingRepoFirstID, jobPostingRepoFirstPublicID)
+			posting.Seniority = domain.Seniority(tt.seniority)
+
+			// When
+			err := ts.target.Create(t.Context(), posting)
+
+			// Then
+			require.NoError(t, err)
+			var actual string
+			require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT seniority FROM jobs.job_postings").Scan(&actual))
+			assert.Equal(t, tt.seniority, actual)
 		})
 	}
 }
@@ -202,15 +245,16 @@ func TestJobPostingRepo_Create_StoresAbsentFieldsAsNull(t *testing.T) {
 
 	// Then
 	require.NoError(t, actual)
-	var companyName, description, applyType, applyValue, workTime *string
+	var companyName, description, applyType, applyValue, workTime, seniority *string
 	require.NoError(t, ts.pool.QueryRow(t.Context(),
-		"SELECT company_name, description, apply_type, apply_value, work_time FROM jobs.job_postings").
-		Scan(&companyName, &description, &applyType, &applyValue, &workTime))
+		"SELECT company_name, description, apply_type, apply_value, work_time, seniority FROM jobs.job_postings").
+		Scan(&companyName, &description, &applyType, &applyValue, &workTime, &seniority))
 	assert.Nil(t, companyName)
 	assert.Nil(t, description)
 	assert.Nil(t, applyType)
 	assert.Nil(t, applyValue)
 	assert.Nil(t, workTime)
+	assert.Nil(t, seniority)
 }
 
 func TestJobPostingRepo_Create_JoinsTransaction(t *testing.T) {
@@ -333,11 +377,13 @@ func TestJobPostingRepo_Create_RejectsUnknownCodes(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name     string
-		workTime domain.WorkTime
-		apply    domain.Apply
+		name      string
+		workTime  domain.WorkTime
+		seniority domain.Seniority
+		apply     domain.Apply
 	}{
 		{name: "unknown work time", workTime: "night_shift"},
+		{name: "unknown seniority", seniority: "principal"},
 		{name: "unknown apply type", apply: domain.Apply{Kind: "fax", Value: "jobs@example.com"}},
 	}
 	for _, tt := range tests {
@@ -348,6 +394,7 @@ func TestJobPostingRepo_Create_RejectsUnknownCodes(t *testing.T) {
 			// Given
 			posting := jobPostingRepoPosting(jobPostingRepoFirstID, jobPostingRepoFirstPublicID)
 			posting.WorkTime = tt.workTime
+			posting.Seniority = tt.seniority
 			posting.Apply = tt.apply
 
 			// When

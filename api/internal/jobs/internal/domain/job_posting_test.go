@@ -20,6 +20,7 @@ type newDraftArgs struct {
 	description     *string
 	apply           *domain.ApplyInput
 	workTime        *string
+	seniority       *string
 	locations       []domain.LocationInput
 	placeTypeByCode map[string]domain.PlaceType
 }
@@ -29,7 +30,7 @@ func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, erro
 
 	return domain.NewDraft(
 		"job-1", "abcdefghjk", args.title, args.companyName, args.description,
-		args.apply, args.workTime, args.locations, args.placeTypeByCode,
+		args.apply, args.workTime, args.seniority, args.locations, args.placeTypeByCode,
 	)
 }
 
@@ -120,6 +121,7 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 				description: new(" Build things.\nWork in a team. "),
 				apply:       &domain.ApplyInput{Type: "link", Value: "https://example.com/jobs/1"},
 				workTime:    new("full_time"),
+				seniority:   new("senior"),
 				locations: []domain.LocationInput{
 					{Code: "PL", WorkModel: "remote"},
 					{
@@ -134,6 +136,7 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 				Description: "Build things.\nWork in a team.",
 				Apply:       domain.Apply{Kind: "link", Value: "https://example.com/jobs/1"},
 				WorkTime:    "full_time",
+				Seniority:   "senior",
 				Locations: []domain.PostingLocation{
 					{Code: "PL", WorkModel: "remote"},
 					{
@@ -254,6 +257,7 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 		description:     new("a\x00b"),
 		apply:           &domain.ApplyInput{Type: "link", Value: "http://example.com"},
 		workTime:        new("x"),
+		seniority:       new("x"),
 		locations:       []domain.LocationInput{{Code: "PL", WorkModel: "x"}},
 		placeTypeByCode: map[string]domain.PlaceType{"PL": "country"},
 	}
@@ -263,6 +267,7 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 		{Field: "description", Code: "invalid_characters"},
 		{Field: "apply.value", Code: "invalid_format"},
 		{Field: "workTime", Code: "unknown_value"},
+		{Field: "seniority", Code: "unknown_value"},
 		{Field: "locations[0].workModel", Code: "unknown_value"},
 	}
 

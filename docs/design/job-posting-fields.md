@@ -7,11 +7,11 @@
 Which fields a job posting has, and how they reach Google. Part of the epic
 `../epics/job-posting-lifecycle.md`. The domain checks some of these fields
 (see "Checked by the domain"), but the API stores only the title, company
-name, description, how to apply, work time and locations. Each item is marked
-`owner` (decided or agreed by the owner, on 2026-12-11 unless another date is
-given), `proposed` (a recommendation, not confirmed) or `open`. The search
-service reads these fields (`search-service-contract.md`), so a change here is
-a change there.
+name, description, how to apply, work time, seniority and locations. Each item
+is marked `owner` (decided or agreed by the owner, on 2026-12-11 unless another
+date is given), `proposed` (a recommendation, not confirmed) or `open`. The
+search service reads these fields (`search-service-contract.md`), so a change
+here is a change there.
 
 ## Basis
 - Rule (owner): the structured fields are limited to what the search result
@@ -32,7 +32,7 @@ a change there.
 | Remote areas | Where the applicant may live while working remotely: countries, groups such as the EU or Europe, proposed ones such as EMEA (with no member list yet), or worldwide, the group of all countries, which stands alone. Up to 50 entries. A group is kept as picked, so the page says "EU", and is expanded to countries when sent to search and Google. There are no exclusions: the form can start from a group's countries and let the employer untick some. (owner: the idea. owner, 2026-12-14: groups kept as picked, no exclusions, the limit of 50. proposed: the rest) |
 | Contract options | One or more, and at least one is required at submit. Each has a contract type and its own pay, so a candidate sees every pay on the card. (owner) |
 | Pay | Required at submit for every contract option. The minimum is mandatory and the maximum is optional. The employer enters the currency and the period (hour, day, week, month or year). Gross or net defaults from the contract type (gross for UoP, net plus VAT for B2B) and is asked for the other types. (owner: mandatory, the minimum, the period entered by the employer. proposed: the rest) |
-| Seniority | Exactly one of five levels, required at submit: intern, junior, mid, senior, lead or manager. A posting is for one role at one level, and an employer who hires at several levels posts separately. This keeps search and filters clear and stops merged "junior to principal" postings that would reduce the number of postings. justjoin.it also stores one level per offer, and pracuj.pl allows several (`../research/market.md`). (owner) |
+| Seniority | Exactly one of six levels, required at submit: intern, junior, mid, senior, lead or manager. Lead and manager are separate levels. A posting is for one role at one level, and an employer who hires at several levels posts separately. This keeps search and filters clear and stops merged "junior to principal" postings that would reduce the number of postings. justjoin.it also stores one level per offer, and pracuj.pl allows several (`../research/market.md`). (owner. owner, 2026-12-16: six levels, with lead and manager apart) |
 | Work time | One of full time or part time, required at submit. The form pre-selects full time. A posting has one, because pay is set per contract option, so with both, a monthly figure would not say which it is for. An employer who offers both posts twice. Allowing both would suit hourly rates, and Google's markup allows it. (owner, 2026-12-14: one value. proposed: the rest) |
 | Skills | At least one is required at submit, up to 10, picked from a normalized list, so that "golang" and "go" are one tag. They keep the order the employer gave. (owner: the order idea. proposed: the limit of 10, the minimum of one and the list) |
 | Description | Required at submit, plain text for now. The page shows it as paragraphs, and the markup carries it as `<p>` elements. For a remote job it must say so and say where applicants may live, as Google asks. (owner: required, plain text for now. proposed: the `<p>` markup) |
@@ -44,8 +44,8 @@ rejects a posting without a complete description.
 
 ## Checked by the domain
 `domain.NewDraft` applies these rules. The API passes the title, company name,
-description, how to apply, work time and locations to it. For locations it
-also takes the type of each place code.
+description, how to apply, work time, seniority and locations to it. For
+locations it also takes the type of each place code.
 
 | Field | Rule |
 |-------|------|
@@ -54,6 +54,7 @@ also takes the type of each place code.
 | Description | At most 20,000. Line breaks and tabs are the only control characters allowed. |
 | How to apply | The type is `link` or `email`. A link is `https`, at most 2,048, with a host name, a port from 1 to 65535 if any, and no spaces, `"`, `<`, `>` or user info. An email is one plain address with a host name, at most 254. |
 | Work time | `full_time` or `part_time`. |
+| Seniority | `intern`, `junior`, `mid`, `senior`, `lead` or `manager`. |
 | Locations | At most 80 rows, of which at most 10 sites (a city and a street) and 50 remote rows. A row has a code (at most 32 characters, no control characters), a work model (`office`, `hybrid`, `remote` or `office_access`), an optional street of at most 200 characters on one line, and for `hybrid` an optional attendance: minimum days, optional maximum days above it, and `week` or `month`, within 1 to 4 days a week or 1 to 16 a month. No attendance means "to be agreed". A city is needed for office, hybrid and office access, and a country or a group for remote. Refused: a repeated row, the world with another remote row, and office access without a remote row. Details: `locations.md`. |
 
 A host name has at least two labels made of letters, digits and hyphens. No
@@ -93,8 +94,8 @@ per domain or country, or carry extra data such as a Google mapping.
 | Posting status | code | The state machine is code. The database keeps `text` with a `CHECK`, as migration 00001 does. |
 | Work model, work time | code | Code branches on them: the remote label, the Google mapping, search. |
 | Pay period, pay basis, hybrid attendance period | code | They drive conversion and the weekly normalization. |
+| Seniority levels | code | A fixed list that the domain checks. An exception to the rule above. (owner, 2026-12-16) |
 | Contract types | table | Specific to Polish law and may grow. A row holds the Google mapping and the default pay basis. |
-| Seniority levels | table | Domain fields are data (`../vision.md`). Medicine may use other names. |
 | Skills | table | Large and growing, with aliases and counts for search facets. |
 | Categories and domains | table | Named as data in `../vision.md`. |
 | Locations | table | Countries, groups such as the EU and the world, regions and cities, with translated names. A second table holds each group's members. Sources and codes: `locations.md`. |
@@ -249,7 +250,7 @@ in the markup to be visible on the page (`../research/seo.md`).
   occurs and no library is needed. The API takes decimal strings, as the
   create request does today. Currencies with another number of decimals are
   not supported for now.
-- A code from a table (contract type, seniority, city, area, skill) is looked
+- A code from a table (contract type, city, area, skill) is looked
   up by the use case through an outbound port, because the domain does no I/O.
   An unknown code is the error `unknown_value`. For places, the use case passes
   the types of the codes to the domain, which does the check.

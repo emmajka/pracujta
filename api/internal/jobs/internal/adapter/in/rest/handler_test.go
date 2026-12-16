@@ -140,15 +140,16 @@ func TestHandler_CreateJobPosting_MapsScalarFieldsToCommand(t *testing.T) {
 		expected in.CreateJobPostingCommand
 	}{
 		{
-			name: "all four fields",
+			name: "all five fields",
 			body: `{"title":"Go developer","companyName":"Acme","description":"First line\nł",` +
-				`"apply":{"type":"link","value":"https://example.com/apply"},"workTime":"part_time"}`,
+				`"apply":{"type":"link","value":"https://example.com/apply"},"workTime":"part_time","seniority":"mid"}`,
 			expected: in.CreateJobPostingCommand{
 				Title:       "Go developer",
 				CompanyName: new("Acme"),
 				Description: new("First line\nł"),
 				Apply:       &domain.ApplyInput{Type: "link", Value: "https://example.com/apply"},
 				WorkTime:    new("part_time"),
+				Seniority:   new("mid"),
 			},
 		},
 		{
@@ -158,13 +159,14 @@ func TestHandler_CreateJobPosting_MapsScalarFieldsToCommand(t *testing.T) {
 		},
 		{
 			name: "empty values are passed on",
-			body: `{"title":"Go developer","companyName":"","description":"","apply":{},"workTime":""}`,
+			body: `{"title":"Go developer","companyName":"","description":"","apply":{},"workTime":"","seniority":""}`,
 			expected: in.CreateJobPostingCommand{
 				Title:       "Go developer",
 				CompanyName: new(""),
 				Description: new(""),
 				Apply:       &domain.ApplyInput{},
 				WorkTime:    new(""),
+				Seniority:   new(""),
 			},
 		},
 	}

@@ -10,9 +10,9 @@ the others, the names below are the working list.
 
 ## Where we are
 The API can create a job posting as a draft, with a title, company name,
-description, how to apply and work time (`POST /api/v1/jobs`). There is no
-authentication, no way to edit or list postings, no web client, no
-deployment.
+description, how to apply, work time, seniority and locations
+(`POST /api/v1/jobs`). There is no authentication, no way to edit or list
+postings, no web client, no deployment.
 
 ## M1. Closed beta
 Invited employers post jobs that the public can see. The owner reviews every

@@ -119,6 +119,7 @@ func (u *CreateJobPosting) newDraft(
 		cmd.Description,
 		cmd.Apply,
 		cmd.WorkTime,
+		cmd.Seniority,
 		cmd.Locations,
 		placeTypeByCode,
 	)

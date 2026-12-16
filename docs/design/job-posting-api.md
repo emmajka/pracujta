@@ -7,8 +7,8 @@
 How a posting moves through the HTTP API: create, edit, submit and the later
 transitions. Part of the epic `../epics/job-posting-lifecycle.md`. Only create
 exists, and it stores a title, company name, description, how to apply,
-work time and locations. Each item is marked `owner` (decided by the owner),
-`proposed` (a recommendation, not confirmed) or `open`.
+work time, seniority and locations. Each item is marked `owner` (decided by the
+owner), `proposed` (a recommendation, not confirmed) or `open`.
 
 ## Endpoints
 All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
@@ -26,7 +26,8 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
   reported at submit, not at create (epic requirement 1,
   `job-posting-fields.md`). (owner)
 - The create request takes `title`, `companyName`, `description`, `apply`
-  (`type`, `value`), `workTime` and `locations` (`job-posting-fields.md`).
+  (`type`, `value`), `workTime`, `seniority` and `locations`
+  (`job-posting-fields.md`).
   The names match the field paths in validation errors, such as `apply.type`.
   (owner)
 - The response carries `submitIssues`: the list of `{field, code}` that a

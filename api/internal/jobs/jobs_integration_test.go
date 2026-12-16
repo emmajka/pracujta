@@ -98,7 +98,8 @@ func TestHandlers_CreateJobPosting_Returns201AndStoresScalarFields(t *testing.T)
 
 	// Given
 	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","companyName":"Acme",`+
-		`"description":"First line\nł","apply":{"type":"email","value":"jobs@example.com"},"workTime":"full_time"}`)
+		`"description":"First line\nł","apply":{"type":"email","value":"jobs@example.com"},"workTime":"full_time",`+
+		`"seniority":"lead"}`)
 	recorder := httptest.NewRecorder()
 
 	// When
@@ -106,15 +107,16 @@ func TestHandlers_CreateJobPosting_Returns201AndStoresScalarFields(t *testing.T)
 
 	// Then
 	require.Equal(t, 201, recorder.Code)
-	var companyName, description, applyType, applyValue, workTime string
+	var companyName, description, applyType, applyValue, workTime, seniority string
 	require.NoError(t, ts.pool.QueryRow(t.Context(),
-		"SELECT company_name, description, apply_type, apply_value, work_time FROM jobs.job_postings").
-		Scan(&companyName, &description, &applyType, &applyValue, &workTime))
+		"SELECT company_name, description, apply_type, apply_value, work_time, seniority FROM jobs.job_postings").
+		Scan(&companyName, &description, &applyType, &applyValue, &workTime, &seniority))
 	assert.Equal(t, "Acme", companyName)
 	assert.Equal(t, "First line\nł", description)
 	assert.Equal(t, "email", applyType)
 	assert.Equal(t, "jobs@example.com", applyValue)
 	assert.Equal(t, "full_time", workTime)
+	assert.Equal(t, "lead", seniority)
 }
 
 func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenTitleIsEmpty(t *testing.T) {

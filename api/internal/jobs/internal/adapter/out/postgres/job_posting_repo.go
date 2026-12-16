@@ -36,7 +36,8 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 			description,
 			apply_type,
 			apply_value,
-			work_time
+			work_time,
+			seniority
 		)
 		VALUES (
 			@id,
@@ -47,7 +48,8 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 			@description,
 			@apply_type,
 			@apply_value,
-			@work_time
+			@work_time,
+			@seniority
 		)`
 
 	_, err := r.db.Executor(ctx).Exec(ctx, query, pgx.StrictNamedArgs{
@@ -60,6 +62,7 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 		"apply_type":   nullIfZero(string(posting.Apply.Kind)),
 		"apply_value":  nullIfZero(posting.Apply.Value),
 		"work_time":    nullIfZero(string(posting.WorkTime)),
+		"seniority":    nullIfZero(string(posting.Seniority)),
 	})
 	// Only a broken public ID constraint means a retry with a new ID can work.
 	// Any other violation, such as a duplicate id, stays a plain error. A row
