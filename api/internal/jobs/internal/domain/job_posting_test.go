@@ -15,13 +15,13 @@ import (
 
 // newDraftArgs holds the arguments of NewDraft that the cases vary.
 type newDraftArgs struct {
-	title       string
-	companyName *string
-	description *string
-	apply       *domain.ApplyInput
-	workTime    *string
-	locations   []domain.LocationInput
-	placeTypes  map[string]domain.PlaceType
+	title           string
+	companyName     *string
+	description     *string
+	apply           *domain.ApplyInput
+	workTime        *string
+	locations       []domain.LocationInput
+	placeTypeByCode map[string]domain.PlaceType
 }
 
 func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, error) {
@@ -29,7 +29,7 @@ func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, erro
 
 	return domain.NewDraft(
 		"job-1", "abcdefghjk", args.title, args.companyName, args.description,
-		args.apply, args.workTime, args.locations, args.placeTypes,
+		args.apply, args.workTime, args.locations, args.placeTypeByCode,
 	)
 }
 
@@ -127,7 +127,7 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 						HybridAttendance: &domain.HybridAttendanceInput{MinDays: new(1), MaxDays: new(2), Period: "week"},
 					},
 				},
-				placeTypes: map[string]domain.PlaceType{"PL": "country", "gn-1": "city"},
+				placeTypeByCode: map[string]domain.PlaceType{"PL": "country", "gn-1": "city"},
 			},
 			expected: domain.JobPosting{
 				CompanyName: "Acme",
@@ -195,9 +195,9 @@ func TestNewDraft_RejectsOptionalFields(t *testing.T) {
 		{
 			name: "a broken location is reported beside another broken field",
 			input: newDraftArgs{
-				companyName: new(strings.Repeat("a", 201)),
-				locations:   []domain.LocationInput{{Code: "PL", WorkModel: "office"}},
-				placeTypes:  map[string]domain.PlaceType{"PL": "country"},
+				companyName:     new(strings.Repeat("a", 201)),
+				locations:       []domain.LocationInput{{Code: "PL", WorkModel: "office"}},
+				placeTypeByCode: map[string]domain.PlaceType{"PL": "country"},
 			},
 			expected: []domain.FieldError{
 				{Field: "companyName", Code: "too_long"},
@@ -250,12 +250,12 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 
 	// Given
 	input := newDraftArgs{
-		companyName: new(strings.Repeat("a", 201)),
-		description: new("a\x00b"),
-		apply:       &domain.ApplyInput{Type: "link", Value: "http://example.com"},
-		workTime:    new("x"),
-		locations:   []domain.LocationInput{{Code: "PL", WorkModel: "x"}},
-		placeTypes:  map[string]domain.PlaceType{"PL": "country"},
+		companyName:     new(strings.Repeat("a", 201)),
+		description:     new("a\x00b"),
+		apply:           &domain.ApplyInput{Type: "link", Value: "http://example.com"},
+		workTime:        new("x"),
+		locations:       []domain.LocationInput{{Code: "PL", WorkModel: "x"}},
+		placeTypeByCode: map[string]domain.PlaceType{"PL": "country"},
 	}
 	expected := []domain.FieldError{
 		{Field: "title", Code: "required"},

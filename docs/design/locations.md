@@ -237,10 +237,14 @@ The mapping is in `job-posting-fields.md`, and what Google says is in
 ## Build state
 Built: the domain rules above, except the database ones. `domain.NewDraft`
 takes the location rows and the type of each code, and
-`domain.LocationCodes` lists the codes to look up.
+`domain.LocationCodes` lists the codes to look up. `jobs.locations` exists
+with `code`, `type` and the two timestamps. The create use case looks the
+codes up through `LocationRepo` and checks them.
 
-Not built: the migrations, the lookup port, the repo and the HTTP field. The
-create request does not take locations, so none are checked or stored.
+Not built: the other columns of `locations`, the other tables, saving the rows
+and the HTTP field. The create request does not take locations, so over HTTP
+none are checked or stored. Nothing fills `jobs.locations` until the seed
+loader (backlog entry 51).
 
 ## Related
 Decision 0011, `job-posting-fields.md`, backlog entries 45, 47, 51, 52 and 53,

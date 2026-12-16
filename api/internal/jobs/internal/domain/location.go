@@ -50,9 +50,9 @@ type PostingLocation struct {
 }
 
 // LocationCodes returns each code that passes the code rules once, in the
-// order given. A list over the row limit gives none.
+// order given. A list over the row limit gives none: NewDraft rejects it.
 func LocationCodes(inputs []LocationInput) []string {
-	if len(inputs) > maxLocationRows {
+	if hasTooManyLocationRows(inputs) {
 		return nil
 	}
 
@@ -69,20 +69,24 @@ func LocationCodes(inputs []LocationInput) []string {
 	return codes
 }
 
-// newLocations keeps the order given. A code missing from placeTypes is
+func hasTooManyLocationRows(inputs []LocationInput) bool {
+	return len(inputs) > maxLocationRows
+}
+
+// newLocations keeps the order given. A code missing from placeTypeByCode is
 // unknown. The rules across rows run only when every row is valid.
-func newLocations(inputs []LocationInput, placeTypes map[string]PlaceType) ([]PostingLocation, []FieldError) {
+func newLocations(inputs []LocationInput, placeTypeByCode map[string]PlaceType) ([]PostingLocation, []FieldError) {
 	if len(inputs) == 0 {
 		return nil, nil
 	}
-	if len(inputs) > maxLocationRows {
+	if hasTooManyLocationRows(inputs) {
 		return nil, []FieldError{{Field: "locations", Code: CodeTooLong}}
 	}
 
 	locations := make([]PostingLocation, 0, len(inputs))
 	var problems []FieldError
 	for i, in := range inputs {
-		location, rowProblems := newLocation(i, in, placeTypes)
+		location, rowProblems := newLocation(i, in, placeTypeByCode)
 		locations = append(locations, location)
 		problems = append(problems, rowProblems...)
 	}
@@ -96,12 +100,12 @@ func newLocations(inputs []LocationInput, placeTypes map[string]PlaceType) ([]Po
 	return locations, nil
 }
 
-func newLocation(index int, in LocationInput, placeTypes map[string]PlaceType) (PostingLocation, []FieldError) {
+func newLocation(index int, in LocationInput, placeTypeByCode map[string]PlaceType) (PostingLocation, []FieldError) {
 	field := fmt.Sprintf("locations[%d]", index)
 	model := WorkModel(in.WorkModel)
 
 	var problems []FieldError
-	if code := checkPlace(in.Code, model, placeTypes); code != "" {
+	if code := checkPlace(in.Code, model, placeTypeByCode); code != "" {
 		problems = append(problems, FieldError{Field: field + ".code", Code: code})
 	}
 	switch {
@@ -155,12 +159,12 @@ func checkLocationCode(code string) string {
 
 // checkPlace judges the code and, when the work model is known, whether that
 // kind of place fits it. It returns an error code, or "".
-func checkPlace(code string, model WorkModel, placeTypes map[string]PlaceType) string {
+func checkPlace(code string, model WorkModel, placeTypeByCode map[string]PlaceType) string {
 	if problem := checkLocationCode(code); problem != "" {
 		return problem
 	}
 
-	place, ok := placeTypes[code]
+	place, ok := placeTypeByCode[code]
 	switch {
 	case !ok:
 		return CodeUnknownValue

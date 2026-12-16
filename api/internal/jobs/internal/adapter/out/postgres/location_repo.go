@@ -32,9 +32,9 @@ func (r *LocationRepo) GetTypesByCodes(ctx context.Context, codes []string) (map
 
 	var code string
 	var placeType domain.PlaceType
-	placeTypes := make(map[string]domain.PlaceType, len(codes))
+	placeTypeByCode := make(map[string]domain.PlaceType, len(codes))
 	_, err = pgx.ForEachRow(rows, []any{&code, &placeType}, func() error {
-		placeTypes[code] = placeType
+		placeTypeByCode[code] = placeType
 
 		return nil
 	})
@@ -42,5 +42,5 @@ func (r *LocationRepo) GetTypesByCodes(ctx context.Context, codes []string) (map
 		return nil, fmt.Errorf("read rows: %w", pg.WrapError(err))
 	}
 
-	return placeTypes, nil
+	return placeTypeByCode, nil
 }

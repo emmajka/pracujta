@@ -26,7 +26,7 @@ type JobPosting struct {
 }
 
 // NewDraft returns a *ValidationError when a field breaks a rule. A nil pointer
-// means the field was not sent. placeTypes holds the type of each known code.
+// means the field was not sent. placeTypeByCode has each known code's type.
 func NewDraft(
 	id JobPostingID,
 	publicID JobPostingPublicID,
@@ -35,7 +35,7 @@ func NewDraft(
 	apply *ApplyInput,
 	workTime *string,
 	locations []LocationInput,
-	placeTypes map[string]PlaceType,
+	placeTypeByCode map[string]PlaceType,
 ) (*JobPosting, error) {
 	posting := &JobPosting{
 		ID:       id,
@@ -58,7 +58,7 @@ func NewDraft(
 	errs = append(errs, problems...)
 	posting.WorkTime, problems = newWorkTime(workTime)
 	errs = append(errs, problems...)
-	posting.Locations, problems = newLocations(locations, placeTypes)
+	posting.Locations, problems = newLocations(locations, placeTypeByCode)
 	errs = append(errs, problems...)
 
 	if len(errs) > 0 {

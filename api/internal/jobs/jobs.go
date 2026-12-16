@@ -19,7 +19,8 @@ type Handlers struct {
 
 func NewHandlers(pool *pgxpool.Pool, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDGenerator) Handlers {
 	jobPostingRepo := postgres.NewJobPostingRepo(pool)
-	createJobPosting := usecase.NewCreateJobPosting(jobPostingRepo, uuidGen, publicIDGen)
+	locationRepo := postgres.NewLocationRepo(pool)
+	createJobPosting := usecase.NewCreateJobPosting(jobPostingRepo, locationRepo, uuidGen, publicIDGen)
 	handler := rest.NewHandler(createJobPosting)
 
 	return Handlers{

@@ -13,6 +13,7 @@ type CreateJobPostingCommand struct {
 	Description *string
 	Apply       *domain.ApplyInput
 	WorkTime    *string
+	Locations   []domain.LocationInput
 }
 
 // CreateJobPostingUseCase creates a new job posting as a draft.

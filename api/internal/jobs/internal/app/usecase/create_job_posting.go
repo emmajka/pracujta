@@ -17,25 +17,34 @@ const maxPublicIDAttempts = 5
 
 type CreateJobPosting struct {
 	jobPostingRepo out.JobPostingRepo
+	locationRepo   out.LocationRepo
 	uuidGen        out.UUIDGenerator
 	publicIDGen    out.PublicIDGenerator
 }
 
 func NewCreateJobPosting(
 	jobPostingRepo out.JobPostingRepo,
+	locationRepo out.LocationRepo,
 	uuidGen out.UUIDGenerator,
 	publicIDGen out.PublicIDGenerator,
 ) *CreateJobPosting {
 	return &CreateJobPosting{
 		jobPostingRepo: jobPostingRepo,
+		locationRepo:   locationRepo,
 		uuidGen:        uuidGen,
 		publicIDGen:    publicIDGen,
 	}
 }
 
+// Create checks the locations of a draft but does not store them.
 func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCommand) (*domain.JobPosting, error) {
+	placeTypeByCode, err := u.lookUpPlaceTypes(ctx, cmd.Locations)
+	if err != nil {
+		return nil, err
+	}
+
 	for attempt := 1; ; attempt++ {
-		draft, err := u.newDraft(cmd)
+		draft, err := u.newDraft(cmd, placeTypeByCode)
 		if err != nil {
 			return nil, err
 		}
@@ -54,8 +63,28 @@ func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCo
 	}
 }
 
+func (u *CreateJobPosting) lookUpPlaceTypes(
+	ctx context.Context,
+	locations []domain.LocationInput,
+) (map[string]domain.PlaceType, error) {
+	codes := domain.LocationCodes(locations)
+	if len(codes) == 0 {
+		return nil, nil
+	}
+
+	placeTypeByCode, err := u.locationRepo.GetTypesByCodes(ctx, codes)
+	if err != nil {
+		return nil, fmt.Errorf("get location types by codes: %w", err)
+	}
+
+	return placeTypeByCode, nil
+}
+
 // newDraft makes a draft with fresh IDs, so a retry never reuses an ID.
-func (u *CreateJobPosting) newDraft(cmd in.CreateJobPostingCommand) (*domain.JobPosting, error) {
+func (u *CreateJobPosting) newDraft(
+	cmd in.CreateJobPostingCommand,
+	placeTypeByCode map[string]domain.PlaceType,
+) (*domain.JobPosting, error) {
 	id, err := u.uuidGen.NewUUID()
 	if err != nil {
 		return nil, fmt.Errorf("generate job posting uuid: %w", err)
@@ -71,8 +100,8 @@ func (u *CreateJobPosting) newDraft(cmd in.CreateJobPostingCommand) (*domain.Job
 		cmd.Description,
 		cmd.Apply,
 		cmd.WorkTime,
-		nil,
-		nil,
+		cmd.Locations,
+		placeTypeByCode,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("new job posting draft: %w", err)
