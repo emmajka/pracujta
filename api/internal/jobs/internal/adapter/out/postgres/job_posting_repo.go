@@ -27,12 +27,18 @@ func NewJobPostingRepo(pool *pgxpool.Pool) *JobPostingRepo {
 
 func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting) error {
 	const query = `
-		INSERT INTO jobs.job_postings (id, public_id, title, status)
-		VALUES ($1, $2, $3, $4)`
+		INSERT INTO jobs.job_postings (
+			id, public_id, title, status,
+			company_name, description, apply_type, apply_value, work_time
+		)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`
 
 	_, err := r.pool.Exec(
 		ctx, query,
 		string(posting.ID), string(posting.PublicID), posting.Title, string(posting.Status),
+		nullIfEmpty(posting.CompanyName), nullIfEmpty(posting.Description),
+		nullIfEmpty(string(posting.Apply.Kind)), nullIfEmpty(posting.Apply.Value),
+		nullIfEmpty(string(posting.WorkTime)),
 	)
 	// Only a broken public ID constraint means a retry with a new ID can work.
 	// Any other violation, such as a duplicate id, stays a plain error. A row
@@ -47,4 +53,14 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 	}
 
 	return nil
+}
+
+// nullIfEmpty stores a field the employer left out, an empty string in the
+// domain, as NULL.
+func nullIfEmpty(s string) *string {
+	if s == "" {
+		return nil
+	}
+
+	return &s
 }

@@ -128,6 +128,87 @@ func TestJobPostingRepo_Create_StoresTitleUnchanged(t *testing.T) {
 	}
 }
 
+func TestJobPostingRepo_Create_StoresScalarFields(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name               string
+		apply              domain.Apply
+		workTime           domain.WorkTime
+		expectedApplyType  string
+		expectedApplyValue string
+		expectedWorkTime   string
+	}{
+		{
+			name:               "email and part time",
+			apply:              domain.Apply{Kind: domain.ApplyKindEmail, Value: "jobs@example.com"},
+			workTime:           domain.WorkTimePart,
+			expectedApplyType:  "email",
+			expectedApplyValue: "jobs@example.com",
+			expectedWorkTime:   "part_time",
+		},
+		{
+			name:               "link and full time",
+			apply:              domain.Apply{Kind: domain.ApplyKindLink, Value: "https://example.com/jobs/1"},
+			workTime:           domain.WorkTimeFull,
+			expectedApplyType:  "link",
+			expectedApplyValue: "https://example.com/jobs/1",
+			expectedWorkTime:   "full_time",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newJobPostingRepoTestSetup(t)
+
+			// Given
+			posting := jobPostingRepoPosting(jobPostingRepoFirstID, jobPostingRepoFirstPublicID)
+			posting.CompanyName = "Acme"
+			posting.Description = "First line\nSecond line"
+			posting.Apply = tt.apply
+			posting.WorkTime = tt.workTime
+
+			// When
+			actual := ts.target.Create(t.Context(), posting)
+
+			// Then
+			require.NoError(t, actual)
+			var companyName, description, applyType, applyValue, workTime string
+			require.NoError(t, ts.pool.QueryRow(t.Context(),
+				"SELECT company_name, description, apply_type, apply_value, work_time FROM jobs.job_postings").
+				Scan(&companyName, &description, &applyType, &applyValue, &workTime))
+			assert.Equal(t, "Acme", companyName)
+			assert.Equal(t, "First line\nSecond line", description)
+			assert.Equal(t, tt.expectedApplyType, applyType)
+			assert.Equal(t, tt.expectedApplyValue, applyValue)
+			assert.Equal(t, tt.expectedWorkTime, workTime)
+		})
+	}
+}
+
+func TestJobPostingRepo_Create_StoresAbsentFieldsAsNull(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingRepoTestSetup(t)
+
+	// Given
+	posting := jobPostingRepoPosting(jobPostingRepoFirstID, jobPostingRepoFirstPublicID)
+
+	// When
+	actual := ts.target.Create(t.Context(), posting)
+
+	// Then
+	require.NoError(t, actual)
+	var companyName, description, applyType, applyValue, workTime *string
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT company_name, description, apply_type, apply_value, work_time FROM jobs.job_postings").
+		Scan(&companyName, &description, &applyType, &applyValue, &workTime))
+	assert.Nil(t, companyName)
+	assert.Nil(t, description)
+	assert.Nil(t, applyType)
+	assert.Nil(t, applyValue)
+	assert.Nil(t, workTime)
+}
+
 func TestJobPostingRepo_Create_ReturnsPublicIDTakenWhenPublicIDExists(t *testing.T) {
 	t.Parallel()
 	ts := newJobPostingRepoTestSetup(t)
@@ -220,6 +301,40 @@ func TestJobPostingRepo_Create_RejectsStatusOutsideDraft(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, "23514", pgErr.Code)
 	assert.Zero(t, jobPostingRepoCount(t, ts.pool))
+}
+
+func TestJobPostingRepo_Create_RejectsUnknownCodes(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		workTime domain.WorkTime
+		apply    domain.Apply
+	}{
+		{name: "unknown work time", workTime: "night_shift"},
+		{name: "unknown apply type", apply: domain.Apply{Kind: "fax", Value: "jobs@example.com"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newJobPostingRepoTestSetup(t)
+
+			// Given
+			posting := jobPostingRepoPosting(jobPostingRepoFirstID, jobPostingRepoFirstPublicID)
+			posting.WorkTime = tt.workTime
+			posting.Apply = tt.apply
+
+			// When
+			actual := ts.target.Create(t.Context(), posting)
+
+			// Then
+			require.NotErrorIs(t, actual, out.ErrPublicIDTaken)
+			pgErr, ok := errors.AsType[*pgconn.PgError](actual)
+			require.True(t, ok)
+			assert.Equal(t, "23514", pgErr.Code)
+			assert.Zero(t, jobPostingRepoCount(t, ts.pool))
+		})
+	}
 }
 
 func TestJobPostingRepo_Create_RejectsTitleWithNUL(t *testing.T) {

@@ -21,11 +21,11 @@ change.
 
 ## Done when
 Step 1, storage:
-- [ ] `TestJobPostingRepo_Create_StoresScalarFields`: given a draft with
+- [x] `TestJobPostingRepo_Create_StoresScalarFields`: given a draft with
       all four fields, when created, then the row holds them as sent.
-- [ ] `TestJobPostingRepo_Create_StoresAbsentFieldsAsNull`: given a draft
+- [x] `TestJobPostingRepo_Create_StoresAbsentFieldsAsNull`: given a draft
       with the title only, when created, then the five columns are NULL.
-- [ ] `TestJobPostingRepo_Create_RejectsUnknownCodes`: given a work time
+- [x] `TestJobPostingRepo_Create_RejectsUnknownCodes`: given a work time
       or an apply type outside the code set, when created, then the
       database refuses the row.
 Step 2, API:
