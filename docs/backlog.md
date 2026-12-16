@@ -553,8 +553,8 @@ On 2026-12-14 the owner moved office and hybrid to each city and added
 remote areas (`design/job-posting-fields.md`). The domain changes for that
 before step 3 of slice 1, and the new rows are stored in slice 4. (proposed)
 Create needs only the title. Required fields are checked at submit, which
-comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45 and
-50.
+comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45, 50
+and 60.
 Done when: every slice is built, each one by its spec's list.
 Source: fields discussion 2026-12-12.
 
@@ -759,6 +759,19 @@ and counts toward the same usage limits. First try the built-in
 `/code-review` on the next real change. Build the reviewer only if that
 misses the project-specific problems.
 Source: AI setup discussion 2026-12-16.
+
+### 60. Idempotency fingerprint covers only the title (`decide`)
+`design/idempotency.md` fingerprints the trimmed title only, because only
+the title was stored. Since 2026-12-16 create also stores the company name,
+description, how to apply and work time (entry 47, slice 1), and each later
+slice of entry 47 adds more. Built as written, a retry with the same key and
+title but another description would replay the first posting instead of
+returning `reused`. The design plans a `v2` prefix when more fields are
+stored. To decide: which fields `v2` covers, how each is normalized (trimmed
+text, absent versus empty), and whether the design is updated per slice or
+once when entry 2 is built. `ideas/bulk-posting.md` repeats the title-only
+claim. Related: 2 and 47.
+Source: review of entry 47, slice 1, step 3, 2026-12-16.
 
 ## Done
 

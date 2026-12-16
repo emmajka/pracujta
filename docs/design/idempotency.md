@@ -67,8 +67,9 @@ Flow, in the use case, inside one transaction (see `transactions.md`):
 Fingerprint: `v1:` plus the hex SHA-256 of the trimmed title, computed in
 the domain with the standard library. It covers the title only, because only
 the title is stored today. When more fields are stored, a `v2` prefix keeps
-old keys comparable. The fingerprint is stored at creation, because
-comparing with the saved row would break after the posting is edited.
+old keys comparable. Which fields it covers is open (backlog entry 60). The
+fingerprint is stored at creation, because comparing with the saved row
+would break after the posting is edited.
 
 Concurrency: a second claim of the same key waits for the first transaction
 to end. If the first commits, the claim affects zero rows and the second
