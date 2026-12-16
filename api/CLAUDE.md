@@ -194,7 +194,7 @@ integration tests.
   integration tests after a change to a repo, a migration, `platform/pg` or a
   module's wiring.
 - Never edit the generated mocks. After a port changes, regenerate them with
-  `make mocks`.
+  `make mocks`. `.claude/settings.json` blocks direct edits to them.
 - A plan that adds a struct with methods says how it is tested. A plan for a
   change lists the test cases per unit and the existing tests it found, for
   the owner to approve.
