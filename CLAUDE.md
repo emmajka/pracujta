@@ -63,8 +63,10 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
 
 ## Workflow
 - Work follows `docs/workflow.md`: idea, shape, design, plan, build, verify.
-  Each stage has an exit check, and the owner approves the plan before the
-  build.
+  Each stage has an exit check, and the owner approves the spec or the plan
+  before the build (per 0014).
+- Before writing or building a spec, read `docs/specs/README.md`. Build only
+  what the spec or the backlog entry says.
 
 ## Docs
 - Docs may only claim what the code actually does. When behavior changes,

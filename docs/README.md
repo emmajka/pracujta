@@ -18,6 +18,7 @@ goes here.
 | How to build one tricky thing | `design/` if it spans components, else `<component>/docs/` |
 | How to write code or tests in a component: structure, names, examples, reasons | `<component>/docs/` |
 | A concrete task, or a question to settle | `backlog.md` |
+| Exactly what one change does and its tests, while it is built | `specs/` |
 | A step-by-step procedure the agent repeats | `.claude/skills/<name>/SKILL.md`. It lists steps and points to the rules; it never restates them |
 | Why we build this, for whom, what we bet on | `vision.md` |
 | The order of work, as milestones and epics | `roadmap.md` |
@@ -97,6 +98,8 @@ their folder does not say it.
   chips as typed terms. In progress.
 - `decisions/`: decision records (ADRs). Read `decisions/README.md` first.
   Template: `decisions/template.md`.
+- `specs/`: the spec of a task bigger than one commit, while it is built.
+  Read `specs/README.md` first. Template: `specs/template.md`.
 - `../api/docs/testing.md`: how to write tests in `api/`, unit and database
   adapter: what to test, structure, names, tables, errors, mocks and
   integration tests.

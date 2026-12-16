@@ -10,13 +10,19 @@ How to use it:
   ```
   ### N. Short title (`build`)
   Why it matters, in a few lines.
+  Done when: `TestCreateJobPosting_SavesTitle` passes.
   Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+  Design: `design/job-posting-fields.md`
+  Spec: `specs/store-the-scalar-fields.md`
   Source: code review 2026-12-08.
   ```
   The tag is `decide` (needs a discussion first) or `build` (clear enough
-  to do), and may carry a short note, such as `postponed`. `Source:` says
-  where the entry came from and when. `Epic:` is optional: an entry that
-  fits a single commit needs none.
+  to do), and may carry a short note, such as `postponed`. `Done when:`
+  says what shows it is done: a test, a check, or "the spec's list is
+  ticked". A `build` entry gets it before it is built (per 0014), so older
+  entries get it then. `Source:` says where the entry came from and when.
+  `Epic:`, `Design:` and `Spec:` are optional: an entry that fits a single
+  commit needs no epic, and `Spec:` names a spec only while it exists.
 - A number is an ID. Never reuse it, renumber it or delete the entry, so
   other files can refer to it. Write "entry 17" in prose, never a bare
   number. The position in the file is the priority.
