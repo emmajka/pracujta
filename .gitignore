@@ -1,5 +1,9 @@
 .idea/
 
+# Personal Claude Code settings and saved approvals. The shared rules are in
+# .claude/settings.json.
+.claude/settings.local.json
+
 # Local environment files. Only the example is committed.
 .env
 .env.*

@@ -11,6 +11,9 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
   explicit approval.
 - Other state-changing git commands (create branches, stash, checkout,
   reset) need the owner's explicit approval.
+- `.claude/settings.json` blocks the first rule. Its ask rules for the
+  others did not prompt in auto mode when tested (2026-12-15), so in that
+  mode they rely on this file.
 - Do not create, edit or delete files without presenting a plan first and
   waiting for confirmation. Approval covers that plan only; ask again for
   later changes.
