@@ -521,7 +521,8 @@ Source: expand card discussion 2026-12-12.
 ### 47. Build the posting fields in slices (`build`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Designs: `design/job-posting-fields.md` and `design/job-posting-api.md`. The
-create request takes the title only today.
+create request takes the title, company name, description, how to apply and
+work time.
 The proposed order. Each slice ends with `make check` and the integration
 tests. A slice is one commit, except the first:
 1. Scalar fields and code sets: company name, description, how to apply and
@@ -535,8 +536,8 @@ tests. A slice is one commit, except the first:
    too, but blank text counts as absent. Step 2 (2026-12-14): the use case and
    its command carry the new fields, and the request lost the fields that were
    never stored. Locations, seniority, pay and skills return in later slices.
-   Step 3: the migration, the repo and the request fields of the handler, for
-   the scalar fields only.
+   Step 3 (2026-12-16): the migration, the repo and the request fields of the
+   handler, for the scalar fields only. Done on 2026-12-16.
 2. Reference data: a port, tables and translations for locations
    (`design/locations.md`, seeded by entry 51), contract types and seniority,
    and the seniority field.
@@ -555,7 +556,6 @@ Create needs only the title. Required fields are checked at submit, which
 comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45 and
 50.
 Done when: every slice is built, each one by its spec's list.
-Spec: `specs/store-the-scalar-fields.md` (slice 1, step 3).
 Source: fields discussion 2026-12-12.
 
 ### 48. Invisible characters that the posting rules accept (`decide`)

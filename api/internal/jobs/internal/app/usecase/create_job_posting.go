@@ -15,7 +15,8 @@ var _ in.CreateJobPostingUseCase = (*CreateJobPosting)(nil)
 
 const maxPublicIDAttempts = 5
 
-// CreateJobPosting saves only the title for now.
+// CreateJobPosting checks work models and hybrid attendance but does not
+// store them.
 type CreateJobPosting struct {
 	jobPostingRepo out.JobPostingRepo
 	uuidGen        out.UUIDGenerator

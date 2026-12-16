@@ -81,11 +81,30 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 }
 
 type createJobPostingRequest struct {
-	Title string `json:"title"`
+	Title       string        `json:"title"`
+	CompanyName *string       `json:"companyName"`
+	Description *string       `json:"description"`
+	Apply       *applyRequest `json:"apply"`
+	WorkTime    *string       `json:"workTime"`
+}
+
+type applyRequest struct {
+	Type  string `json:"type"`
+	Value string `json:"value"`
 }
 
 func (req createJobPostingRequest) command() in.CreateJobPostingCommand {
-	return in.CreateJobPostingCommand{Title: req.Title}
+	cmd := in.CreateJobPostingCommand{
+		Title:       req.Title,
+		CompanyName: req.CompanyName,
+		Description: req.Description,
+		WorkTime:    req.WorkTime,
+	}
+	if req.Apply != nil {
+		cmd.Apply = &domain.ApplyInput{Type: req.Apply.Type, Value: req.Apply.Value}
+	}
+
+	return cmd
 }
 
 type createJobPostingResponse struct {

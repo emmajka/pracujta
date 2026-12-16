@@ -6,11 +6,12 @@
 
 Which fields a job posting has, and how they reach Google. Part of the epic
 `../epics/job-posting-lifecycle.md`. The domain checks some of these fields
-(see "Checked by the domain"), but the API stores a title only. Each item is
-marked `owner` (decided or agreed by the owner, on 2026-12-11 unless another
-date is given), `proposed` (a recommendation, not confirmed) or `open`. The
-search service reads these fields (`search-service-contract.md`), so a change
-here is a change there.
+(see "Checked by the domain"), but the API stores only the title, company
+name, description, how to apply and work time. Each item is marked `owner`
+(decided or agreed by the owner, on 2026-12-11 unless another date is given),
+`proposed` (a recommendation, not confirmed) or `open`. The search service
+reads these fields (`search-service-contract.md`), so a change here is a
+change there.
 
 ## Basis
 - Rule (owner): the structured fields are limited to what the search result
@@ -42,8 +43,9 @@ format and editor (backlog entry 26). It stays required, because Google
 rejects a posting without a complete description.
 
 ## Checked by the domain
-`domain.NewDraft` applies these rules. The API passes only the title to it for
-now (backlog entry 47).
+`domain.NewDraft` applies these rules. The API passes the title, company name,
+description, how to apply and work time to it. Work models and hybrid
+attendance are not in the request yet (backlog entry 47).
 
 The domain still takes one list of work models and one hybrid attendance for
 the whole posting. Office and hybrid per city, and remote areas (see
@@ -254,6 +256,8 @@ in the markup to be visible on the page (`../research/seo.md`).
 - In validation errors, a field inside a list is written like `pay[0].min`.
 - The new columns are nullable, because a draft may be incomplete and the old
   app version must keep working during a rollout (`api/CLAUDE.md`).
+- Apply is stored as two columns. No CHECK ties them together; the domain
+  validates the pair (owner, 2026-12-16).
 
 Storage of locations: one row per work option, in `job_posting_locations`.
 Work models are not stored: they follow from the rows. The tables, the codes
