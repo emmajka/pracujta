@@ -17,14 +17,14 @@ and fits its work model. They are not stored or accepted over HTTP yet.
 
 ## Done when
 Step 1, lookup:
-- [ ] `TestLocationRepo_TypesByCodes_ReturnsTypesOfKnownCodes`: given two
+- [x] `TestLocationRepo_GetTypesByCodes_ReturnsTypesOfKnownCodes`: given two
       stored places, when asked for them and an unknown code, then only the
       two are returned with their types.
-- [ ] `TestLocationRepo_TypesByCodes_ReturnsErrorWhenContextEnds`: given a
+- [x] `TestLocationRepo_GetTypesByCodes_ReturnsErrorWhenContextEnds`: given a
       canceled context, when asked, then an error, not "unavailable".
-- [ ] `TestLocationRepo_TypesByCodes_ReturnsUnavailableWhenDatabaseIsDown`:
+- [x] `TestLocationRepo_GetTypesByCodes_ReturnsUnavailableWhenDatabaseIsDown`:
       given no database, when asked, then `errs.ErrUnavailable`.
-- [ ] `TestLocationRepo_SchemaRejectsUnknownType`: given a type outside the
+- [x] `TestLocationRepo_SchemaRejectsUnknownType`: given a type outside the
       four, when inserted, then the database refuses the row.
 Step 2, use case:
 - [ ] `TestCreateJobPosting_SavesDraftWithEveryField` (extended): given

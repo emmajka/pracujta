@@ -68,10 +68,10 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 	// PostgreSQL reported that one first (observed on 18 and 19, not
 	// documented). Either way the result is an error.
 	if pg.IsUniqueViolation(err, publicIDConstraint) {
-		return fmt.Errorf("insert job posting: %w", out.ErrPublicIDTaken)
+		return fmt.Errorf("execute: %w", out.ErrPublicIDTaken)
 	}
 	if err != nil {
-		return fmt.Errorf("insert job posting: %w", pg.WrapError(err))
+		return fmt.Errorf("execute: %w", pg.WrapError(err))
 	}
 
 	return nil
