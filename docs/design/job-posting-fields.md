@@ -7,11 +7,11 @@
 Which fields a job posting has, and how they reach Google. Part of the epic
 `../epics/job-posting-lifecycle.md`. The domain checks some of these fields
 (see "Checked by the domain"), but the API stores only the title, company
-name, description, how to apply and work time. Each item is marked `owner`
-(decided or agreed by the owner, on 2026-12-11 unless another date is given),
-`proposed` (a recommendation, not confirmed) or `open`. The search service
-reads these fields (`search-service-contract.md`), so a change here is a
-change there.
+name, description, how to apply, work time and locations. Each item is marked
+`owner` (decided or agreed by the owner, on 2026-12-11 unless another date is
+given), `proposed` (a recommendation, not confirmed) or `open`. The search
+service reads these fields (`search-service-contract.md`), so a change here is
+a change there.
 
 ## Basis
 - Rule (owner): the structured fields are limited to what the search result
@@ -44,9 +44,8 @@ rejects a posting without a complete description.
 
 ## Checked by the domain
 `domain.NewDraft` applies these rules. The API passes the title, company name,
-description, how to apply and work time to it. It does not accept locations
-yet (backlog entry 47). For them the domain takes the list and the type of
-each place code.
+description, how to apply, work time and locations to it. For locations it
+also takes the type of each place code.
 
 | Field | Rule |
 |-------|------|
@@ -67,7 +66,7 @@ For the frontend:
 - Text is kept as sent, apart from trimming, so a page must escape it.
 - Errors on locations name the row, such as `locations[0].code` and
   `locations[0].hybridAttendance.minDays`. A list that is too long gets one
-  `locations` error. The API does not accept locations yet.
+  `locations` error.
 - A `mailto:` link must percent-encode the address, because `?`, `&` and `%`
   mean something else there
   (https://www.rfc-editor.org/rfc/rfc6068, read on 2026-12-14).
@@ -165,7 +164,7 @@ per domain or country, or carry extra data such as a Google mapping.
 - Pay is the same for every city and remote area. An employer whose pay
   differs by place posts separately. (proposed)
 
-The create request, when the API takes these fields (proposed):
+The create request takes them like this:
 ```json
 "locations": [
   {"code": "gn-9002", "workModel": "office", "streetAddress": "A Street 1"},

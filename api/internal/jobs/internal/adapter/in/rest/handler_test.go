@@ -187,6 +187,85 @@ func TestHandler_CreateJobPosting_MapsScalarFieldsToCommand(t *testing.T) {
 	}
 }
 
+func TestHandler_CreateJobPosting_MapsLocationsToCommand(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		body     string
+		expected in.CreateJobPostingCommand
+	}{
+		{
+			name: "every field, in order",
+			body: `{"title":"Go developer","locations":[` +
+				`{"code":"gn-9002","workModel":"hybrid","streetAddress":"ł Street 1",` +
+				`"hybridAttendance":{"minDays":1,"maxDays":2,"period":"week"}},` +
+				`{"code":"PL","workModel":"remote"}]}`,
+			expected: in.CreateJobPostingCommand{
+				Title: "Go developer",
+				Locations: []domain.LocationInput{
+					{
+						Code:          "gn-9002",
+						WorkModel:     "hybrid",
+						StreetAddress: new("ł Street 1"),
+						HybridAttendance: &domain.HybridAttendanceInput{
+							MinDays: new(1),
+							MaxDays: new(2),
+							Period:  "week",
+						},
+					},
+					{Code: "PL", WorkModel: "remote"},
+				},
+			},
+		},
+		{
+			name: "a location with no fields",
+			body: `{"title":"Go developer","locations":[{}]}`,
+			expected: in.CreateJobPostingCommand{
+				Title:     "Go developer",
+				Locations: []domain.LocationInput{{}},
+			},
+		},
+		{
+			name: "empty values are passed on",
+			body: `{"title":"Go developer","locations":[{"streetAddress":"","hybridAttendance":{}}]}`,
+			expected: in.CreateJobPostingCommand{
+				Title: "Go developer",
+				Locations: []domain.LocationInput{
+					{StreetAddress: new(""), HybridAttendance: &domain.HybridAttendanceInput{}},
+				},
+			},
+		},
+		{
+			name:     "no locations",
+			body:     handlerValidBody,
+			expected: in.CreateJobPostingCommand{Title: "Go developer"},
+		},
+		{
+			name:     "empty list",
+			body:     `{"title":"Go developer","locations":[]}`,
+			expected: in.CreateJobPostingCommand{Title: "Go developer"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newHandlerTestSetup(t)
+
+			// Given
+			rec := httptest.NewRecorder()
+			req := handlerCreateRequest(t, tt.body)
+			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, tt.expected).Return(&domain.JobPosting{}, nil).Once()
+
+			// When
+			ts.target.CreateJobPosting(rec, req)
+
+			// Then
+			assert.Equal(t, 201, rec.Code)
+		})
+	}
+}
+
 func TestHandler_CreateJobPosting_RejectsInvalidBody(t *testing.T) {
 	t.Parallel()
 
@@ -198,6 +277,11 @@ func TestHandler_CreateJobPosting_RejectsInvalidBody(t *testing.T) {
 		{name: "empty body", body: ``},
 		{name: "unknown field", body: `{"title":"Go developer","salary":1}`},
 		{name: "unknown field in apply", body: `{"title":"Go developer","apply":{"type":"link","extra":1}}`},
+		{name: "unknown field in a location", body: `{"title":"Go developer","locations":[{"code":"PL","extra":1}]}`},
+		{
+			name: "unknown field in hybrid attendance",
+			body: `{"title":"Go developer","locations":[{"hybridAttendance":{"minDays":1,"extra":1}}]}`,
+		},
 		{name: "wrong type", body: `{"title":1}`},
 		{name: "second JSON document", body: handlerValidBody + handlerValidBody},
 		{name: "text after the JSON", body: handlerValidBody + ` x`},

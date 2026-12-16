@@ -81,16 +81,30 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 }
 
 type createJobPostingRequest struct {
-	Title       string        `json:"title"`
-	CompanyName *string       `json:"companyName"`
-	Description *string       `json:"description"`
-	Apply       *applyRequest `json:"apply"`
-	WorkTime    *string       `json:"workTime"`
+	Title       string            `json:"title"`
+	CompanyName *string           `json:"companyName"`
+	Description *string           `json:"description"`
+	Apply       *applyRequest     `json:"apply"`
+	WorkTime    *string           `json:"workTime"`
+	Locations   []locationRequest `json:"locations"`
 }
 
 type applyRequest struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
+}
+
+type locationRequest struct {
+	Code             string                   `json:"code"`
+	WorkModel        string                   `json:"workModel"`
+	StreetAddress    *string                  `json:"streetAddress"`
+	HybridAttendance *hybridAttendanceRequest `json:"hybridAttendance"`
+}
+
+type hybridAttendanceRequest struct {
+	MinDays *int   `json:"minDays"`
+	MaxDays *int   `json:"maxDays"`
+	Period  string `json:"period"`
 }
 
 func (req createJobPostingRequest) command() in.CreateJobPostingCommand {
@@ -103,8 +117,28 @@ func (req createJobPostingRequest) command() in.CreateJobPostingCommand {
 	if req.Apply != nil {
 		cmd.Apply = &domain.ApplyInput{Type: req.Apply.Type, Value: req.Apply.Value}
 	}
+	for _, location := range req.Locations {
+		cmd.Locations = append(cmd.Locations, location.input())
+	}
 
 	return cmd
+}
+
+func (req locationRequest) input() domain.LocationInput {
+	input := domain.LocationInput{
+		Code:          req.Code,
+		WorkModel:     req.WorkModel,
+		StreetAddress: req.StreetAddress,
+	}
+	if attendance := req.HybridAttendance; attendance != nil {
+		input.HybridAttendance = &domain.HybridAttendanceInput{
+			MinDays: attendance.MinDays,
+			MaxDays: attendance.MaxDays,
+			Period:  attendance.Period,
+		}
+	}
+
+	return input
 }
 
 type createJobPostingResponse struct {

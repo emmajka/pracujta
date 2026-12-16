@@ -6,9 +6,9 @@
 
 How a posting moves through the HTTP API: create, edit, submit and the later
 transitions. Part of the epic `../epics/job-posting-lifecycle.md`. Only create
-exists, and it stores a title, company name, description, how to apply and
-work time. Each item is marked `owner` (decided by the owner), `proposed` (a
-recommendation, not confirmed) or `open`.
+exists, and it stores a title, company name, description, how to apply,
+work time and locations. Each item is marked `owner` (decided by the owner),
+`proposed` (a recommendation, not confirmed) or `open`.
 
 ## Endpoints
 All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
@@ -26,8 +26,9 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
   reported at submit, not at create (epic requirement 1,
   `job-posting-fields.md`). (owner)
 - The create request takes `title`, `companyName`, `description`, `apply`
-  (`type`, `value`) and `workTime`. The names match the field paths in
-  validation errors, such as `apply.type`. (owner)
+  (`type`, `value`), `workTime` and `locations` (`job-posting-fields.md`).
+  The names match the field paths in validation errors, such as `apply.type`.
+  (owner)
 - The response carries `submitIssues`: the list of `{field, code}` that a
   submit would report now. An empty list means the draft can be submitted. The
   same domain check produces it and the submit answer, so the two cannot
@@ -88,8 +89,8 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
 ## Where atomicity is needed
 - Not between save and submit. They are two calls, the ID comes from the
   first, and a refused submit is no reason to undo the save.
-- Inside create, once a posting has child tables (locations, contract
-  options, skills): the rows must commit together, or a posting could exist
+- Inside create: the posting and its location rows commit together. Contract
+  options and skills must join them when they exist, or a posting could exist
   without its pay.
 - Inside submit: the status change and its log row commit together
   (`job-posting-storage.md`, `transactions.md`).

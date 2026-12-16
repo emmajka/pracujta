@@ -1,17 +1,17 @@
 # Database transactions
 
-- Status: built, not used yet
+- Status: built
 - Scope: api
 
 Per 0010. The code is `api/internal/platform/pg/db.go`, and the port is
-`out.TxProvider` in the jobs module. Nothing calls `InTx` yet: the repos get
-their connection from `DB.Executor`, outside any transaction. It was built
-once, removed on 2026-12-09 (per 0008) and brought back on 2026-12-14.
+`out.TxProvider` in the jobs module. The create use case calls `InTx`, with
+or without locations (owner), so a posting and its location rows are saved
+together. It was built once, removed on 2026-12-09 (per 0008) and brought
+back on 2026-12-14.
 
-Use it when a use case needs several writes to succeed or fail together. The
-likely first cases are a posting with rows in a second table, and idempotency
-(`idempotency.md`), where the key claim and the posting insert must commit
-together.
+Use it when a use case needs several writes to succeed or fail together. A
+likely next case is idempotency (`idempotency.md`), where the key claim and
+the posting insert must commit together.
 
 ## The design
 - The use case depends on a small port, `out.TxProvider`, with one method:
@@ -89,14 +89,6 @@ outside `InTx` and an unreachable database. For use case tests with a mock
   database types into the ports and into every call.
 - A rolled-back transaction per test: not usable for testing this code,
   because the nested guard and the commit are what is under test.
-
-## To start using it
-1. Decide who builds the `DB`. `api/CLAUDE.md` says a module never
-   builds infrastructure itself.
-2. Change each repo from the pool to `Executor(ctx)`: one line per method.
-3. Wrap the writes in `InTx` in the use case and name the closure parameter
-   `ctx`.
-4. Test the writes against a real database.
 
 ## Sources
 - pgx v5.13.0 `tx.go` (`Commit` and `Rollback`), read from the module cache.

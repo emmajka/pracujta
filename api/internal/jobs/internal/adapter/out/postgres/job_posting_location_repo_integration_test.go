@@ -213,6 +213,24 @@ func TestJobPostingLocationRepo_Create_RejectsTakenPosition(t *testing.T) {
 	assert.Equal(t, 1, count)
 }
 
+func TestJobPostingLocationRepo_Create_StoresSameOptionForAnotherPosting(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLocationRepoTestSetup(t)
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'Go developer', 'draft')")
+	require.NoError(t, err)
+	locations := []domain.PostingLocation{{Code: "PL", WorkModel: "remote"}}
+	require.NoError(t, ts.target.Create(t.Context(), jobPostingLocationRepoPostingID, locations))
+
+	// When
+	actual := ts.target.Create(t.Context(), "0190a000-0000-7000-8000-000000000002", locations)
+
+	// Then
+	require.NoError(t, actual)
+}
+
 func TestJobPostingLocationRepo_Create_StoresNothingWhenContextEnds(t *testing.T) {
 	t.Parallel()
 

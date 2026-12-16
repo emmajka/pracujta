@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -176,4 +177,75 @@ func TestHandlers_CreateJobPosting_StoresNothingWhenRequestContextIsCanceled(t *
 	// Then
 	assert.Empty(t, recorder.Body.String())
 	assert.Zero(t, jobsCount(t, ts.pool))
+}
+
+func TestHandlers_CreateJobPosting_Returns201AndStoresLocations(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.locations (code, type) "+
+		"VALUES ('gn-9002', 'city'), ('PL', 'country')")
+	require.NoError(t, err)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","locations":[`+
+		`{"code":"gn-9002","workModel":"office","streetAddress":"ł Street 1"},`+
+		`{"code":"gn-9002","workModel":"hybrid",`+
+		`"hybridAttendance":{"minDays":1,"maxDays":2,"period":"week"}},`+
+		`{"code":"PL","workModel":"remote"}]}`)
+	recorder := httptest.NewRecorder()
+	type row struct {
+		Position      int
+		Code          string
+		WorkModel     string
+		StreetAddress *string
+		MinDays       *int
+		MaxDays       *int
+		Period        *string
+	}
+	expected := []row{
+		{0, "gn-9002", "office", new("ł Street 1"), nil, nil, nil},
+		{1, "gn-9002", "hybrid", nil, new(1), new(2), new("week")},
+		{2, "PL", "remote", nil, nil, nil, nil},
+	}
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	require.Equal(t, 201, recorder.Code)
+	rows, err := ts.pool.Query(t.Context(), `SELECT position, location_code, work_model, street_address,
+		hybrid_min_days, hybrid_max_days, hybrid_period
+		FROM jobs.job_posting_locations ORDER BY position`)
+	require.NoError(t, err)
+	actual, err := pgx.CollectRows(rows, pgx.RowToStructByPos[row])
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestHandlers_CreateJobPosting_StoresNothingWhenALocationFails(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.locations (code, type) "+
+		"VALUES ('PL', 'country'), ('RO', 'country')")
+	require.NoError(t, err)
+	// Only a constraint added here can fail a row that the domain accepts.
+	_, err = ts.pool.Exec(t.Context(), "ALTER TABLE jobs.job_posting_locations "+
+		"ADD CONSTRAINT refuse_second_row CHECK (position < 1)")
+	require.NoError(t, err)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","locations":[`+
+		`{"code":"PL","workModel":"remote"},{"code":"RO","workModel":"remote"}]}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 500, recorder.Code)
+	assert.Zero(t, jobsCount(t, ts.pool))
+	var count int
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT count(*) FROM jobs.job_posting_locations").Scan(&count))
+	assert.Zero(t, count)
 }

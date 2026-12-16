@@ -69,7 +69,7 @@ CREATE TABLE jobs.job_posting_locations (
 `NULLS NOT DISTINCT` exists since PostgreSQL 15 (release notes 15.0). It makes
 an empty street count as a value, so two rows with the same work model and
 city and no street collide. The docs do not describe this for a constraint on
-several columns, so an integration test must confirm it.
+several columns, so an integration test confirms it.
 
 This SQL is the proposal. Once the migrations exist, they are the source of
 truth for the exact SQL.
@@ -113,11 +113,11 @@ A posting with two offices in Warsaw, hybrid in Sopot and remote from Poland:
 
 | position | location | work model | street | days |
 |----------|----------|------------|--------|------|
-| 1 | `gn-9002` | office | A Street 1 | |
-| 2 | `gn-9002` | office | B Street 2 | |
-| 3 | `gn-9002` | hybrid | B Street 2 | 1 to 2 a week |
-| 4 | `gn-9004` | hybrid | | to be agreed |
-| 5 | `PL` | remote | | |
+| 0 | `gn-9002` | office | A Street 1 | |
+| 1 | `gn-9002` | office | B Street 2 | |
+| 2 | `gn-9002` | hybrid | B Street 2 | 1 to 2 a week |
+| 3 | `gn-9004` | hybrid | | to be agreed |
+| 4 | `PL` | remote | | |
 
 Hybrid days: both empty means "to be agreed". Otherwise a minimum, an optional
 maximum above it, and a period.
@@ -238,13 +238,16 @@ The mapping is in `job-posting-fields.md`, and what Google says is in
 Built: the domain rules above, except the database ones. `domain.NewDraft`
 takes the location rows and the type of each code, and
 `domain.LocationCodes` lists the codes to look up. `jobs.locations` exists
-with `code`, `type` and the two timestamps. The create use case looks the
-codes up through `LocationRepo` and checks them.
+with `code`, `type` and the two timestamps, and `jobs.job_posting_locations`
+as above. The create request takes locations (`job-posting-fields.md`). The
+use case looks the codes up through `LocationRepo`, checks them, and saves
+the posting and its rows in one `InTx`. Each table has its own repo (owner),
+and each row is one `INSERT`.
 
-Not built: the other columns of `locations`, the other tables, saving the rows
-and the HTTP field. The create request does not take locations, so over HTTP
-none are checked or stored. Nothing fills `jobs.locations` until the seed
-loader (backlog entry 51).
+Not built: the other columns of `locations`, `location_members`,
+`location_names`, the submit rules and locations in a response. Nothing fills
+`jobs.locations` until the seed loader (backlog entry 51), so until then the
+running API knows no code.
 
 ## Related
 Decision 0011, `job-posting-fields.md`, backlog entries 45, 47, 51, 52 and 53,

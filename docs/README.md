@@ -88,7 +88,7 @@ their folder does not say it.
   built, proposals only.
 - `design/idempotency.md`: tested design for idempotent job creation. Not
   built yet.
-- `design/transactions.md`: database transactions. Built, not used yet.
+- `design/transactions.md`: database transactions. Built.
 - `design/accounts-and-roles.md`: users, employers and roles. Not built,
   proposals only.
 - `design/search-service-contract.md`: the proposed API between `api/` and the

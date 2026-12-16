@@ -35,7 +35,7 @@ file and this guide disagree, the guide wins and the file is fixed.
   need to replace it? If yes, it is an interface in the struct's own package.
   If not (a pure function, a domain type, config, `*slog.Logger`), it stays
   concrete and is used for real. `CreateJobPosting` calls `domain.NewDraft`
-  directly and mocks its three ports.
+  directly and mocks its ports.
 - Prefer a standard interface (`io.Writer`, `http.Handler`) or a function type
   to a new interface.
 - A struct gets an interface of its own only when another package needs to
