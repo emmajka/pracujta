@@ -208,3 +208,10 @@ integration tests.
 - Before saying work is done, run `make check` from `api/`, and show the
   output. It compiles and lints the integration tests but does not run them.
 - Do not document commands that do not exist yet. Add them when they exist.
+- In a Postgres repo (`adapter/out/postgres`, not its tests): when a list
+  does not fit on one line (call arguments, parameters, an SQL column list),
+  put each item on its own line, with a trailing comma in Go. Names that
+  share a type are split too. A context and a query stay together on the
+  first line. A list that fits stays on one line. No linter checks this.
+- There, a query with more than 5 parameters uses `@name` placeholders and
+  `pgx.StrictNamedArgs`, not `$1`.
