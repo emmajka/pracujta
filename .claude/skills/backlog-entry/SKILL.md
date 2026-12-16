@@ -10,8 +10,7 @@ restates those rules.
 
 ## Add an entry
 1. Find the next number with the command in "How to use it".
-2. Draft the entry in chat, with the fields "How to use it" lists. Add a
-   `Source:` line: the discussion and its date.
+2. Draft the entry in chat, in the format "How to use it" shows.
 3. Show the draft and wait for the owner's approval.
 4. After approval, put it where "How to use it" says.
 

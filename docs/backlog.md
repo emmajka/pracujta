@@ -6,9 +6,16 @@ to do.
 
 How to use it:
 - Add an entry when we defer something. The owner approves each change.
-- Each entry has a number, a short title, why it matters, where it came
-  from, and a tag: `decide` (needs a discussion first) or `build` (clear
-  enough to do). An entry may name its epic on an `Epic:` line. One that
+- Each entry has this format:
+  ```
+  ### N. Short title (`build`)
+  Why it matters, in a few lines.
+  Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+  Source: code review 2026-12-08.
+  ```
+  The tag is `decide` (needs a discussion first) or `build` (clear enough
+  to do), and may carry a short note, such as `postponed`. `Source:` says
+  where the entry came from and when. `Epic:` is optional: an entry that
   fits a single commit needs none.
 - A number is an ID. Never reuse it, renumber it or delete the entry, so
   other files can refer to it. Write "entry 17" in prose, never a bare
