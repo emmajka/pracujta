@@ -58,6 +58,9 @@ These rules apply once the first epic exists.
   comments the change touched are updated. A hard-to-reverse choice has a
   decision record. The entry is in Done with its commit or PR, and the epic's
   checklist is updated.
+- After done: for each correction the owner had to make during the task,
+  propose the rule, check or doc change that would have prevented it, so the
+  next task needs fewer. The owner approves each one.
 
 ## Moving to tools
 Plain fields keep a later move to an issue tracker or a wiki cheap.
