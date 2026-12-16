@@ -34,6 +34,8 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   `errs.Unavailable` only when a connection failed, so nothing changed, with
   a reason that is safe to log. Before adding, translating or wrapping an
   error, read `api/docs/errors.md`.
+- An error message names only the step at its own level, such as `execute` or
+  `read rows`. The caller adds what it was doing.
 - `cmd/server` builds each module's database pool with `pg.NewPool` and
   passes it to the module's public face. A module never builds
   infrastructure itself.
@@ -165,6 +167,9 @@ Before writing or changing a handler, a route or middleware, read
   `CreateJobPostingUseCase`, in a file ending `_usecase.go`, and their
   implementations drop the suffix. Storage ports end with `Repo`. Other
   outbound ports are named for what they do.
+- A repo method starts with `Get`, `Create`, `Update` or `Delete`, after what
+  it does for the caller: a soft delete is `Delete`. Reading one row or many
+  is `Get`, never `Find` or `List`.
 
 ## Code documentation
 - The default is no comment. Add one only when a reader could not learn the
