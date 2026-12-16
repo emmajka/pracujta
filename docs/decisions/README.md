@@ -61,3 +61,4 @@ easily reversible choices.
 | [0011](0011-model-places-as-one-locations-table.md) | Model places as one locations table | accepted | api/jobs |
 | [0012](0012-give-ports-their-own-layer-next-to-domain-app-and-adapter.md) | Give ports their own layer next to domain, app and adapter | accepted | api |
 | [0013](0013-write-forward-only-migrations.md) | Write forward-only migrations | accepted | api |
+| [0014](0014-hand-each-build-task-over-as-a-short-test-first-spec.md) | Hand each build task over as a short, test-first spec | accepted | global |
