@@ -741,6 +741,17 @@ Posting validation should not read this index: the use case checks in
 PostgreSQL that a place code exists. Related: 38, 40, 45, 51, 52, 54 and 55.
 Source: search and locations discussion 2026-12-15.
 
+### 59. A read-only reviewer subagent (`decide`)
+A subagent in `.claude/agents/reviewer.md` with only Read, Grep and Glob
+would review a change in its own context, against our checklist: errors,
+duplicates, docs that claim more than the code does, one concern per
+change, and the layer and `CLAUDE.md` rules. Without Bash it cannot change
+files, so the session passes it the diff. It runs only when the owner asks,
+and counts toward the same usage limits. First try the built-in
+`/code-review` on the next real change. Build the reviewer only if that
+misses the project-specific problems.
+Source: AI setup discussion 2026-12-16.
+
 ## Done
 
 ### 1. Request fields are accepted but dropped (`decide`)
