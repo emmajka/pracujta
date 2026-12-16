@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/jobs/internal/port/out"
@@ -15,17 +14,17 @@ import (
 var _ out.LocationRepo = (*LocationRepo)(nil)
 
 type LocationRepo struct {
-	pool *pgxpool.Pool
+	db *pg.DB
 }
 
-func NewLocationRepo(pool *pgxpool.Pool) *LocationRepo {
-	return &LocationRepo{pool: pool}
+func NewLocationRepo(db *pg.DB) *LocationRepo {
+	return &LocationRepo{db: db}
 }
 
 func (r *LocationRepo) GetTypesByCodes(ctx context.Context, codes []string) (map[string]domain.PlaceType, error) {
 	const query = `SELECT code, type FROM jobs.locations WHERE code = ANY($1)`
 
-	rows, err := r.pool.Query(ctx, query, codes)
+	rows, err := r.db.Executor(ctx).Query(ctx, query, codes)
 	if err != nil {
 		return nil, fmt.Errorf("execute: %w", pg.WrapError(err))
 	}

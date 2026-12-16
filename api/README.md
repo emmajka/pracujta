@@ -151,9 +151,9 @@ Run the steps from `api/`. The rules for modules and layers are in
 3. Copy the `migrate-jobs` service in `docker-compose.yml` as
    `migrate-<module>`. Change the migrations volume, and change the `-table`
    value to `goose_<module>_version`.
-4. In `cmd/server`, build the module's pool with `pg.NewPool`, pass it to the
-   module's public face, and register its handlers in `routes.go` under a
-   top-level path segment of its own.
+4. In `cmd/server`, build the module's pool with `pg.NewPool`, wrap it with
+   `pg.NewDB`, pass that to the module's public face, and register its handlers
+   in `routes.go` under a top-level path segment of its own.
 5. Add the module's `port` package to `.mockery.yml`, like the `jobs` entry,
    and run `make mocks`.
 6. In the depguard rules of `.golangci.yml`, add the module's `domain` to

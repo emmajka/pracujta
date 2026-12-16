@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/jobs/internal/port/out"
@@ -19,11 +18,11 @@ var _ out.JobPostingRepo = (*JobPostingRepo)(nil)
 const publicIDConstraint = "job_postings_public_id_key"
 
 type JobPostingRepo struct {
-	pool *pgxpool.Pool
+	db *pg.DB
 }
 
-func NewJobPostingRepo(pool *pgxpool.Pool) *JobPostingRepo {
-	return &JobPostingRepo{pool: pool}
+func NewJobPostingRepo(db *pg.DB) *JobPostingRepo {
+	return &JobPostingRepo{db: db}
 }
 
 func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting) error {
@@ -51,7 +50,7 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 			@work_time
 		)`
 
-	_, err := r.pool.Exec(ctx, query, pgx.StrictNamedArgs{
+	_, err := r.db.Executor(ctx).Exec(ctx, query, pgx.StrictNamedArgs{
 		"id":           string(posting.ID),
 		"public_id":    string(posting.PublicID),
 		"title":        posting.Title,

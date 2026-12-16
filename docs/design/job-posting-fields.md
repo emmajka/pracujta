@@ -197,8 +197,7 @@ or empty for "to be agreed".
 - The domain checks that a location code is present, at most 32 characters
   and free of control characters and invalid UTF-8. From the place types it
   is given, it also checks that the code exists and that the kind of place
-  fits the work model. The use case does not look the types up yet (see
-  "Implementation notes"). (proposed: the 32 is a guess)
+  fits the work model. (proposed: the 32 is a guess)
 
 ## The add posting form (proposed)
 - One card per site, a city with an optional street address, with two

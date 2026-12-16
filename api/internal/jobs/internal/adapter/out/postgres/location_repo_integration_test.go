@@ -15,6 +15,7 @@ import (
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/platform/errs"
+	"pracujta/internal/platform/pg"
 	"pracujta/internal/platform/pg/pgtest"
 )
 
@@ -32,7 +33,7 @@ func newLocationRepoTestSetup(t *testing.T) locationRepoTest {
 	return locationRepoTest{
 		pool: pool,
 
-		target: postgres.NewLocationRepo(pool),
+		target: postgres.NewLocationRepo(pg.NewDB(pool)),
 	}
 }
 

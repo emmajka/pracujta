@@ -46,11 +46,12 @@ func run() error {
 	}
 	defer pool.Close()
 
+	db := pg.NewDB(pool)
 	uuidGen := uuid.NewGenerator()
 	publicIDGen := publicid.NewGenerator()
 
 	httpAddr := net.JoinHostPort(cfg.HTTPHost, strconv.Itoa(int(cfg.HTTPPort)))
-	srv := httpserver.New(httpAddr, routes(jobs.NewHandlers(pool, uuidGen, publicIDGen)))
+	srv := httpserver.New(httpAddr, routes(jobs.NewHandlers(db, uuidGen, publicIDGen)))
 
 	return httpserver.Run(ctx, srv)
 }

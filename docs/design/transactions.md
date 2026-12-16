@@ -4,9 +4,9 @@
 - Scope: api
 
 Per 0010. The code is `api/internal/platform/pg/db.go`, and the port is
-`out.TxProvider` in the jobs module. Nothing calls it yet: repos use the pool
-directly. It was built once, removed on 2026-12-09 (per 0008) and brought back
-on 2026-12-14.
+`out.TxProvider` in the jobs module. Nothing calls `InTx` yet: the repos get
+their connection from `DB.Executor`, outside any transaction. It was built
+once, removed on 2026-12-09 (per 0008) and brought back on 2026-12-14.
 
 Use it when a use case needs several writes to succeed or fail together. The
 likely first cases are a posting with rows in a second table, and idempotency

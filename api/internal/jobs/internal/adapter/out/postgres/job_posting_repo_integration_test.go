@@ -21,6 +21,7 @@ import (
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/jobs/internal/port/out"
 	"pracujta/internal/platform/errs"
+	"pracujta/internal/platform/pg"
 	"pracujta/internal/platform/pg/pgtest"
 )
 
@@ -38,6 +39,7 @@ func TestMain(m *testing.M) {
 
 type jobPostingRepoTest struct {
 	pool *pgxpool.Pool
+	db   *pg.DB
 
 	target *postgres.JobPostingRepo
 }
@@ -46,11 +48,13 @@ func newJobPostingRepoTestSetup(t *testing.T) jobPostingRepoTest {
 	t.Helper()
 
 	pool := pgtest.NewPool(t)
+	db := pg.NewDB(pool)
 
 	return jobPostingRepoTest{
 		pool: pool,
+		db:   db,
 
-		target: postgres.NewJobPostingRepo(pool),
+		target: postgres.NewJobPostingRepo(db),
 	}
 }
 
@@ -207,6 +211,28 @@ func TestJobPostingRepo_Create_StoresAbsentFieldsAsNull(t *testing.T) {
 	assert.Nil(t, applyType)
 	assert.Nil(t, applyValue)
 	assert.Nil(t, workTime)
+}
+
+func TestJobPostingRepo_Create_JoinsTransaction(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingRepoTestSetup(t)
+
+	// Given
+	posting := jobPostingRepoPosting(jobPostingRepoFirstID, jobPostingRepoFirstPublicID)
+	boom := errors.New("boom")
+
+	// When
+	actual := ts.db.InTx(t.Context(), func(ctx context.Context) error {
+		if err := ts.target.Create(ctx, posting); err != nil {
+			return err
+		}
+
+		return boom
+	})
+
+	// Then
+	require.ErrorIs(t, actual, boom)
+	assert.Zero(t, jobPostingRepoCount(t, ts.pool))
 }
 
 func TestJobPostingRepo_Create_ReturnsPublicIDTakenWhenPublicIDExists(t *testing.T) {

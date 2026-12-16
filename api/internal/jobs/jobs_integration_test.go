@@ -18,6 +18,7 @@ import (
 	"pracujta/internal/jobs"
 	"pracujta/internal/jobs/internal/port/out"
 	portoutMocks "pracujta/internal/jobs/internal/port/out/mocks"
+	"pracujta/internal/platform/pg"
 	"pracujta/internal/platform/pg/pgtest"
 	"pracujta/internal/platform/publicid"
 	"pracujta/internal/platform/uuid"
@@ -41,7 +42,7 @@ func newJobsTestSetup(t *testing.T, publicIDGen out.PublicIDGenerator) jobsTest 
 	return jobsTest{
 		pool: pool,
 
-		target: jobs.NewHandlers(pool, uuid.NewGenerator(), publicIDGen),
+		target: jobs.NewHandlers(pg.NewDB(pool), uuid.NewGenerator(), publicIDGen),
 	}
 }
 

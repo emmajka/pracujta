@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/jobs"
+	"pracujta/internal/platform/pg"
 	"pracujta/internal/platform/publicid"
 	"pracujta/internal/platform/uuid"
 )
@@ -22,7 +23,7 @@ func TestHandlers_CreateJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
 	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
-	target := jobs.NewHandlers(pool, uuid.NewGenerator(), publicid.NewGenerator())
+	target := jobs.NewHandlers(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator())
 	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs",
 		strings.NewReader(`{"title":"Go developer"}`))
 	recorder := httptest.NewRecorder()

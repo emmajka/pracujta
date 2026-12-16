@@ -8,6 +8,7 @@ import (
 
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
 	"pracujta/internal/platform/errs"
+	"pracujta/internal/platform/pg"
 )
 
 func TestLocationRepo_GetTypesByCodes_ReturnsUnavailableWhenDatabaseIsDown(t *testing.T) {
@@ -17,7 +18,7 @@ func TestLocationRepo_GetTypesByCodes_ReturnsUnavailableWhenDatabaseIsDown(t *te
 	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
-	target := postgres.NewLocationRepo(pool)
+	target := postgres.NewLocationRepo(pg.NewDB(pool))
 
 	// When
 	_, actual := target.GetTypesByCodes(t.Context(), []string{"PL"})

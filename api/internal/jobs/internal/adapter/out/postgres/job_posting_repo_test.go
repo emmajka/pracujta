@@ -10,6 +10,7 @@ import (
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/jobs/internal/port/out"
 	"pracujta/internal/platform/errs"
+	"pracujta/internal/platform/pg"
 )
 
 func TestJobPostingRepo_Create_ReturnsUnavailableWhenDatabaseIsDown(t *testing.T) {
@@ -19,7 +20,7 @@ func TestJobPostingRepo_Create_ReturnsUnavailableWhenDatabaseIsDown(t *testing.T
 	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
-	target := postgres.NewJobPostingRepo(pool)
+	target := postgres.NewJobPostingRepo(pg.NewDB(pool))
 	posting := &domain.JobPosting{
 		ID:       "0190a000-0000-7000-8000-000000000001",
 		PublicID: "aaaaaaaaaa",
