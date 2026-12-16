@@ -191,7 +191,7 @@ integration tests.
 - Never change a test's expectation, delete a test or skip one without the
   owner's approval. A changed expectation is a changed contract.
 - `make test-integration` starts the test database in Docker, and
-  `make test-db-clean` removes it, so ask before running either. Run the
+  `make test-db-clean` removes it. Both may run without asking. Run the
   integration tests after a change to a repo, a migration, `platform/pg` or a
   module's wiring.
 - Never edit the generated mocks. After a port changes, regenerate them with

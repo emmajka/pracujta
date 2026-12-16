@@ -19,8 +19,9 @@ later. Revenue model: employers pay to post jobs. Private, stealth repository.
   later changes.
 - Allowed without asking: reading files; read-only git (`status`, `diff`,
   `log`); read-only web research; temporary files in the session scratchpad
-  outside the repo; running builds, vet and lint once they exist. Still ask
-  before installing dependencies or touching Docker or databases.
+  outside the repo; running builds, vet and lint once they exist; running
+  `make test-integration` and `make test-db-clean` in `api/`. Still ask
+  before installing dependencies or touching Docker or databases otherwise.
 - Saving memory notes also needs approval. Propose them in one batch at the
   end of a topic.
 - Language: English only for code, comments, identifiers, docs, commit

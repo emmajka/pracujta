@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"pracujta/internal/jobs/internal/domain"
@@ -28,18 +29,39 @@ func NewJobPostingRepo(pool *pgxpool.Pool) *JobPostingRepo {
 func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting) error {
 	const query = `
 		INSERT INTO jobs.job_postings (
-			id, public_id, title, status,
-			company_name, description, apply_type, apply_value, work_time
+			id,
+			public_id,
+			title,
+			status,
+			company_name,
+			description,
+			apply_type,
+			apply_value,
+			work_time
 		)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`
+		VALUES (
+			@id,
+			@public_id,
+			@title,
+			@status,
+			@company_name,
+			@description,
+			@apply_type,
+			@apply_value,
+			@work_time
+		)`
 
-	_, err := r.pool.Exec(
-		ctx, query,
-		string(posting.ID), string(posting.PublicID), posting.Title, string(posting.Status),
-		nullIfEmpty(posting.CompanyName), nullIfEmpty(posting.Description),
-		nullIfEmpty(string(posting.Apply.Kind)), nullIfEmpty(posting.Apply.Value),
-		nullIfEmpty(string(posting.WorkTime)),
-	)
+	_, err := r.pool.Exec(ctx, query, pgx.StrictNamedArgs{
+		"id":           string(posting.ID),
+		"public_id":    string(posting.PublicID),
+		"title":        posting.Title,
+		"status":       string(posting.Status),
+		"company_name": nullIfEmpty(posting.CompanyName),
+		"description":  nullIfEmpty(posting.Description),
+		"apply_type":   nullIfEmpty(string(posting.Apply.Kind)),
+		"apply_value":  nullIfEmpty(posting.Apply.Value),
+		"work_time":    nullIfEmpty(string(posting.WorkTime)),
+	})
 	// Only a broken public ID constraint means a retry with a new ID can work.
 	// Any other violation, such as a duplicate id, stays a plain error. A row
 	// that breaks both constraints returns the primary key error, because
