@@ -1,4 +1,4 @@
-package domain
+package location
 
 import "pracujta/internal/jobs/internal/domain/validation"
 

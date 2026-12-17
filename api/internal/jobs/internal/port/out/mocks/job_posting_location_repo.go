@@ -7,6 +7,7 @@ package mocks
 import (
 	"context"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 
 	mock "github.com/stretchr/testify/mock"
 )
@@ -48,7 +49,7 @@ func (_m *JobPostingLocationRepo) EXPECT() *JobPostingLocationRepo_Expecter {
 }
 
 // Create provides a mock function for the type JobPostingLocationRepo
-func (_mock *JobPostingLocationRepo) Create(ctx context.Context, jobPostingID domain.JobPostingID, locations []domain.PostingLocation) error {
+func (_mock *JobPostingLocationRepo) Create(ctx context.Context, jobPostingID domain.JobPostingID, locations []location.PostingLocation) error {
 	ret := _mock.Called(ctx, jobPostingID, locations)
 
 	if len(ret) == 0 {
@@ -56,7 +57,7 @@ func (_mock *JobPostingLocationRepo) Create(ctx context.Context, jobPostingID do
 	}
 
 	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID, []domain.PostingLocation) error); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID, []location.PostingLocation) error); ok {
 		r0 = returnFunc(ctx, jobPostingID, locations)
 	} else {
 		r0 = ret.Error(0)
@@ -72,12 +73,12 @@ type JobPostingLocationRepo_Create_Call struct {
 // Create is a helper method to define mock.On call
 //   - ctx context.Context
 //   - jobPostingID domain.JobPostingID
-//   - locations []domain.PostingLocation
+//   - locations []location.PostingLocation
 func (_e *JobPostingLocationRepo_Expecter) Create(ctx any, jobPostingID any, locations any) *JobPostingLocationRepo_Create_Call {
 	return &JobPostingLocationRepo_Create_Call{Call: _e.mock.On("Create", ctx, jobPostingID, locations)}
 }
 
-func (_c *JobPostingLocationRepo_Create_Call) Run(run func(ctx context.Context, jobPostingID domain.JobPostingID, locations []domain.PostingLocation)) *JobPostingLocationRepo_Create_Call {
+func (_c *JobPostingLocationRepo_Create_Call) Run(run func(ctx context.Context, jobPostingID domain.JobPostingID, locations []location.PostingLocation)) *JobPostingLocationRepo_Create_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -87,9 +88,9 @@ func (_c *JobPostingLocationRepo_Create_Call) Run(run func(ctx context.Context, 
 		if args[1] != nil {
 			arg1 = args[1].(domain.JobPostingID)
 		}
-		var arg2 []domain.PostingLocation
+		var arg2 []location.PostingLocation
 		if args[2] != nil {
-			arg2 = args[2].([]domain.PostingLocation)
+			arg2 = args[2].([]location.PostingLocation)
 		}
 		run(
 			arg0,
@@ -105,7 +106,7 @@ func (_c *JobPostingLocationRepo_Create_Call) Return(err error) *JobPostingLocat
 	return _c
 }
 
-func (_c *JobPostingLocationRepo_Create_Call) RunAndReturn(run func(ctx context.Context, jobPostingID domain.JobPostingID, locations []domain.PostingLocation) error) *JobPostingLocationRepo_Create_Call {
+func (_c *JobPostingLocationRepo_Create_Call) RunAndReturn(run func(ctx context.Context, jobPostingID domain.JobPostingID, locations []location.PostingLocation) error) *JobPostingLocationRepo_Create_Call {
 	_c.Call.Return(run)
 	return _c
 }

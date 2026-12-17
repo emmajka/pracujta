@@ -1,4 +1,4 @@
-package domain
+package location
 
 import (
 	"fmt"
@@ -9,9 +9,9 @@ import (
 	"pracujta/internal/jobs/internal/domain/validation"
 )
 
-// LocationCode is the key of a place. It is text, and its format is not
+// Code is the key of a place. It is text, and its format is not
 // checked beyond the length and the characters.
-type LocationCode string
+type Code string
 
 type PlaceType string
 
@@ -31,11 +31,11 @@ const (
 	maxLocationSites   = 10
 	maxRemoteLocations = 50
 	// worldLocationCode is the group of every country, so it stands alone.
-	worldLocationCode LocationCode = "001"
+	worldLocationCode Code = "001"
 )
 
-// LocationInput is one work option as sent. A nil pointer was not sent.
-type LocationInput struct {
+// Input is one work option as sent. A nil pointer was not sent.
+type Input struct {
 	Code             string
 	WorkModel        string
 	StreetAddress    *string
@@ -45,15 +45,15 @@ type LocationInput struct {
 // PostingLocation is one work option of a posting. A city with an office and
 // hybrid work has two. The slice index is its position.
 type PostingLocation struct {
-	Code             LocationCode
+	Code             Code
 	WorkModel        WorkModel
 	StreetAddress    string
 	HybridAttendance HybridAttendance
 }
 
-// LocationCodes returns each code that passes the code rules once, in the
+// Codes returns each code that passes the code rules once, in the
 // order given. A list over the row limit gives none: NewDraft rejects it.
-func LocationCodes(inputs []LocationInput) []string {
+func Codes(inputs []Input) []string {
 	if hasTooManyLocationRows(inputs) {
 		return nil
 	}
@@ -71,13 +71,13 @@ func LocationCodes(inputs []LocationInput) []string {
 	return codes
 }
 
-func hasTooManyLocationRows(inputs []LocationInput) bool {
+func hasTooManyLocationRows(inputs []Input) bool {
 	return len(inputs) > maxLocationRows
 }
 
-// newLocations keeps the order given. A code missing from placeTypeByCode is
+// NewLocations keeps the order given. A code missing from placeTypeByCode is
 // unknown. The rules across rows run only when every row is valid.
-func newLocations(inputs []LocationInput, placeTypeByCode map[string]PlaceType) ([]PostingLocation, []validation.FieldError) {
+func NewLocations(inputs []Input, placeTypeByCode map[string]PlaceType) ([]PostingLocation, []validation.FieldError) {
 	if len(inputs) == 0 {
 		return nil, nil
 	}
@@ -102,7 +102,7 @@ func newLocations(inputs []LocationInput, placeTypeByCode map[string]PlaceType) 
 	return locations, nil
 }
 
-func newLocation(index int, in LocationInput, placeTypeByCode map[string]PlaceType) (PostingLocation, []validation.FieldError) {
+func newLocation(index int, in Input, placeTypeByCode map[string]PlaceType) (PostingLocation, []validation.FieldError) {
 	field := fmt.Sprintf("locations[%d]", index)
 	model := WorkModel(in.WorkModel)
 
@@ -137,7 +137,7 @@ func newLocation(index int, in LocationInput, placeTypeByCode map[string]PlaceTy
 	}
 
 	return PostingLocation{
-		Code:             LocationCode(in.Code),
+		Code:             Code(in.Code),
 		WorkModel:        model,
 		StreetAddress:    street,
 		HybridAttendance: attendance,
@@ -184,13 +184,13 @@ func checkPlace(code string, model WorkModel, placeTypeByCode map[string]PlaceTy
 }
 
 type locationOptionKey struct {
-	code      LocationCode
+	code      Code
 	workModel WorkModel
 	street    string
 }
 
 type locationSiteKey struct {
-	code   LocationCode
+	code   Code
 	street string
 }
 

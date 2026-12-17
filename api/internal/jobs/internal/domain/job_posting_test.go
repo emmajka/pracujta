@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/domain/validation"
 )
@@ -23,8 +24,8 @@ type newDraftArgs struct {
 	apply           *domain.ApplyInput
 	workTime        *string
 	seniority       *string
-	locations       []domain.LocationInput
-	placeTypeByCode map[string]domain.PlaceType
+	locations       []location.Input
+	placeTypeByCode map[string]location.PlaceType
 	contractOptions []domain.ContractOptionInput
 }
 
@@ -131,14 +132,14 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 				apply:       &domain.ApplyInput{Type: "link", Value: "https://example.com/jobs/1"},
 				workTime:    new("full_time"),
 				seniority:   new("senior"),
-				locations: []domain.LocationInput{
+				locations: []location.Input{
 					{Code: "PL", WorkModel: "remote"},
 					{
 						Code: "gn-1", WorkModel: "hybrid", StreetAddress: new(" A Street 1 "),
-						HybridAttendance: &domain.HybridAttendanceInput{MinDays: new(1), MaxDays: new(2), Period: "week"},
+						HybridAttendance: &location.HybridAttendanceInput{MinDays: new(1), MaxDays: new(2), Period: "week"},
 					},
 				},
-				placeTypeByCode: map[string]domain.PlaceType{"PL": "country", "gn-1": "city"},
+				placeTypeByCode: map[string]location.PlaceType{"PL": "country", "gn-1": "city"},
 			},
 			expected: domain.JobPosting{
 				CompanyName: "Acme",
@@ -146,11 +147,11 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 				Apply:       domain.Apply{Kind: "link", Value: "https://example.com/jobs/1"},
 				WorkTime:    "full_time",
 				Seniority:   "senior",
-				Locations: []domain.PostingLocation{
+				Locations: []location.PostingLocation{
 					{Code: "PL", WorkModel: "remote"},
 					{
 						Code: "gn-1", WorkModel: "hybrid", StreetAddress: "A Street 1",
-						HybridAttendance: domain.HybridAttendance{MinDays: 1, MaxDays: 2, Period: "week"},
+						HybridAttendance: location.HybridAttendance{MinDays: 1, MaxDays: 2, Period: "week"},
 					},
 				},
 			},
@@ -208,8 +209,8 @@ func TestNewDraft_RejectsOptionalFields(t *testing.T) {
 			name: "a broken location is reported beside another broken field",
 			input: newDraftArgs{
 				companyName:     new(strings.Repeat("a", 201)),
-				locations:       []domain.LocationInput{{Code: "PL", WorkModel: "office"}},
-				placeTypeByCode: map[string]domain.PlaceType{"PL": "country"},
+				locations:       []location.Input{{Code: "PL", WorkModel: "office"}},
+				placeTypeByCode: map[string]location.PlaceType{"PL": "country"},
 			},
 			expected: []validation.FieldError{
 				{Field: "companyName", Code: "too_long"},
@@ -267,8 +268,8 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 		apply:           &domain.ApplyInput{Type: "link", Value: "http://example.com"},
 		workTime:        new("x"),
 		seniority:       new("x"),
-		locations:       []domain.LocationInput{{Code: "PL", WorkModel: "x"}},
-		placeTypeByCode: map[string]domain.PlaceType{"PL": "country"},
+		locations:       []location.Input{{Code: "PL", WorkModel: "x"}},
+		placeTypeByCode: map[string]location.PlaceType{"PL": "country"},
 		contractOptions: []domain.ContractOptionInput{{Type: "x"}},
 	}
 	expected := []validation.FieldError{

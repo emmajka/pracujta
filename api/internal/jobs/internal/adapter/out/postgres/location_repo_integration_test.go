@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
-	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/platform/errs"
 	"pracujta/internal/platform/pg"
 	"pracujta/internal/platform/pg/pgtest"
@@ -45,7 +45,7 @@ func TestLocationRepo_GetTypesByCodes_ReturnsTypesOfKnownCodes(t *testing.T) {
 	_, err := ts.pool.Exec(t.Context(), `INSERT INTO jobs.locations (code, type)
 		VALUES ('gn-9002', 'city'), ('PL', 'country'), ('gn-9001', 'region'), ('EU', 'group')`)
 	require.NoError(t, err)
-	expected := map[string]domain.PlaceType{"gn-9002": "city", "PL": "country"}
+	expected := map[string]location.PlaceType{"gn-9002": "city", "PL": "country"}
 
 	// When
 	actual, err := ts.target.GetTypesByCodes(t.Context(), []string{"gn-9002", "PL", "gn-9999"})

@@ -7,6 +7,7 @@ import (
 	"log/slog"
 
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/port/in"
 	"pracujta/internal/jobs/internal/port/out"
 )
@@ -76,9 +77,9 @@ func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCo
 
 func (u *CreateJobPosting) lookUpPlaceTypes(
 	ctx context.Context,
-	locations []domain.LocationInput,
-) (map[string]domain.PlaceType, error) {
-	codes := domain.LocationCodes(locations)
+	locations []location.Input,
+) (map[string]location.PlaceType, error) {
+	codes := location.Codes(locations)
 	if len(codes) == 0 {
 		return nil, nil
 	}
@@ -108,7 +109,7 @@ func (u *CreateJobPosting) saveDraft(ctx context.Context, draft *domain.JobPosti
 // newDraft makes a draft with fresh IDs, so a retry never reuses an ID.
 func (u *CreateJobPosting) newDraft(
 	cmd in.CreateJobPostingCommand,
-	placeTypeByCode map[string]domain.PlaceType,
+	placeTypeByCode map[string]location.PlaceType,
 ) (*domain.JobPosting, error) {
 	id, err := u.uuidGen.NewUUID()
 	if err != nil {

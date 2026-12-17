@@ -6,7 +6,7 @@ package mocks
 
 import (
 	"context"
-	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 
 	mock "github.com/stretchr/testify/mock"
 )
@@ -48,23 +48,23 @@ func (_m *LocationRepo) EXPECT() *LocationRepo_Expecter {
 }
 
 // GetTypesByCodes provides a mock function for the type LocationRepo
-func (_mock *LocationRepo) GetTypesByCodes(ctx context.Context, codes []string) (map[string]domain.PlaceType, error) {
+func (_mock *LocationRepo) GetTypesByCodes(ctx context.Context, codes []string) (map[string]location.PlaceType, error) {
 	ret := _mock.Called(ctx, codes)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetTypesByCodes")
 	}
 
-	var r0 map[string]domain.PlaceType
+	var r0 map[string]location.PlaceType
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, []string) (map[string]domain.PlaceType, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, []string) (map[string]location.PlaceType, error)); ok {
 		return returnFunc(ctx, codes)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, []string) map[string]domain.PlaceType); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, []string) map[string]location.PlaceType); ok {
 		r0 = returnFunc(ctx, codes)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(map[string]domain.PlaceType)
+			r0 = ret.Get(0).(map[string]location.PlaceType)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, []string) error); ok {
@@ -105,12 +105,12 @@ func (_c *LocationRepo_GetTypesByCodes_Call) Run(run func(ctx context.Context, c
 	return _c
 }
 
-func (_c *LocationRepo_GetTypesByCodes_Call) Return(stringToPlaceType map[string]domain.PlaceType, err error) *LocationRepo_GetTypesByCodes_Call {
+func (_c *LocationRepo_GetTypesByCodes_Call) Return(stringToPlaceType map[string]location.PlaceType, err error) *LocationRepo_GetTypesByCodes_Call {
 	_c.Call.Return(stringToPlaceType, err)
 	return _c
 }
 
-func (_c *LocationRepo_GetTypesByCodes_Call) RunAndReturn(run func(ctx context.Context, codes []string) (map[string]domain.PlaceType, error)) *LocationRepo_GetTypesByCodes_Call {
+func (_c *LocationRepo_GetTypesByCodes_Call) RunAndReturn(run func(ctx context.Context, codes []string) (map[string]location.PlaceType, error)) *LocationRepo_GetTypesByCodes_Call {
 	_c.Call.Return(run)
 	return _c
 }

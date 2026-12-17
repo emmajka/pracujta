@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
-	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/platform/errs"
 	"pracujta/internal/platform/pg"
 )
@@ -36,7 +36,7 @@ func TestJobPostingLocationRepo_Create_ReturnsUnavailableWhenDatabaseIsDown(t *t
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
 	target := postgres.NewJobPostingLocationRepo(pg.NewDB(pool))
-	locations := []domain.PostingLocation{{Code: "PL", WorkModel: "remote"}}
+	locations := []location.PostingLocation{{Code: "PL", WorkModel: "remote"}}
 
 	// When
 	actual := target.Create(t.Context(), "0190a000-0000-7000-8000-000000000001", locations)

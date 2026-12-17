@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
-	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/platform/errs"
 	"pracujta/internal/platform/pg"
 	"pracujta/internal/platform/pg/pgtest"
@@ -57,21 +57,21 @@ func TestJobPostingLocationRepo_Create_StoresRows(t *testing.T) {
 	ts := newJobPostingLocationRepoTestSetup(t)
 
 	// Given
-	locations := []domain.PostingLocation{
+	locations := []location.PostingLocation{
 		{Code: "gn-9002", WorkModel: "office", StreetAddress: "ł Street 1"},
 		{Code: "gn-9002", WorkModel: "office", StreetAddress: "B Street 2"},
 		{
 			Code:             "gn-9002",
 			WorkModel:        "hybrid",
 			StreetAddress:    "B Street 2",
-			HybridAttendance: domain.HybridAttendance{MinDays: 1, MaxDays: 2, Period: "week"},
+			HybridAttendance: location.HybridAttendance{MinDays: 1, MaxDays: 2, Period: "week"},
 		},
 		{Code: "gn-9004", WorkModel: "hybrid"},
 		{
 			Code:             "gn-9004",
 			WorkModel:        "hybrid",
 			StreetAddress:    "C Street 3",
-			HybridAttendance: domain.HybridAttendance{MinDays: 8, Period: "month"},
+			HybridAttendance: location.HybridAttendance{MinDays: 8, Period: "month"},
 		},
 		{Code: "gn-9004", WorkModel: "office_access"},
 		{Code: "PL", WorkModel: "remote"},
@@ -121,13 +121,13 @@ func TestJobPostingLocationRepo_Create_Rejects(t *testing.T) {
 	// rolled back too.
 	tests := []struct {
 		name               string
-		locations          []domain.PostingLocation
+		locations          []location.PostingLocation
 		expectedCode       string
 		expectedConstraint string
 	}{
 		{
 			name: "repeated option with no street",
-			locations: []domain.PostingLocation{
+			locations: []location.PostingLocation{
 				{Code: "gn-9002", WorkModel: "office"},
 				{Code: "gn-9002", WorkModel: "office"},
 			},
@@ -136,7 +136,7 @@ func TestJobPostingLocationRepo_Create_Rejects(t *testing.T) {
 		},
 		{
 			name: "unknown code",
-			locations: []domain.PostingLocation{
+			locations: []location.PostingLocation{
 				{Code: "PL", WorkModel: "remote"},
 				{Code: "gn-9999", WorkModel: "office"},
 			},
@@ -145,7 +145,7 @@ func TestJobPostingLocationRepo_Create_Rejects(t *testing.T) {
 		},
 		{
 			name: "unknown work model",
-			locations: []domain.PostingLocation{
+			locations: []location.PostingLocation{
 				{Code: "PL", WorkModel: "remote"},
 				{Code: "gn-9002", WorkModel: "freelance"},
 			},
@@ -154,12 +154,12 @@ func TestJobPostingLocationRepo_Create_Rejects(t *testing.T) {
 		},
 		{
 			name: "unknown hybrid period",
-			locations: []domain.PostingLocation{
+			locations: []location.PostingLocation{
 				{Code: "PL", WorkModel: "remote"},
 				{
 					Code:             "gn-9002",
 					WorkModel:        "hybrid",
-					HybridAttendance: domain.HybridAttendance{MinDays: 1, Period: "year"},
+					HybridAttendance: location.HybridAttendance{MinDays: 1, Period: "year"},
 				},
 			},
 			expectedCode:       "23514",
@@ -195,9 +195,9 @@ func TestJobPostingLocationRepo_Create_RejectsTakenPosition(t *testing.T) {
 	ts := newJobPostingLocationRepoTestSetup(t)
 
 	// Given
-	stored := []domain.PostingLocation{{Code: "PL", WorkModel: "remote"}}
+	stored := []location.PostingLocation{{Code: "PL", WorkModel: "remote"}}
 	require.NoError(t, ts.target.Create(t.Context(), jobPostingLocationRepoPostingID, stored))
-	other := []domain.PostingLocation{{Code: "gn-9002", WorkModel: "office"}}
+	other := []location.PostingLocation{{Code: "gn-9002", WorkModel: "office"}}
 
 	// When
 	actual := ts.target.Create(t.Context(), jobPostingLocationRepoPostingID, other)
@@ -221,7 +221,7 @@ func TestJobPostingLocationRepo_Create_StoresSameOptionForAnotherPosting(t *test
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
 		"VALUES ('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'Go developer', 'draft')")
 	require.NoError(t, err)
-	locations := []domain.PostingLocation{{Code: "PL", WorkModel: "remote"}}
+	locations := []location.PostingLocation{{Code: "PL", WorkModel: "remote"}}
 	require.NoError(t, ts.target.Create(t.Context(), jobPostingLocationRepoPostingID, locations))
 
 	// When
@@ -269,7 +269,7 @@ func TestJobPostingLocationRepo_Create_StoresNothingWhenContextEnds(t *testing.T
 
 			// Given
 			ctx := tt.newContext(t)
-			locations := []domain.PostingLocation{{Code: "PL", WorkModel: "remote"}}
+			locations := []location.PostingLocation{{Code: "PL", WorkModel: "remote"}}
 
 			// When
 			actual := ts.target.Create(ctx, jobPostingLocationRepoPostingID, locations)

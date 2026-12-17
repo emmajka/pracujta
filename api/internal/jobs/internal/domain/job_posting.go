@@ -1,6 +1,9 @@
 package domain
 
-import "pracujta/internal/jobs/internal/domain/validation"
+import (
+	"pracujta/internal/jobs/internal/domain/location"
+	"pracujta/internal/jobs/internal/domain/validation"
+)
 
 // JobPostingID is the internal UUID. It never leaves the backend.
 type JobPostingID string
@@ -29,7 +32,7 @@ type JobPosting struct {
 	Apply           Apply
 	WorkTime        WorkTime
 	Seniority       Seniority
-	Locations       []PostingLocation
+	Locations       []location.PostingLocation
 	ContractOptions []ContractOption
 }
 
@@ -42,8 +45,8 @@ func NewDraft(
 	companyName, description *string,
 	apply *ApplyInput,
 	workTime, seniority *string,
-	locations []LocationInput,
-	placeTypeByCode map[string]PlaceType,
+	locations []location.Input,
+	placeTypeByCode map[string]location.PlaceType,
 	contractOptions []ContractOptionInput,
 ) (*JobPosting, error) {
 	posting := &JobPosting{
@@ -69,7 +72,7 @@ func NewDraft(
 	errs = append(errs, problems...)
 	posting.Seniority, problems = newSeniority(seniority)
 	errs = append(errs, problems...)
-	posting.Locations, problems = newLocations(locations, placeTypeByCode)
+	posting.Locations, problems = location.NewLocations(locations, placeTypeByCode)
 	errs = append(errs, problems...)
 	posting.ContractOptions, problems = newContractOptions(contractOptions)
 	errs = append(errs, problems...)

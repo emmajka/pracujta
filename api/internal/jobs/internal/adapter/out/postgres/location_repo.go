@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/port/out"
 	"pracujta/internal/platform/pg"
 )
@@ -21,7 +21,7 @@ func NewLocationRepo(db *pg.DB) *LocationRepo {
 	return &LocationRepo{db: db}
 }
 
-func (r *LocationRepo) GetTypesByCodes(ctx context.Context, codes []string) (map[string]domain.PlaceType, error) {
+func (r *LocationRepo) GetTypesByCodes(ctx context.Context, codes []string) (map[string]location.PlaceType, error) {
 	const query = `SELECT code, type FROM jobs.locations WHERE code = ANY($1)`
 
 	rows, err := r.db.Executor(ctx).Query(ctx, query, codes)
@@ -30,8 +30,8 @@ func (r *LocationRepo) GetTypesByCodes(ctx context.Context, codes []string) (map
 	}
 
 	var code string
-	var placeType domain.PlaceType
-	placeTypeByCode := make(map[string]domain.PlaceType, len(codes))
+	var placeType location.PlaceType
+	placeTypeByCode := make(map[string]location.PlaceType, len(codes))
 	_, err = pgx.ForEachRow(rows, []any{&code, &placeType}, func() error {
 		placeTypeByCode[code] = placeType
 

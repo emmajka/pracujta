@@ -2,6 +2,7 @@ package rest
 
 import (
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/port/in"
 )
@@ -59,8 +60,8 @@ func (req createJobPostingRequest) command() in.CreateJobPostingCommand {
 	if req.Apply != nil {
 		cmd.Apply = &domain.ApplyInput{Type: req.Apply.Type, Value: req.Apply.Value}
 	}
-	for _, location := range req.Locations {
-		cmd.Locations = append(cmd.Locations, location.input())
+	for _, row := range req.Locations {
+		cmd.Locations = append(cmd.Locations, row.input())
 	}
 	for _, option := range req.ContractOptions {
 		cmd.ContractOptions = append(cmd.ContractOptions, option.input())
@@ -69,14 +70,14 @@ func (req createJobPostingRequest) command() in.CreateJobPostingCommand {
 	return cmd
 }
 
-func (req locationRequest) input() domain.LocationInput {
-	input := domain.LocationInput{
+func (req locationRequest) input() location.Input {
+	input := location.Input{
 		Code:          req.Code,
 		WorkModel:     req.WorkModel,
 		StreetAddress: req.StreetAddress,
 	}
 	if attendance := req.HybridAttendance; attendance != nil {
-		input.HybridAttendance = &domain.HybridAttendanceInput{
+		input.HybridAttendance = &location.HybridAttendanceInput{
 			MinDays: attendance.MinDays,
 			MaxDays: attendance.MaxDays,
 			Period:  attendance.Period,

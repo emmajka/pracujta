@@ -12,6 +12,7 @@ import (
 
 	"pracujta/internal/jobs/internal/app/usecase"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/domain/validation"
 	"pracujta/internal/jobs/internal/port/in"
@@ -113,7 +114,7 @@ func TestCreateJobPosting_SavesDraftWithEveryField(t *testing.T) {
 		Apply:       &domain.ApplyInput{Type: "link", Value: "https://example.com/apply"},
 		WorkTime:    new("part_time"),
 		Seniority:   new("senior"),
-		Locations: []domain.LocationInput{
+		Locations: []location.Input{
 			{Code: "gn-2", WorkModel: "office"},
 			{Code: "PL", WorkModel: "remote"},
 			{Code: "gn-1", WorkModel: "hybrid"},
@@ -129,14 +130,14 @@ func TestCreateJobPosting_SavesDraftWithEveryField(t *testing.T) {
 		Apply:       domain.Apply{Kind: "link", Value: "https://example.com/apply"},
 		WorkTime:    "part_time",
 		Seniority:   "senior",
-		Locations: []domain.PostingLocation{
+		Locations: []location.PostingLocation{
 			{Code: "gn-2", WorkModel: "office"},
 			{Code: "PL", WorkModel: "remote"},
 			{Code: "gn-1", WorkModel: "hybrid"},
 		},
 	}
 	ts.locationRepoMock.EXPECT().GetTypesByCodes(mock.Anything, []string{"gn-2", "PL", "gn-1"}).
-		Return(map[string]domain.PlaceType{"gn-2": "city", "PL": "country", "gn-1": "city"}, nil).Once()
+		Return(map[string]location.PlaceType{"gn-2": "city", "PL": "country", "gn-1": "city"}, nil).Once()
 	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
 	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(createJobPostingRunInTx).Once()
@@ -290,10 +291,10 @@ func TestCreateJobPosting_RejectsUnknownLocationWithoutSaving(t *testing.T) {
 	// Given
 	cmd := in.CreateJobPostingCommand{
 		Title:     createJobPostingValidTitle,
-		Locations: []domain.LocationInput{{Code: "gn-9", WorkModel: "office"}},
+		Locations: []location.Input{{Code: "gn-9", WorkModel: "office"}},
 	}
 	ts.locationRepoMock.EXPECT().GetTypesByCodes(mock.Anything, []string{"gn-9"}).
-		Return(map[string]domain.PlaceType{}, nil).Once()
+		Return(map[string]location.PlaceType{}, nil).Once()
 	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
 
@@ -313,14 +314,14 @@ func TestCreateJobPosting_LooksUpLocationsOnce(t *testing.T) {
 	// Given
 	cmd := in.CreateJobPostingCommand{
 		Title:     createJobPostingValidTitle,
-		Locations: []domain.LocationInput{{Code: "PL", WorkModel: "remote"}},
+		Locations: []location.Input{{Code: "PL", WorkModel: "remote"}},
 	}
 	first := createJobPostingDraft("u1", "p1")
-	first.Locations = []domain.PostingLocation{{Code: "PL", WorkModel: "remote"}}
+	first.Locations = []location.PostingLocation{{Code: "PL", WorkModel: "remote"}}
 	expected := createJobPostingDraft("u2", "p2")
-	expected.Locations = []domain.PostingLocation{{Code: "PL", WorkModel: "remote"}}
+	expected.Locations = []location.PostingLocation{{Code: "PL", WorkModel: "remote"}}
 	ts.locationRepoMock.EXPECT().GetTypesByCodes(mock.Anything, []string{"PL"}).
-		Return(map[string]domain.PlaceType{"PL": "country"}, nil).Once()
+		Return(map[string]location.PlaceType{"PL": "country"}, nil).Once()
 	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
 	ts.uuidGenMock.EXPECT().NewUUID().Return("u2", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
@@ -348,7 +349,7 @@ func TestCreateJobPosting_ReturnsLookupErrorWithoutSaving(t *testing.T) {
 	// Given
 	cmd := in.CreateJobPostingCommand{
 		Title:     createJobPostingValidTitle,
-		Locations: []domain.LocationInput{{Code: "PL", WorkModel: "remote"}},
+		Locations: []location.Input{{Code: "PL", WorkModel: "remote"}},
 	}
 	boom := errors.New("boom")
 	ts.locationRepoMock.EXPECT().GetTypesByCodes(mock.Anything, []string{"PL"}).Return(nil, boom).Once()
@@ -370,15 +371,15 @@ func TestCreateJobPosting_SavesLocationsInTheTransaction(t *testing.T) {
 	// Given
 	cmd := in.CreateJobPostingCommand{
 		Title:     createJobPostingValidTitle,
-		Locations: []domain.LocationInput{{Code: "PL", WorkModel: "remote"}},
+		Locations: []location.Input{{Code: "PL", WorkModel: "remote"}},
 	}
 	expected := createJobPostingDraft("u1", "p1")
-	expected.Locations = []domain.PostingLocation{{Code: "PL", WorkModel: "remote"}}
+	expected.Locations = []location.PostingLocation{{Code: "PL", WorkModel: "remote"}}
 	inTx := mock.MatchedBy(func(ctx context.Context) bool {
 		return ctx.Value(createJobPostingTxKey{}) != nil
 	})
 	ts.locationRepoMock.EXPECT().GetTypesByCodes(mock.Anything, []string{"PL"}).
-		Return(map[string]domain.PlaceType{"PL": "country"}, nil).Once()
+		Return(map[string]location.PlaceType{"PL": "country"}, nil).Once()
 	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
 	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).
@@ -462,7 +463,7 @@ func TestCreateJobPosting_StoresContractOptions(t *testing.T) {
 	// Given
 	cmd := in.CreateJobPostingCommand{
 		Title:     createJobPostingValidTitle,
-		Locations: []domain.LocationInput{{Code: "PL", WorkModel: "remote"}},
+		Locations: []location.Input{{Code: "PL", WorkModel: "remote"}},
 		ContractOptions: []domain.ContractOptionInput{
 			{
 				Type: "b2b",
@@ -472,7 +473,7 @@ func TestCreateJobPosting_StoresContractOptions(t *testing.T) {
 		},
 	}
 	expected := createJobPostingDraft("u1", "p1")
-	expected.Locations = []domain.PostingLocation{{Code: "PL", WorkModel: "remote"}}
+	expected.Locations = []location.PostingLocation{{Code: "PL", WorkModel: "remote"}}
 	expected.ContractOptions = []domain.ContractOption{
 		{
 			Type: "b2b",
@@ -490,7 +491,7 @@ func TestCreateJobPosting_StoresContractOptions(t *testing.T) {
 		return ctx.Value(createJobPostingTxKey{}) != nil
 	})
 	ts.locationRepoMock.EXPECT().GetTypesByCodes(mock.Anything, []string{"PL"}).
-		Return(map[string]domain.PlaceType{"PL": "country"}, nil).Once()
+		Return(map[string]location.PlaceType{"PL": "country"}, nil).Once()
 	ts.uuidGenMock.EXPECT().NewUUID().Return("u1", nil).Once()
 	ts.publicIDGenMock.EXPECT().NewPublicID().Return("p1").Once()
 	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).

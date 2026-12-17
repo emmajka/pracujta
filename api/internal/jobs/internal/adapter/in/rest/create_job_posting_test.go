@@ -14,6 +14,7 @@ import (
 
 	"pracujta/internal/jobs/internal/adapter/in/rest"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/domain/validation"
 	"pracujta/internal/jobs/internal/port/in"
@@ -207,12 +208,12 @@ func TestHandler_CreateJobPosting_MapsLocationsToCommand(t *testing.T) {
 				`{"code":"PL","workModel":"remote"}]}`,
 			expected: in.CreateJobPostingCommand{
 				Title: "Go developer",
-				Locations: []domain.LocationInput{
+				Locations: []location.Input{
 					{
 						Code:          "gn-9002",
 						WorkModel:     "hybrid",
 						StreetAddress: new("ł Street 1"),
-						HybridAttendance: &domain.HybridAttendanceInput{
+						HybridAttendance: &location.HybridAttendanceInput{
 							MinDays: new(1),
 							MaxDays: new(2),
 							Period:  "week",
@@ -227,7 +228,7 @@ func TestHandler_CreateJobPosting_MapsLocationsToCommand(t *testing.T) {
 			body: `{"title":"Go developer","locations":[{}]}`,
 			expected: in.CreateJobPostingCommand{
 				Title:     "Go developer",
-				Locations: []domain.LocationInput{{}},
+				Locations: []location.Input{{}},
 			},
 		},
 		{
@@ -235,8 +236,8 @@ func TestHandler_CreateJobPosting_MapsLocationsToCommand(t *testing.T) {
 			body: `{"title":"Go developer","locations":[{"streetAddress":"","hybridAttendance":{}}]}`,
 			expected: in.CreateJobPostingCommand{
 				Title: "Go developer",
-				Locations: []domain.LocationInput{
-					{StreetAddress: new(""), HybridAttendance: &domain.HybridAttendanceInput{}},
+				Locations: []location.Input{
+					{StreetAddress: new(""), HybridAttendance: &location.HybridAttendanceInput{}},
 				},
 			},
 		},

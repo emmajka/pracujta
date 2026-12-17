@@ -237,7 +237,7 @@ The mapping is in `job-posting-fields.md`, and what Google says is in
 ## Build state
 Built: the domain rules above, except the database ones. `domain.NewDraft`
 takes the location rows and the type of each code, and
-`domain.LocationCodes` lists the codes to look up. `jobs.locations` exists
+`location.Codes` lists the codes to look up. `jobs.locations` exists
 with `code`, `type` and the two timestamps, and `jobs.job_posting_locations`
 as above. The create request takes locations (`job-posting-fields.md`). The
 use case looks the codes up through `LocationRepo`, checks them, and saves

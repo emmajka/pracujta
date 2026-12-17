@@ -97,6 +97,7 @@ linters:
           allow:
             - $gostd
             - pracujta/internal/jobs/internal/domain$
+            - pracujta/internal/jobs/internal/domain/location$
         layer-usecase:
           list-mode: strict
           files:
@@ -107,6 +108,7 @@ linters:
             - pracujta/internal/jobs/internal/port/in$
             - pracujta/internal/jobs/internal/port/out$
             - pracujta/internal/jobs/internal/domain$
+            - pracujta/internal/jobs/internal/domain/location$
         layer-adapter:
           list-mode: lax
           files:

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/location"
 )
 
 // CreateJobPostingCommand holds raw, unchecked input. A nil field was not sent.
@@ -14,7 +15,7 @@ type CreateJobPostingCommand struct {
 	Apply           *domain.ApplyInput
 	WorkTime        *string
 	Seniority       *string
-	Locations       []domain.LocationInput
+	Locations       []location.Input
 	ContractOptions []domain.ContractOptionInput
 }
 
