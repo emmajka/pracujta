@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/domain/validation"
 )
 
@@ -38,8 +39,8 @@ func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, erro
 }
 
 // newDraftPay is a complete pay input, so a case sets only the amounts.
-func newDraftPay(lower, upper string) *domain.PayInput {
-	return &domain.PayInput{Min: lower, Max: upper, Currency: "PLN", Period: "month", Basis: "gross"}
+func newDraftPay(lower, upper string) *pay.Input {
+	return &pay.Input{Min: lower, Max: upper, Currency: "PLN", Period: "month", Basis: "gross"}
 }
 
 func TestNewDraft(t *testing.T) {
@@ -332,38 +333,38 @@ func TestNewDraft_ConvertsPayToMinorUnits(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		input    domain.PayInput
-		expected domain.Pay
+		input    pay.Input
+		expected pay.Pay
 	}{
 		{
 			name:     "decimal minimum and whole maximum",
-			input:    domain.PayInput{Min: "20000.50", Max: "25000", Currency: "PLN", Period: "month", Basis: "gross"},
-			expected: domain.Pay{Min: 2000050, Max: 2500000, Currency: domain.Currency{Code: "PLN", Decimals: 2}, Period: "month", Basis: "gross"},
+			input:    pay.Input{Min: "20000.50", Max: "25000", Currency: "PLN", Period: "month", Basis: "gross"},
+			expected: pay.Pay{Min: 2000050, Max: 2500000, Currency: pay.Currency{Code: "PLN", Decimals: 2}, Period: "month", Basis: "gross"},
 		},
 		{
 			name:     "one decimal digit",
-			input:    domain.PayInput{Min: "20000.5", Max: "25000.9", Currency: "EUR", Period: "hour", Basis: "net"},
-			expected: domain.Pay{Min: 2000050, Max: 2500090, Currency: domain.Currency{Code: "EUR", Decimals: 2}, Period: "hour", Basis: "net"},
+			input:    pay.Input{Min: "20000.5", Max: "25000.9", Currency: "EUR", Period: "hour", Basis: "net"},
+			expected: pay.Pay{Min: 2000050, Max: 2500090, Currency: pay.Currency{Code: "EUR", Decimals: 2}, Period: "hour", Basis: "net"},
 		},
 		{
 			name:     "smallest amount",
-			input:    domain.PayInput{Min: "0.01", Max: "0.01", Currency: "USD", Period: "day", Basis: "gross"},
-			expected: domain.Pay{Min: 1, Max: 1, Currency: domain.Currency{Code: "USD", Decimals: 2}, Period: "day", Basis: "gross"},
+			input:    pay.Input{Min: "0.01", Max: "0.01", Currency: "USD", Period: "day", Basis: "gross"},
+			expected: pay.Pay{Min: 1, Max: 1, Currency: pay.Currency{Code: "USD", Decimals: 2}, Period: "day", Basis: "gross"},
 		},
 		{
 			name:     "zero decimals written out",
-			input:    domain.PayInput{Min: "5.00", Max: "7.00", Currency: "GBP", Period: "week", Basis: "net"},
-			expected: domain.Pay{Min: 500, Max: 700, Currency: domain.Currency{Code: "GBP", Decimals: 2}, Period: "week", Basis: "net"},
+			input:    pay.Input{Min: "5.00", Max: "7.00", Currency: "GBP", Period: "week", Basis: "net"},
+			expected: pay.Pay{Min: 500, Max: 700, Currency: pay.Currency{Code: "GBP", Decimals: 2}, Period: "week", Basis: "net"},
 		},
 		{
 			name:     "leading zeros are ignored",
-			input:    domain.PayInput{Min: "007", Max: "0010.50", Currency: "PLN", Period: "month", Basis: "gross"},
-			expected: domain.Pay{Min: 700, Max: 1050, Currency: domain.Currency{Code: "PLN", Decimals: 2}, Period: "month", Basis: "gross"},
+			input:    pay.Input{Min: "007", Max: "0010.50", Currency: "PLN", Period: "month", Basis: "gross"},
+			expected: pay.Pay{Min: 700, Max: 1050, Currency: pay.Currency{Code: "PLN", Decimals: 2}, Period: "month", Basis: "gross"},
 		},
 		{
 			name:     "the ceiling is allowed",
-			input:    domain.PayInput{Min: "1", Max: "100000000.00", Currency: "CHF", Period: "year", Basis: "gross"},
-			expected: domain.Pay{Min: 100, Max: 10000000000, Currency: domain.Currency{Code: "CHF", Decimals: 2}, Period: "year", Basis: "gross"},
+			input:    pay.Input{Min: "1", Max: "100000000.00", Currency: "CHF", Period: "year", Basis: "gross"},
+			expected: pay.Pay{Min: 100, Max: 10000000000, Currency: pay.Currency{Code: "CHF", Decimals: 2}, Period: "year", Basis: "gross"},
 		},
 	}
 	for _, tt := range tests {
@@ -391,7 +392,7 @@ func TestNewDraft_AcceptsEqualMinAndMax(t *testing.T) {
 
 	// Given
 	expected := []domain.ContractOption{
-		{Type: "b2b", Pay: &domain.Pay{Min: 2000000, Max: 2000000, Currency: domain.Currency{Code: "PLN", Decimals: 2}, Period: "month", Basis: "gross"}},
+		{Type: "b2b", Pay: &pay.Pay{Min: 2000000, Max: 2000000, Currency: pay.Currency{Code: "PLN", Decimals: 2}, Period: "month", Basis: "gross"}},
 	}
 
 	// When
@@ -415,7 +416,7 @@ func TestNewDraft_RejectsIncompletePay(t *testing.T) {
 	}{
 		{
 			name:  "minimum only",
-			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{Min: "20000"}}},
+			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &pay.Input{Min: "20000"}}},
 			expected: []validation.FieldError{
 				{Field: "contractOptions[0].pay.max", Code: "required"},
 				{Field: "contractOptions[0].pay.currency", Code: "required"},
@@ -425,7 +426,7 @@ func TestNewDraft_RejectsIncompletePay(t *testing.T) {
 		},
 		{
 			name:  "pay given with nothing in it",
-			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{}}},
+			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &pay.Input{}}},
 			expected: []validation.FieldError{
 				{Field: "contractOptions[0].pay.min", Code: "required"},
 				{Field: "contractOptions[0].pay.max", Code: "required"},
@@ -436,14 +437,14 @@ func TestNewDraft_RejectsIncompletePay(t *testing.T) {
 		},
 		{
 			name:  "maximum missing with a supported currency",
-			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{Min: "1", Currency: "PLN", Period: "hour", Basis: "net"}}},
+			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &pay.Input{Min: "1", Currency: "PLN", Period: "hour", Basis: "net"}}},
 			expected: []validation.FieldError{
 				{Field: "contractOptions[0].pay.max", Code: "required"},
 			},
 		},
 		{
 			name:  "everything but the basis",
-			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "hour"}}},
+			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "hour"}}},
 			expected: []validation.FieldError{
 				{Field: "contractOptions[0].pay.basis", Code: "required"},
 			},
@@ -452,7 +453,7 @@ func TestNewDraft_RejectsIncompletePay(t *testing.T) {
 			name: "the error names the option's own index",
 			input: []domain.ContractOptionInput{
 				{Type: "employment", Pay: newDraftPay("1", "2")},
-				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Basis: "net"}},
+				{Type: "b2b", Pay: &pay.Input{Min: "1", Max: "2", Currency: "PLN", Basis: "net"}},
 			},
 			expected: []validation.FieldError{
 				{Field: "contractOptions[1].pay.period", Code: "required"},
@@ -589,42 +590,42 @@ func TestNewDraft_RejectsBadOptions(t *testing.T) {
 		{
 			name: "unknown currency",
 			input: []domain.ContractOptionInput{
-				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "JPY", Period: "month", Basis: "net"}},
+				{Type: "b2b", Pay: &pay.Input{Min: "1", Max: "2", Currency: "JPY", Period: "month", Basis: "net"}},
 			},
 			expected: []validation.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name: "amounts are not checked without a supported currency",
 			input: []domain.ContractOptionInput{
-				{Type: "b2b", Pay: &domain.PayInput{Min: "1.5", Max: "abc", Currency: "JPY", Period: "month", Basis: "net"}},
+				{Type: "b2b", Pay: &pay.Input{Min: "1.5", Max: "abc", Currency: "JPY", Period: "month", Basis: "net"}},
 			},
 			expected: []validation.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name: "currency in lower case",
 			input: []domain.ContractOptionInput{
-				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "pln", Period: "month", Basis: "net"}},
+				{Type: "b2b", Pay: &pay.Input{Min: "1", Max: "2", Currency: "pln", Period: "month", Basis: "net"}},
 			},
 			expected: []validation.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name: "unknown period",
 			input: []domain.ContractOptionInput{
-				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "decade", Basis: "net"}},
+				{Type: "b2b", Pay: &pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "decade", Basis: "net"}},
 			},
 			expected: []validation.FieldError{{Field: "contractOptions[0].pay.period", Code: "unknown_value"}},
 		},
 		{
 			name: "unknown basis",
 			input: []domain.ContractOptionInput{
-				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "brutto"}},
+				{Type: "b2b", Pay: &pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "brutto"}},
 			},
 			expected: []validation.FieldError{{Field: "contractOptions[0].pay.basis", Code: "unknown_value"}},
 		},
 		{
 			name: "a bad type and bad pay are both reported",
 			input: []domain.ContractOptionInput{
-				{Type: "x", Pay: &domain.PayInput{Min: "0", Max: "2", Currency: "PLN", Period: "month", Basis: "net"}},
+				{Type: "x", Pay: &pay.Input{Min: "0", Max: "2", Currency: "PLN", Period: "month", Basis: "net"}},
 			},
 			expected: []validation.FieldError{
 				{Field: "contractOptions[0].type", Code: "unknown_value"},

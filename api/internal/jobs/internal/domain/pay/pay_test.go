@@ -1,86 +1,87 @@
-package domain
+package pay_test
 
 import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 
+	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 // payTestInput is a complete pay input, so a case sets only what it varies.
-func payTestInput(lower, upper string) PayInput {
-	return PayInput{Min: lower, Max: upper, Currency: "PLN", Period: "month", Basis: "gross"}
+func payTestInput(lower, upper string) pay.Input {
+	return pay.Input{Min: lower, Max: upper, Currency: "PLN", Period: "month", Basis: "gross"}
 }
 
 func TestNewPay(t *testing.T) {
 	t.Parallel()
 
-	pln := Currency{Code: "PLN", Decimals: 2}
+	pln := pay.Currency{Code: "PLN", Decimals: 2}
 	tests := []struct {
 		name     string
-		in       PayInput
-		expected Pay
+		in       pay.Input
+		expected pay.Pay
 	}{
 		{
 			name:     "a range",
 			in:       payTestInput("20000.50", "25000"),
-			expected: Pay{Min: 2000050, Max: 2500000, Currency: pln, Period: "month", Basis: "gross"},
+			expected: pay.Pay{Min: 2000050, Max: 2500000, Currency: pln, Period: "month", Basis: "gross"},
 		},
 		{
 			name:     "equal minimum and maximum",
 			in:       payTestInput("20000", "20000"),
-			expected: Pay{Min: 2000000, Max: 2000000, Currency: pln, Period: "month", Basis: "gross"},
+			expected: pay.Pay{Min: 2000000, Max: 2000000, Currency: pln, Period: "month", Basis: "gross"},
 		},
 		{
 			name:     "maximum one cent above the minimum",
 			in:       payTestInput("100.00", "100.01"),
-			expected: Pay{Min: 10000, Max: 10001, Currency: pln, Period: "month", Basis: "gross"},
+			expected: pay.Pay{Min: 10000, Max: 10001, Currency: pln, Period: "month", Basis: "gross"},
 		},
 		{
 			name:     "period hour",
-			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "hour", Basis: "gross"},
-			expected: Pay{Min: 100, Max: 200, Currency: pln, Period: "hour", Basis: "gross"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "hour", Basis: "gross"},
+			expected: pay.Pay{Min: 100, Max: 200, Currency: pln, Period: "hour", Basis: "gross"},
 		},
 		{
 			name:     "period day",
-			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "day", Basis: "gross"},
-			expected: Pay{Min: 100, Max: 200, Currency: pln, Period: "day", Basis: "gross"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "day", Basis: "gross"},
+			expected: pay.Pay{Min: 100, Max: 200, Currency: pln, Period: "day", Basis: "gross"},
 		},
 		{
 			name:     "period week",
-			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "week", Basis: "gross"},
-			expected: Pay{Min: 100, Max: 200, Currency: pln, Period: "week", Basis: "gross"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "week", Basis: "gross"},
+			expected: pay.Pay{Min: 100, Max: 200, Currency: pln, Period: "week", Basis: "gross"},
 		},
 		{
 			name:     "period year",
-			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "year", Basis: "gross"},
-			expected: Pay{Min: 100, Max: 200, Currency: pln, Period: "year", Basis: "gross"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "year", Basis: "gross"},
+			expected: pay.Pay{Min: 100, Max: 200, Currency: pln, Period: "year", Basis: "gross"},
 		},
 		{
 			name:     "basis net",
-			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "net"},
-			expected: Pay{Min: 100, Max: 200, Currency: pln, Period: "month", Basis: "net"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "net"},
+			expected: pay.Pay{Min: 100, Max: 200, Currency: pln, Period: "month", Basis: "net"},
 		},
 		{
 			name:     "currency EUR",
-			in:       PayInput{Min: "1", Max: "2", Currency: "EUR", Period: "month", Basis: "net"},
-			expected: Pay{Min: 100, Max: 200, Currency: Currency{Code: "EUR", Decimals: 2}, Period: "month", Basis: "net"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "EUR", Period: "month", Basis: "net"},
+			expected: pay.Pay{Min: 100, Max: 200, Currency: pay.Currency{Code: "EUR", Decimals: 2}, Period: "month", Basis: "net"},
 		},
 		{
 			name:     "currency USD",
-			in:       PayInput{Min: "1", Max: "2", Currency: "USD", Period: "month", Basis: "net"},
-			expected: Pay{Min: 100, Max: 200, Currency: Currency{Code: "USD", Decimals: 2}, Period: "month", Basis: "net"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "USD", Period: "month", Basis: "net"},
+			expected: pay.Pay{Min: 100, Max: 200, Currency: pay.Currency{Code: "USD", Decimals: 2}, Period: "month", Basis: "net"},
 		},
 		{
 			name:     "currency GBP",
-			in:       PayInput{Min: "1", Max: "2", Currency: "GBP", Period: "month", Basis: "net"},
-			expected: Pay{Min: 100, Max: 200, Currency: Currency{Code: "GBP", Decimals: 2}, Period: "month", Basis: "net"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "GBP", Period: "month", Basis: "net"},
+			expected: pay.Pay{Min: 100, Max: 200, Currency: pay.Currency{Code: "GBP", Decimals: 2}, Period: "month", Basis: "net"},
 		},
 		{
 			name:     "currency CHF",
-			in:       PayInput{Min: "1", Max: "2", Currency: "CHF", Period: "month", Basis: "net"},
-			expected: Pay{Min: 100, Max: 200, Currency: Currency{Code: "CHF", Decimals: 2}, Period: "month", Basis: "net"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "CHF", Period: "month", Basis: "net"},
+			expected: pay.Pay{Min: 100, Max: 200, Currency: pay.Currency{Code: "CHF", Decimals: 2}, Period: "month", Basis: "net"},
 		},
 	}
 	for _, tt := range tests {
@@ -88,7 +89,7 @@ func TestNewPay(t *testing.T) {
 			t.Parallel()
 
 			// When
-			actual, problems := newPay(tt.in, "o.pay")
+			actual, problems := pay.New(tt.in, "o.pay")
 
 			// Then
 			assert.Empty(t, problems)
@@ -102,12 +103,12 @@ func TestNewPay_Rejects(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		in       PayInput
+		in       pay.Input
 		expected []validation.FieldError
 	}{
 		{
 			name: "nothing given",
-			in:   PayInput{},
+			in:   pay.Input{},
 			expected: []validation.FieldError{
 				{Field: "o.pay.min", Code: "required"},
 				{Field: "o.pay.max", Code: "required"},
@@ -118,7 +119,7 @@ func TestNewPay_Rejects(t *testing.T) {
 		},
 		{
 			name: "minimum only",
-			in:   PayInput{Min: "20000"},
+			in:   pay.Input{Min: "20000"},
 			expected: []validation.FieldError{
 				{Field: "o.pay.max", Code: "required"},
 				{Field: "o.pay.currency", Code: "required"},
@@ -138,42 +139,42 @@ func TestNewPay_Rejects(t *testing.T) {
 		},
 		{
 			name:     "currency missing",
-			in:       PayInput{Min: "1", Max: "2", Period: "month", Basis: "gross"},
+			in:       pay.Input{Min: "1", Max: "2", Period: "month", Basis: "gross"},
 			expected: []validation.FieldError{{Field: "o.pay.currency", Code: "required"}},
 		},
 		{
 			name:     "period missing",
-			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Basis: "gross"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "PLN", Basis: "gross"},
 			expected: []validation.FieldError{{Field: "o.pay.period", Code: "required"}},
 		},
 		{
 			name:     "basis missing",
-			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "month"},
 			expected: []validation.FieldError{{Field: "o.pay.basis", Code: "required"}},
 		},
 		{
 			name:     "currency not supported",
-			in:       PayInput{Min: "1", Max: "2", Currency: "JPY", Period: "month", Basis: "gross"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "JPY", Period: "month", Basis: "gross"},
 			expected: []validation.FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name:     "currency in lower case",
-			in:       PayInput{Min: "1", Max: "2", Currency: "pln", Period: "month", Basis: "gross"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "pln", Period: "month", Basis: "gross"},
 			expected: []validation.FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name:     "currency with a space",
-			in:       PayInput{Min: "1", Max: "2", Currency: " PLN", Period: "month", Basis: "gross"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: " PLN", Period: "month", Basis: "gross"},
 			expected: []validation.FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name:     "amounts are not read without a supported currency",
-			in:       PayInput{Min: "1.5", Max: "abc", Currency: "JPY", Period: "month", Basis: "gross"},
+			in:       pay.Input{Min: "1.5", Max: "abc", Currency: "JPY", Period: "month", Basis: "gross"},
 			expected: []validation.FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name: "missing amounts are still reported without a supported currency",
-			in:   PayInput{Currency: "JPY", Period: "month", Basis: "gross"},
+			in:   pay.Input{Currency: "JPY", Period: "month", Basis: "gross"},
 			expected: []validation.FieldError{
 				{Field: "o.pay.min", Code: "required"},
 				{Field: "o.pay.max", Code: "required"},
@@ -182,22 +183,22 @@ func TestNewPay_Rejects(t *testing.T) {
 		},
 		{
 			name:     "period not known",
-			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "decade", Basis: "gross"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "decade", Basis: "gross"},
 			expected: []validation.FieldError{{Field: "o.pay.period", Code: "unknown_value"}},
 		},
 		{
 			name:     "period with a capital",
-			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "Month", Basis: "gross"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "Month", Basis: "gross"},
 			expected: []validation.FieldError{{Field: "o.pay.period", Code: "unknown_value"}},
 		},
 		{
 			name:     "basis not known",
-			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "brutto"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "brutto"},
 			expected: []validation.FieldError{{Field: "o.pay.basis", Code: "unknown_value"}},
 		},
 		{
 			name:     "basis in capitals",
-			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "NET"},
+			in:       pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "NET"},
 			expected: []validation.FieldError{{Field: "o.pay.basis", Code: "unknown_value"}},
 		},
 		{
@@ -255,7 +256,7 @@ func TestNewPay_Rejects(t *testing.T) {
 		},
 		{
 			name: "several fields are reported together in field order",
-			in:   PayInput{Min: "0", Max: "100", Currency: "PLN", Period: "decade"},
+			in:   pay.Input{Min: "0", Max: "100", Currency: "PLN", Period: "decade"},
 			expected: []validation.FieldError{
 				{Field: "o.pay.min", Code: "out_of_range"},
 				{Field: "o.pay.period", Code: "unknown_value"},
@@ -268,7 +269,7 @@ func TestNewPay_Rejects(t *testing.T) {
 			t.Parallel()
 
 			// When
-			actual, problems := newPay(tt.in, "o.pay")
+			actual, problems := pay.New(tt.in, "o.pay")
 
 			// Then
 			assert.Equal(t, tt.expected, problems)

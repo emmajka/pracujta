@@ -1,4 +1,4 @@
-package domain
+package pay
 
 import (
 	"slices"
@@ -6,42 +6,42 @@ import (
 	"pracujta/internal/jobs/internal/domain/validation"
 )
 
-type PayPeriod string
+type Period string
 
 const (
-	PayPeriodHour  PayPeriod = "hour"
-	PayPeriodDay   PayPeriod = "day"
-	PayPeriodWeek  PayPeriod = "week"
-	PayPeriodMonth PayPeriod = "month"
-	PayPeriodYear  PayPeriod = "year"
+	PeriodHour  Period = "hour"
+	PeriodDay   Period = "day"
+	PeriodWeek  Period = "week"
+	PeriodMonth Period = "month"
+	PeriodYear  Period = "year"
 )
 
-func payPeriods() []PayPeriod {
-	return []PayPeriod{PayPeriodHour, PayPeriodDay, PayPeriodWeek, PayPeriodMonth, PayPeriodYear}
+func payPeriods() []Period {
+	return []Period{PeriodHour, PeriodDay, PeriodWeek, PeriodMonth, PeriodYear}
 }
 
-func (p PayPeriod) isSupported() bool {
+func (p Period) isSupported() bool {
 	return slices.Contains(payPeriods(), p)
 }
 
-type PayBasis string
+type Basis string
 
 const (
-	PayBasisGross PayBasis = "gross"
-	PayBasisNet   PayBasis = "net"
+	BasisGross Basis = "gross"
+	BasisNet   Basis = "net"
 )
 
-func payBases() []PayBasis {
-	return []PayBasis{PayBasisGross, PayBasisNet}
+func payBases() []Basis {
+	return []Basis{BasisGross, BasisNet}
 }
 
-func (b PayBasis) isSupported() bool {
+func (b Basis) isSupported() bool {
 	return slices.Contains(payBases(), b)
 }
 
-// PayInput holds the amounts as decimal strings. Pay is all or nothing, so
-// every field is required once a PayInput is given.
-type PayInput struct {
+// Input holds the amounts as decimal strings. Pay is all or nothing, so
+// every field is required once a Input is given.
+type Input struct {
 	Min      string
 	Max      string
 	Currency string
@@ -55,13 +55,13 @@ type Pay struct {
 	Min      int64
 	Max      int64
 	Currency Currency
-	Period   PayPeriod
-	Basis    PayBasis
+	Period   Period
+	Basis    Basis
 }
 
-// newPay names its errors after field, such as "contractOptions[0].pay". The
+// New names its errors after field, such as "contractOptions[0].pay". The
 // order of the amounts is checked only when both are valid.
-func newPay(in PayInput, field string) (*Pay, []validation.FieldError) {
+func New(in Input, field string) (*Pay, []validation.FieldError) {
 	currency := NewCurrency(in.Currency)
 	currencySupported := currency.isSupported()
 
@@ -95,7 +95,7 @@ func newPay(in PayInput, field string) (*Pay, []validation.FieldError) {
 		problems = append(problems, validation.FieldError{Field: field + ".currency", Code: validation.CodeUnknownValue})
 	}
 
-	period := PayPeriod(in.Period)
+	period := Period(in.Period)
 	switch {
 	case in.Period == "":
 		problems = append(problems, validation.FieldError{Field: field + ".period", Code: validation.CodeRequired})
@@ -103,7 +103,7 @@ func newPay(in PayInput, field string) (*Pay, []validation.FieldError) {
 		problems = append(problems, validation.FieldError{Field: field + ".period", Code: validation.CodeUnknownValue})
 	}
 
-	basis := PayBasis(in.Basis)
+	basis := Basis(in.Basis)
 	switch {
 	case in.Basis == "":
 		problems = append(problems, validation.FieldError{Field: field + ".basis", Code: validation.CodeRequired})

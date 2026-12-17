@@ -2,6 +2,7 @@ package rest
 
 import (
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/port/in"
 )
 
@@ -87,13 +88,13 @@ func (req locationRequest) input() domain.LocationInput {
 
 func (req contractOptionRequest) input() domain.ContractOptionInput {
 	input := domain.ContractOptionInput{Type: req.Type}
-	if pay := req.Pay; pay != nil {
-		input.Pay = &domain.PayInput{
-			Min:      pay.Min,
-			Max:      pay.Max,
-			Currency: pay.Currency,
-			Period:   pay.Period,
-			Basis:    pay.Basis,
+	if reqPay := req.Pay; reqPay != nil {
+		input.Pay = &pay.Input{
+			Min:      reqPay.Min,
+			Max:      reqPay.Max,
+			Currency: reqPay.Currency,
+			Period:   reqPay.Period,
+			Basis:    reqPay.Basis,
 		}
 	}
 

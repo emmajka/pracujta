@@ -1,4 +1,4 @@
-package domain_test
+package pay_test
 
 import (
 	"testing"
@@ -6,14 +6,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/pay"
 )
 
 func TestSupportedCurrencies_HaveTwoDecimals(t *testing.T) {
 	t.Parallel()
 
 	// When
-	actual := domain.SupportedCurrencies()
+	actual := pay.SupportedCurrencies()
 
 	// Then
 	require.NotEmpty(t, actual)
@@ -28,20 +28,20 @@ func TestNewCurrency(t *testing.T) {
 	tests := []struct {
 		name     string
 		code     string
-		expected domain.Currency
+		expected pay.Currency
 	}{
-		{name: "PLN", code: "PLN", expected: domain.Currency{Code: "PLN", Decimals: 2}},
-		{name: "EUR", code: "EUR", expected: domain.Currency{Code: "EUR", Decimals: 2}},
-		{name: "USD", code: "USD", expected: domain.Currency{Code: "USD", Decimals: 2}},
-		{name: "GBP", code: "GBP", expected: domain.Currency{Code: "GBP", Decimals: 2}},
-		{name: "CHF", code: "CHF", expected: domain.Currency{Code: "CHF", Decimals: 2}},
+		{name: "PLN", code: "PLN", expected: pay.Currency{Code: "PLN", Decimals: 2}},
+		{name: "EUR", code: "EUR", expected: pay.Currency{Code: "EUR", Decimals: 2}},
+		{name: "USD", code: "USD", expected: pay.Currency{Code: "USD", Decimals: 2}},
+		{name: "GBP", code: "GBP", expected: pay.Currency{Code: "GBP", Decimals: 2}},
+		{name: "CHF", code: "CHF", expected: pay.Currency{Code: "CHF", Decimals: 2}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
 			// When
-			actual := domain.NewCurrency(tt.code)
+			actual := pay.NewCurrency(tt.code)
 
 			// Then
 			assert.Equal(t, tt.expected, actual)
@@ -68,10 +68,10 @@ func TestNewCurrency_Rejects(t *testing.T) {
 			t.Parallel()
 
 			// When
-			actual := domain.NewCurrency(tt.code)
+			actual := pay.NewCurrency(tt.code)
 
 			// Then
-			assert.Equal(t, domain.Currency{}, actual)
+			assert.Equal(t, pay.Currency{}, actual)
 		})
 	}
 }

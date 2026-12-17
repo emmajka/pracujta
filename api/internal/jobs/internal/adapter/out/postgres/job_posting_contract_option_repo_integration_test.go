@@ -16,6 +16,7 @@ import (
 
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/platform/errs"
 	"pracujta/internal/platform/pg"
 	"pracujta/internal/platform/pg/pgtest"
@@ -57,10 +58,10 @@ func TestJobPostingContractOptionRepo_Create_StoresInOrder(t *testing.T) {
 	options := []domain.ContractOption{
 		{
 			Type: "employment",
-			Pay: &domain.Pay{
+			Pay: &pay.Pay{
 				Min:      2000050,
 				Max:      2500000,
-				Currency: domain.NewCurrency("PLN"),
+				Currency: pay.NewCurrency("PLN"),
 				Period:   "month",
 				Basis:    "gross",
 			},
@@ -103,7 +104,7 @@ func TestJobPostingContractOptionRepo_Create_StoresInOrder(t *testing.T) {
 func TestJobPostingContractOptionRepo_Create_StoresEverySupportedCurrency(t *testing.T) {
 	t.Parallel()
 
-	for _, currency := range domain.SupportedCurrencies() {
+	for _, currency := range pay.SupportedCurrencies() {
 		t.Run(currency.Code, func(t *testing.T) {
 			t.Parallel()
 			ts := newJobPostingContractOptionRepoTestSetup(t)
@@ -111,7 +112,7 @@ func TestJobPostingContractOptionRepo_Create_StoresEverySupportedCurrency(t *tes
 			// Given
 			options := []domain.ContractOption{{
 				Type: "b2b",
-				Pay:  &domain.Pay{Min: 100, Max: 200, Currency: currency, Period: "month", Basis: "net"},
+				Pay:  &pay.Pay{Min: 100, Max: 200, Currency: currency, Period: "month", Basis: "net"},
 			}}
 
 			// When
@@ -129,7 +130,7 @@ func TestJobPostingContractOptionRepo_Create_Rejects(t *testing.T) {
 	// Each bad row follows a good one, so no rows means the good one was
 	// rolled back too.
 	good := domain.ContractOption{Type: "employment"}
-	pay := domain.Pay{Min: 100, Max: 200, Currency: domain.NewCurrency("PLN"), Period: "month", Basis: "net"}
+	basePay := pay.Pay{Min: 100, Max: 200, Currency: pay.NewCurrency("PLN"), Period: "month", Basis: "net"}
 	tests := []struct {
 		name               string
 		options            []domain.ContractOption
@@ -150,25 +151,25 @@ func TestJobPostingContractOptionRepo_Create_Rejects(t *testing.T) {
 		},
 		{
 			name: "unknown currency",
-			options: []domain.ContractOption{good, {Type: "b2b", Pay: &domain.Pay{
-				Min: pay.Min, Max: pay.Max, Currency: domain.Currency{Code: "XXX", Decimals: 2},
-				Period: pay.Period, Basis: pay.Basis,
+			options: []domain.ContractOption{good, {Type: "b2b", Pay: &pay.Pay{
+				Min: basePay.Min, Max: basePay.Max, Currency: pay.Currency{Code: "XXX", Decimals: 2},
+				Period: basePay.Period, Basis: basePay.Basis,
 			}}},
 			expectedCode:       "23514",
 			expectedConstraint: "job_posting_contract_options_pay_currency_check",
 		},
 		{
 			name: "unknown period",
-			options: []domain.ContractOption{good, {Type: "b2b", Pay: &domain.Pay{
-				Min: pay.Min, Max: pay.Max, Currency: pay.Currency, Period: "decade", Basis: pay.Basis,
+			options: []domain.ContractOption{good, {Type: "b2b", Pay: &pay.Pay{
+				Min: basePay.Min, Max: basePay.Max, Currency: basePay.Currency, Period: "decade", Basis: basePay.Basis,
 			}}},
 			expectedCode:       "23514",
 			expectedConstraint: "job_posting_contract_options_pay_period_check",
 		},
 		{
 			name: "unknown basis",
-			options: []domain.ContractOption{good, {Type: "b2b", Pay: &domain.Pay{
-				Min: pay.Min, Max: pay.Max, Currency: pay.Currency, Period: pay.Period, Basis: "brut",
+			options: []domain.ContractOption{good, {Type: "b2b", Pay: &pay.Pay{
+				Min: basePay.Min, Max: basePay.Max, Currency: basePay.Currency, Period: basePay.Period, Basis: "brut",
 			}}},
 			expectedCode:       "23514",
 			expectedConstraint: "job_posting_contract_options_pay_basis_check",

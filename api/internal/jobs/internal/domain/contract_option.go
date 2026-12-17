@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 
+	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/domain/validation"
 )
 
@@ -32,13 +33,13 @@ func (t ContractType) isSupported() bool {
 // employer gave no pay.
 type ContractOptionInput struct {
 	Type string
-	Pay  *PayInput
+	Pay  *pay.Input
 }
 
 // ContractOption is one way to be employed. A nil Pay means undisclosed.
 type ContractOption struct {
 	Type ContractType
-	Pay  *Pay
+	Pay  *pay.Pay
 }
 
 // newContractOptions keeps the order given. A posting has at most one option
@@ -67,13 +68,13 @@ func newContractOptions(inputs []ContractOptionInput) ([]ContractOption, []valid
 		}
 		seen[contractType] = true
 
-		var pay *Pay
+		var optionPay *pay.Pay
 		if in.Pay != nil {
 			var payProblems []validation.FieldError
-			pay, payProblems = newPay(*in.Pay, field+".pay")
+			optionPay, payProblems = pay.New(*in.Pay, field+".pay")
 			problems = append(problems, payProblems...)
 		}
-		options = append(options, ContractOption{Type: contractType, Pay: pay})
+		options = append(options, ContractOption{Type: contractType, Pay: optionPay})
 	}
 	if len(problems) > 0 {
 		return nil, problems

@@ -12,6 +12,7 @@ import (
 
 	"pracujta/internal/jobs/internal/app/usecase"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/domain/validation"
 	"pracujta/internal/jobs/internal/port/in"
 	"pracujta/internal/jobs/internal/port/out"
@@ -465,7 +466,7 @@ func TestCreateJobPosting_StoresContractOptions(t *testing.T) {
 		ContractOptions: []domain.ContractOptionInput{
 			{
 				Type: "b2b",
-				Pay:  &domain.PayInput{Min: "20000.50", Max: "25000", Currency: "PLN", Period: "month", Basis: "net"},
+				Pay:  &pay.Input{Min: "20000.50", Max: "25000", Currency: "PLN", Period: "month", Basis: "net"},
 			},
 			{Type: "employment"},
 		},
@@ -475,10 +476,10 @@ func TestCreateJobPosting_StoresContractOptions(t *testing.T) {
 	expected.ContractOptions = []domain.ContractOption{
 		{
 			Type: "b2b",
-			Pay: &domain.Pay{
+			Pay: &pay.Pay{
 				Min:      2000050,
 				Max:      2500000,
-				Currency: domain.Currency{Code: "PLN", Decimals: 2},
+				Currency: pay.Currency{Code: "PLN", Decimals: 2},
 				Period:   "month",
 				Basis:    "net",
 			},

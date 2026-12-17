@@ -5,6 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
+	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/domain/validation"
 )
 
@@ -36,12 +37,12 @@ func TestNewContractOptions(t *testing.T) {
 			name: "pay stays with its own option",
 			in: []ContractOptionInput{
 				{Type: "employment"},
-				{Type: "b2b", Pay: &PayInput{Min: "1.50", Max: "2", Currency: "EUR", Period: "hour", Basis: "net"}},
+				{Type: "b2b", Pay: &pay.Input{Min: "1.50", Max: "2", Currency: "EUR", Period: "hour", Basis: "net"}},
 			},
 			expected: []ContractOption{
 				{Type: "employment"},
-				{Type: "b2b", Pay: &Pay{
-					Min: 150, Max: 200, Currency: Currency{Code: "EUR", Decimals: 2}, Period: "hour", Basis: "net",
+				{Type: "b2b", Pay: &pay.Pay{
+					Min: 150, Max: 200, Currency: pay.Currency{Code: "EUR", Decimals: 2}, Period: "hour", Basis: "net",
 				}},
 			},
 		},
@@ -122,7 +123,7 @@ func TestNewContractOptions_Rejects(t *testing.T) {
 		{
 			name: "a repeated type with different pay",
 			in: []ContractOptionInput{
-				{Type: "employment", Pay: &PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "gross"}},
+				{Type: "employment", Pay: &pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "gross"}},
 				{Type: "employment"},
 			},
 			expected: []validation.FieldError{{Field: "contractOptions[1].type", Code: "duplicate"}},
@@ -130,15 +131,15 @@ func TestNewContractOptions_Rejects(t *testing.T) {
 		{
 			name: "pay errors name the option's own index",
 			in: []ContractOptionInput{
-				{Type: "employment", Pay: &PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "gross"}},
-				{Type: "b2b", Pay: &PayInput{Min: "0", Max: "2", Currency: "PLN", Period: "month", Basis: "net"}},
+				{Type: "employment", Pay: &pay.Input{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "gross"}},
+				{Type: "b2b", Pay: &pay.Input{Min: "0", Max: "2", Currency: "PLN", Period: "month", Basis: "net"}},
 			},
 			expected: []validation.FieldError{{Field: "contractOptions[1].pay.min", Code: "out_of_range"}},
 		},
 		{
 			name: "a bad type and a bad pay are both reported",
 			in: []ContractOptionInput{
-				{Type: "freelance", Pay: &PayInput{Min: "0", Max: "2", Currency: "PLN", Period: "month", Basis: "net"}},
+				{Type: "freelance", Pay: &pay.Input{Min: "0", Max: "2", Currency: "PLN", Period: "month", Basis: "net"}},
 			},
 			expected: []validation.FieldError{
 				{Field: "contractOptions[0].type", Code: "unknown_value"},

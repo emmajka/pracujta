@@ -14,6 +14,7 @@ import (
 
 	"pracujta/internal/jobs/internal/adapter/in/rest"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/domain/validation"
 	"pracujta/internal/jobs/internal/port/in"
 	portinMocks "pracujta/internal/jobs/internal/port/in/mocks"
@@ -287,7 +288,7 @@ func TestHandler_CreateJobPosting_MapsContractOptionsToCommand(t *testing.T) {
 				ContractOptions: []domain.ContractOptionInput{
 					{
 						Type: "b2b",
-						Pay:  &domain.PayInput{Min: "20000.50", Max: "25000", Currency: "PLN", Period: "month", Basis: "net"},
+						Pay:  &pay.Input{Min: "20000.50", Max: "25000", Currency: "PLN", Period: "month", Basis: "net"},
 					},
 					{Type: "employment"},
 				},
@@ -306,7 +307,7 @@ func TestHandler_CreateJobPosting_MapsContractOptionsToCommand(t *testing.T) {
 			body: `{"title":"Go developer","contractOptions":[{"type":"","pay":{}}]}`,
 			expected: in.CreateJobPostingCommand{
 				Title:           "Go developer",
-				ContractOptions: []domain.ContractOptionInput{{Pay: &domain.PayInput{}}},
+				ContractOptions: []domain.ContractOptionInput{{Pay: &pay.Input{}}},
 			},
 		},
 		{
