@@ -9,6 +9,7 @@ type Currency struct {
 	Decimals int
 }
 
+// SupportedCurrencies must match the pay_currency CHECK in the migrations.
 func SupportedCurrencies() []Currency {
 	return []Currency{
 		{Code: "PLN", Decimals: 2},
