@@ -3,6 +3,8 @@ package domain
 import (
 	"fmt"
 	"slices"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 type ContractType string
@@ -41,33 +43,33 @@ type ContractOption struct {
 
 // newContractOptions keeps the order given. A posting has at most one option
 // per type, so the type list limits the count.
-func newContractOptions(inputs []ContractOptionInput) ([]ContractOption, []FieldError) {
+func newContractOptions(inputs []ContractOptionInput) ([]ContractOption, []validation.FieldError) {
 	if len(inputs) == 0 {
 		return nil, nil
 	}
 	if len(inputs) > len(contractTypes()) {
-		return nil, []FieldError{{Field: "contractOptions", Code: CodeTooLong}}
+		return nil, []validation.FieldError{{Field: "contractOptions", Code: validation.CodeTooLong}}
 	}
 
 	options := make([]ContractOption, 0, len(inputs))
 	seen := make(map[ContractType]bool, len(inputs))
-	var problems []FieldError
+	var problems []validation.FieldError
 	for i, in := range inputs {
 		field := fmt.Sprintf("contractOptions[%d]", i)
 		contractType := ContractType(in.Type)
 		switch {
 		case in.Type == "":
-			problems = append(problems, FieldError{Field: field + ".type", Code: CodeRequired})
+			problems = append(problems, validation.FieldError{Field: field + ".type", Code: validation.CodeRequired})
 		case !contractType.isSupported():
-			problems = append(problems, FieldError{Field: field + ".type", Code: CodeUnknownValue})
+			problems = append(problems, validation.FieldError{Field: field + ".type", Code: validation.CodeUnknownValue})
 		case seen[contractType]:
-			problems = append(problems, FieldError{Field: field + ".type", Code: CodeDuplicate})
+			problems = append(problems, validation.FieldError{Field: field + ".type", Code: validation.CodeDuplicate})
 		}
 		seen[contractType] = true
 
 		var pay *Pay
 		if in.Pay != nil {
-			var payProblems []FieldError
+			var payProblems []validation.FieldError
 			pay, payProblems = newPay(*in.Pay, field+".pay")
 			problems = append(problems, payProblems...)
 		}

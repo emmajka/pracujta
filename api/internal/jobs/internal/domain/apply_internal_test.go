@@ -8,6 +8,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/stretchr/testify/assert"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 func TestNewApply(t *testing.T) {
@@ -68,29 +70,29 @@ func TestNewApply(t *testing.T) {
 func TestNewApply_Rejects(t *testing.T) {
 	t.Parallel()
 
-	typeRequired := FieldError{Field: "apply.type", Code: "required"}
-	typeUnknown := FieldError{Field: "apply.type", Code: "unknown_value"}
-	valueRequired := FieldError{Field: "apply.value", Code: "required"}
-	badFormat := []FieldError{{Field: "apply.value", Code: "invalid_format"}}
-	tooLong := []FieldError{{Field: "apply.value", Code: "too_long"}}
+	typeRequired := validation.FieldError{Field: "apply.type", Code: "required"}
+	typeUnknown := validation.FieldError{Field: "apply.type", Code: "unknown_value"}
+	valueRequired := validation.FieldError{Field: "apply.value", Code: "required"}
+	badFormat := []validation.FieldError{{Field: "apply.value", Code: "invalid_format"}}
+	tooLong := []validation.FieldError{{Field: "apply.value", Code: "too_long"}}
 	link := func(value string) ApplyInput { return ApplyInput{Type: "link", Value: value} }
 	email := func(value string) ApplyInput { return ApplyInput{Type: "email", Value: value} }
 	tests := []struct {
 		name     string
 		in       ApplyInput
-		expected []FieldError
+		expected []validation.FieldError
 	}{
-		{name: "type and value missing", in: ApplyInput{}, expected: []FieldError{typeRequired, valueRequired}},
-		{name: "type and value blank", in: ApplyInput{Type: "  ", Value: "\t\n\u00a0"}, expected: []FieldError{typeUnknown, valueRequired}},
-		{name: "type with surrounding space", in: ApplyInput{Type: " link\n", Value: "https://example.com"}, expected: []FieldError{typeUnknown}},
-		{name: "value without type", in: ApplyInput{Value: "https://example.com"}, expected: []FieldError{typeRequired}},
-		{name: "format is not checked without a type", in: ApplyInput{Value: "not a link"}, expected: []FieldError{typeRequired}},
-		{name: "unknown type", in: ApplyInput{Type: "phone", Value: "123"}, expected: []FieldError{typeUnknown}},
-		{name: "type in capitals", in: ApplyInput{Type: "LINK", Value: "https://example.com"}, expected: []FieldError{typeUnknown}},
-		{name: "type with a zero width space", in: ApplyInput{Type: "li\u200bnk", Value: "https://example.com"}, expected: []FieldError{typeUnknown}},
-		{name: "unknown type without value", in: ApplyInput{Type: "url"}, expected: []FieldError{typeUnknown, valueRequired}},
-		{name: "link without value", in: link(""), expected: []FieldError{valueRequired}},
-		{name: "email with a blank value", in: email("   "), expected: []FieldError{valueRequired}},
+		{name: "type and value missing", in: ApplyInput{}, expected: []validation.FieldError{typeRequired, valueRequired}},
+		{name: "type and value blank", in: ApplyInput{Type: "  ", Value: "\t\n\u00a0"}, expected: []validation.FieldError{typeUnknown, valueRequired}},
+		{name: "type with surrounding space", in: ApplyInput{Type: " link\n", Value: "https://example.com"}, expected: []validation.FieldError{typeUnknown}},
+		{name: "value without type", in: ApplyInput{Value: "https://example.com"}, expected: []validation.FieldError{typeRequired}},
+		{name: "format is not checked without a type", in: ApplyInput{Value: "not a link"}, expected: []validation.FieldError{typeRequired}},
+		{name: "unknown type", in: ApplyInput{Type: "phone", Value: "123"}, expected: []validation.FieldError{typeUnknown}},
+		{name: "type in capitals", in: ApplyInput{Type: "LINK", Value: "https://example.com"}, expected: []validation.FieldError{typeUnknown}},
+		{name: "type with a zero width space", in: ApplyInput{Type: "li\u200bnk", Value: "https://example.com"}, expected: []validation.FieldError{typeUnknown}},
+		{name: "unknown type without value", in: ApplyInput{Type: "url"}, expected: []validation.FieldError{typeUnknown, valueRequired}},
+		{name: "link without value", in: link(""), expected: []validation.FieldError{valueRequired}},
+		{name: "email with a blank value", in: email("   "), expected: []validation.FieldError{valueRequired}},
 
 		{name: "link over http", in: link("http://example.com"), expected: badFormat},
 		{name: "link over ftp", in: link("ftp://example.com/x"), expected: badFormat},

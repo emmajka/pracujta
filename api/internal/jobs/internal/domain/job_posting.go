@@ -1,5 +1,7 @@
 package domain
 
+import "pracujta/internal/jobs/internal/domain/validation"
+
 // JobPostingID is the internal UUID. It never leaves the backend.
 type JobPostingID string
 
@@ -10,7 +12,11 @@ type Status string
 // StatusDraft is a new posting. Its optional fields may still be empty.
 const StatusDraft Status = "draft"
 
-const maxTitleRunes = 200
+const (
+	maxTitleRunes       = 200
+	maxCompanyNameRunes = 200
+	maxDescriptionRunes = 20000
+)
 
 // JobPosting has zero values for the fields that the employer left out.
 type JobPosting struct {
@@ -46,16 +52,16 @@ func NewDraft(
 		Status:   StatusDraft,
 	}
 
-	var errs, problems []FieldError
-	if posting.Title, problems = optionalText("title", &title, maxTitleRunes, false); len(problems) > 0 {
+	var errs, problems []validation.FieldError
+	if posting.Title, problems = validation.OptionalText("title", &title, maxTitleRunes, false); len(problems) > 0 {
 		errs = append(errs, problems...)
 	} else if posting.Title == "" {
-		errs = append(errs, FieldError{Field: "title", Code: CodeRequired})
+		errs = append(errs, validation.FieldError{Field: "title", Code: validation.CodeRequired})
 	}
 
-	posting.CompanyName, problems = optionalText("companyName", companyName, maxCompanyNameRunes, false)
+	posting.CompanyName, problems = validation.OptionalText("companyName", companyName, maxCompanyNameRunes, false)
 	errs = append(errs, problems...)
-	posting.Description, problems = optionalText("description", description, maxDescriptionRunes, true)
+	posting.Description, problems = validation.OptionalText("description", description, maxDescriptionRunes, true)
 	errs = append(errs, problems...)
 	posting.Apply, problems = newApply(apply)
 	errs = append(errs, problems...)

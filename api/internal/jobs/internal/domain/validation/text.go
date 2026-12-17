@@ -1,4 +1,4 @@
-package domain
+package validation
 
 import (
 	"strings"
@@ -6,14 +6,9 @@ import (
 	"unicode/utf8"
 )
 
-const (
-	maxCompanyNameRunes = 200
-	maxDescriptionRunes = 20000
-)
-
-// optionalText returns "" for nil and blank text. PostgreSQL rejects NUL and
+// OptionalText returns "" for nil and blank text. PostgreSQL rejects NUL and
 // invalid UTF-8, so they are refused here.
-func optionalText(field string, in *string, maxRunes int, allowLineBreaks bool) (string, []FieldError) {
+func OptionalText(field string, in *string, maxRunes int, allowLineBreaks bool) (string, []FieldError) {
 	if in == nil {
 		return "", nil
 	}

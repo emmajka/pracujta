@@ -3,6 +3,8 @@ package domain
 import (
 	"strconv"
 	"strings"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 // maxMajorUnits is the ceiling of an amount. It is a guess.
@@ -14,16 +16,16 @@ const maxMajorUnits = 100_000_000
 func parseMinorUnits(text string, decimals int) (int64, string) {
 	whole, fraction, hasDot := strings.Cut(text, ".")
 	if !isASCIIDigits(whole) || (hasDot && !isASCIIDigits(fraction)) {
-		return 0, CodeInvalidFormat
+		return 0, validation.CodeInvalidFormat
 	}
 	if len(fraction) > decimals {
-		return 0, CodeOutOfRange
+		return 0, validation.CodeOutOfRange
 	}
 
 	whole = strings.TrimLeft(whole, "0")
 	// The ceiling has 9 digits, so a longer number is over it and cannot overflow.
 	if len(whole) > len(strconv.Itoa(maxMajorUnits)) {
-		return 0, CodeOutOfRange
+		return 0, validation.CodeOutOfRange
 	}
 
 	var minorUnits int64
@@ -35,7 +37,7 @@ func parseMinorUnits(text string, decimals int) (int64, string) {
 		scale *= 10
 	}
 	if minorUnits == 0 || minorUnits > maxMajorUnits*scale {
-		return 0, CodeOutOfRange
+		return 0, validation.CodeOutOfRange
 	}
 
 	return minorUnits, ""

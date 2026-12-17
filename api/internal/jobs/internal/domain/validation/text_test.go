@@ -1,4 +1,4 @@
-package domain
+package validation_test
 
 import (
 	"strings"
@@ -7,6 +7,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/stretchr/testify/assert"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 func TestOptionalText(t *testing.T) {
@@ -55,7 +57,7 @@ func TestOptionalText(t *testing.T) {
 			t.Parallel()
 
 			// When
-			actual, problems := optionalText("field", tt.in, tt.maxRunes, tt.allowLineBreaks)
+			actual, problems := validation.OptionalText("field", tt.in, tt.maxRunes, tt.allowLineBreaks)
 
 			// Then
 			assert.Empty(t, problems)
@@ -67,14 +69,14 @@ func TestOptionalText(t *testing.T) {
 func TestOptionalText_Rejects(t *testing.T) {
 	t.Parallel()
 
-	tooLong := []FieldError{{Field: "field", Code: "too_long"}}
-	invalid := []FieldError{{Field: "field", Code: "invalid_characters"}}
+	tooLong := []validation.FieldError{{Field: "field", Code: "too_long"}}
+	invalid := []validation.FieldError{{Field: "field", Code: "invalid_characters"}}
 	tests := []struct {
 		name            string
 		in              string
 		maxRunes        int
 		allowLineBreaks bool
-		expected        []FieldError
+		expected        []validation.FieldError
 	}{
 		{name: "one rune over the limit", in: "abcdef", maxRunes: 5, expected: tooLong},
 		{name: "two byte runes over the limit", in: "łłłłłł", maxRunes: 5, expected: tooLong},
@@ -108,7 +110,7 @@ func TestOptionalText_Rejects(t *testing.T) {
 			t.Parallel()
 
 			// When
-			actual, problems := optionalText("field", &tt.in, tt.maxRunes, tt.allowLineBreaks)
+			actual, problems := validation.OptionalText("field", &tt.in, tt.maxRunes, tt.allowLineBreaks)
 
 			// Then
 			assert.Equal(t, tt.expected, problems)
@@ -128,7 +130,7 @@ func FuzzOptionalText(f *testing.F) {
 	f.Add(strings.Repeat("ł", 21), false)
 
 	f.Fuzz(func(t *testing.T, in string, allowLineBreaks bool) {
-		actual, problems := optionalText("field", &in, 20, allowLineBreaks)
+		actual, problems := validation.OptionalText("field", &in, 20, allowLineBreaks)
 
 		if len(problems) > 0 {
 			if actual != "" || len(problems) != 1 {

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 const (
@@ -42,31 +44,31 @@ type ApplyInput struct {
 	Value string
 }
 
-func newApply(in *ApplyInput) (Apply, []FieldError) {
+func newApply(in *ApplyInput) (Apply, []validation.FieldError) {
 	if in == nil {
 		return Apply{}, nil
 	}
 
-	var problems []FieldError
+	var problems []validation.FieldError
 	kind := ApplyKind(in.Type)
 	switch {
 	case in.Type == "":
-		problems = append(problems, FieldError{Field: "apply.type", Code: CodeRequired})
+		problems = append(problems, validation.FieldError{Field: "apply.type", Code: validation.CodeRequired})
 	case !kind.isSupported():
-		problems = append(problems, FieldError{Field: "apply.type", Code: CodeUnknownValue})
+		problems = append(problems, validation.FieldError{Field: "apply.type", Code: validation.CodeUnknownValue})
 	}
 
 	value := strings.TrimSpace(in.Value)
 	switch {
 	case value == "":
-		problems = append(problems, FieldError{Field: "apply.value", Code: CodeRequired})
+		problems = append(problems, validation.FieldError{Field: "apply.value", Code: validation.CodeRequired})
 	case kind == ApplyKindLink:
 		if code := checkApplyLink(value); code != "" {
-			problems = append(problems, FieldError{Field: "apply.value", Code: code})
+			problems = append(problems, validation.FieldError{Field: "apply.value", Code: code})
 		}
 	case kind == ApplyKindEmail:
 		if code := checkApplyEmail(value); code != "" {
-			problems = append(problems, FieldError{Field: "apply.value", Code: code})
+			problems = append(problems, validation.FieldError{Field: "apply.value", Code: code})
 		}
 	}
 	if len(problems) > 0 {
@@ -80,17 +82,17 @@ func newApply(in *ApplyInput) (Apply, []FieldError) {
 // The link is shown to candidates, so javascript: and markup are refused.
 func checkApplyLink(value string) string {
 	if utf8.RuneCountInString(value) > maxApplyLinkRunes {
-		return CodeTooLong
+		return validation.CodeTooLong
 	}
 	if hasSpaceOrControl(value) || strings.ContainsAny(value, `"<>`) {
-		return CodeInvalidFormat
+		return validation.CodeInvalidFormat
 	}
 	u, err := url.Parse(value)
 	if err != nil || u.Scheme != "https" || u.User != nil {
-		return CodeInvalidFormat
+		return validation.CodeInvalidFormat
 	}
 	if !isHostName(u.Hostname()) || !hasValidPort(u) {
-		return CodeInvalidFormat
+		return validation.CodeInvalidFormat
 	}
 
 	return ""
@@ -99,18 +101,18 @@ func checkApplyLink(value string) string {
 // checkApplyEmail accepts one plain address, with no display name.
 func checkApplyEmail(value string) string {
 	if utf8.RuneCountInString(value) > maxApplyEmailRunes {
-		return CodeTooLong
+		return validation.CodeTooLong
 	}
 	if hasSpaceOrControl(value) {
-		return CodeInvalidFormat
+		return validation.CodeInvalidFormat
 	}
 	// A display name or brackets make the parsed address differ from the input.
 	addr, err := mail.ParseAddress(value)
 	if err != nil || addr.Address != value {
-		return CodeInvalidFormat
+		return validation.CodeInvalidFormat
 	}
 	if !isHostName(value[strings.LastIndex(value, "@")+1:]) {
-		return CodeInvalidFormat
+		return validation.CodeInvalidFormat
 	}
 
 	return ""

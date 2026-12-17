@@ -14,6 +14,7 @@ import (
 
 	"pracujta/internal/jobs/internal/adapter/in/rest"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/validation"
 	"pracujta/internal/jobs/internal/port/in"
 	portinMocks "pracujta/internal/jobs/internal/port/in/mocks"
 	"pracujta/internal/platform/errs"
@@ -423,7 +424,7 @@ func TestHandler_CreateJobPosting_BodySizeLimit(t *testing.T) {
 func TestHandler_CreateJobPosting_Returns422WithFieldErrors(t *testing.T) {
 	t.Parallel()
 
-	one := &domain.ValidationError{Fields: []domain.FieldError{{Field: "title", Code: "required"}}}
+	one := &domain.ValidationError{Fields: []validation.FieldError{{Field: "title", Code: "required"}}}
 	tests := []struct {
 		name     string
 		err      error
@@ -436,7 +437,7 @@ func TestHandler_CreateJobPosting_Returns422WithFieldErrors(t *testing.T) {
 		},
 		{
 			name: "several fields keep their order",
-			err: &domain.ValidationError{Fields: []domain.FieldError{
+			err: &domain.ValidationError{Fields: []validation.FieldError{
 				{Field: "title", Code: "too_long"},
 				{Field: "companyName", Code: "required"},
 			}},

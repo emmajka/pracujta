@@ -1,6 +1,10 @@
 package domain
 
-import "slices"
+import (
+	"slices"
+
+	"pracujta/internal/jobs/internal/domain/validation"
+)
 
 type PayPeriod string
 
@@ -57,54 +61,54 @@ type Pay struct {
 
 // newPay names its errors after field, such as "contractOptions[0].pay". The
 // order of the amounts is checked only when both are valid.
-func newPay(in PayInput, field string) (*Pay, []FieldError) {
+func newPay(in PayInput, field string) (*Pay, []validation.FieldError) {
 	currency := NewCurrency(in.Currency)
 	currencySupported := currency.isSupported()
 
-	var problems []FieldError
+	var problems []validation.FieldError
 	var minimum, maximum int64
 	if currencySupported {
 		var problem string
 		if minimum, problem = newAmount(in.Min, currency); problem != "" {
-			problems = append(problems, FieldError{Field: field + ".min", Code: problem})
+			problems = append(problems, validation.FieldError{Field: field + ".min", Code: problem})
 		}
 		if maximum, problem = newAmount(in.Max, currency); problem != "" {
-			problems = append(problems, FieldError{Field: field + ".max", Code: problem})
+			problems = append(problems, validation.FieldError{Field: field + ".max", Code: problem})
 		}
 		if len(problems) == 0 && maximum < minimum {
-			problems = append(problems, FieldError{Field: field + ".max", Code: CodeOutOfRange})
+			problems = append(problems, validation.FieldError{Field: field + ".max", Code: validation.CodeOutOfRange})
 		}
 	} else {
 		// The decimals are unknown, so an amount is checked only when it is missing.
 		if in.Min == "" {
-			problems = append(problems, FieldError{Field: field + ".min", Code: CodeRequired})
+			problems = append(problems, validation.FieldError{Field: field + ".min", Code: validation.CodeRequired})
 		}
 		if in.Max == "" {
-			problems = append(problems, FieldError{Field: field + ".max", Code: CodeRequired})
+			problems = append(problems, validation.FieldError{Field: field + ".max", Code: validation.CodeRequired})
 		}
 	}
 
 	switch {
 	case in.Currency == "":
-		problems = append(problems, FieldError{Field: field + ".currency", Code: CodeRequired})
+		problems = append(problems, validation.FieldError{Field: field + ".currency", Code: validation.CodeRequired})
 	case !currencySupported:
-		problems = append(problems, FieldError{Field: field + ".currency", Code: CodeUnknownValue})
+		problems = append(problems, validation.FieldError{Field: field + ".currency", Code: validation.CodeUnknownValue})
 	}
 
 	period := PayPeriod(in.Period)
 	switch {
 	case in.Period == "":
-		problems = append(problems, FieldError{Field: field + ".period", Code: CodeRequired})
+		problems = append(problems, validation.FieldError{Field: field + ".period", Code: validation.CodeRequired})
 	case !period.isSupported():
-		problems = append(problems, FieldError{Field: field + ".period", Code: CodeUnknownValue})
+		problems = append(problems, validation.FieldError{Field: field + ".period", Code: validation.CodeUnknownValue})
 	}
 
 	basis := PayBasis(in.Basis)
 	switch {
 	case in.Basis == "":
-		problems = append(problems, FieldError{Field: field + ".basis", Code: CodeRequired})
+		problems = append(problems, validation.FieldError{Field: field + ".basis", Code: validation.CodeRequired})
 	case !basis.isSupported():
-		problems = append(problems, FieldError{Field: field + ".basis", Code: CodeUnknownValue})
+		problems = append(problems, validation.FieldError{Field: field + ".basis", Code: validation.CodeUnknownValue})
 	}
 
 	if len(problems) > 0 {
@@ -117,7 +121,7 @@ func newPay(in PayInput, field string) (*Pay, []FieldError) {
 // newAmount returns an error code, or "".
 func newAmount(text string, currency Currency) (int64, string) {
 	if text == "" {
-		return 0, CodeRequired
+		return 0, validation.CodeRequired
 	}
 
 	return parseMinorUnits(text, currency.Decimals)

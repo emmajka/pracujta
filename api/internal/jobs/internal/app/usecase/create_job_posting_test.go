@@ -12,6 +12,7 @@ import (
 
 	"pracujta/internal/jobs/internal/app/usecase"
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/validation"
 	"pracujta/internal/jobs/internal/port/in"
 	"pracujta/internal/jobs/internal/port/out"
 	portoutMocks "pracujta/internal/jobs/internal/port/out/mocks"
@@ -278,7 +279,7 @@ func TestCreateJobPosting_RejectsInvalidTitleWithoutSaving(t *testing.T) {
 	// Then
 	var invalid *domain.ValidationError
 	require.ErrorAs(t, err, &invalid)
-	assert.Equal(t, []domain.FieldError{{Field: "title", Code: "required"}}, invalid.Fields)
+	assert.Equal(t, []validation.FieldError{{Field: "title", Code: "required"}}, invalid.Fields)
 }
 
 func TestCreateJobPosting_RejectsUnknownLocationWithoutSaving(t *testing.T) {
@@ -301,7 +302,7 @@ func TestCreateJobPosting_RejectsUnknownLocationWithoutSaving(t *testing.T) {
 	// Then
 	var invalid *domain.ValidationError
 	require.ErrorAs(t, err, &invalid)
-	assert.Equal(t, []domain.FieldError{{Field: "locations[0].code", Code: "unknown_value"}}, invalid.Fields)
+	assert.Equal(t, []validation.FieldError{{Field: "locations[0].code", Code: "unknown_value"}}, invalid.Fields)
 }
 
 func TestCreateJobPosting_LooksUpLocationsOnce(t *testing.T) {

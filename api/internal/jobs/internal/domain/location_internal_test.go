@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 // newLocationsTestTypes knows the valid codes of the cases, and generated
@@ -249,8 +251,8 @@ func TestNewLocations(t *testing.T) {
 func TestNewLocations_Rejects(t *testing.T) {
 	t.Parallel()
 
-	field := func(name, code string) FieldError { return FieldError{Field: name, Code: code} }
-	tooLong := []FieldError{{Field: "locations", Code: "too_long"}}
+	field := func(name, code string) validation.FieldError { return validation.FieldError{Field: name, Code: code} }
+	tooLong := []validation.FieldError{{Field: "locations", Code: "too_long"}}
 	validAttendance := &HybridAttendanceInput{MinDays: new(2), Period: "week"}
 	eightyOneOffices := slices.Repeat([]LocationInput{{Code: "gn-1", WorkModel: "office"}}, 81)
 	var twelveSites []LocationInput
@@ -264,65 +266,65 @@ func TestNewLocations_Rejects(t *testing.T) {
 	tests := []struct {
 		name     string
 		in       []LocationInput
-		expected []FieldError
+		expected []validation.FieldError
 	}{
 		// Code.
-		{name: "empty code", in: []LocationInput{{Code: "", WorkModel: "office"}}, expected: []FieldError{field("locations[0].code", "required")}},
-		{name: "code of 33 letters", in: []LocationInput{{Code: strings.Repeat("a", 33), WorkModel: "office"}}, expected: []FieldError{field("locations[0].code", "too_long")}},
-		{name: "code of 33 runes", in: []LocationInput{{Code: strings.Repeat("ł", 33), WorkModel: "office"}}, expected: []FieldError{field("locations[0].code", "too_long")}},
-		{name: "code with a NUL byte", in: []LocationInput{{Code: "gn\x001", WorkModel: "office"}}, expected: []FieldError{field("locations[0].code", "invalid_characters")}},
-		{name: "code with invalid UTF-8", in: []LocationInput{{Code: "gn\xff", WorkModel: "office"}}, expected: []FieldError{field("locations[0].code", "invalid_characters")}},
-		{name: "code with a line break", in: []LocationInput{{Code: "gn\n1", WorkModel: "office"}}, expected: []FieldError{field("locations[0].code", "invalid_characters")}},
-		{name: "code that no place has", in: []LocationInput{{Code: "gn-404", WorkModel: "office"}}, expected: []FieldError{field("locations[0].code", "unknown_value")}},
-		{name: "code in lowercase", in: []LocationInput{{Code: "pl", WorkModel: "remote"}}, expected: []FieldError{field("locations[0].code", "unknown_value")}},
-		{name: "code is not trimmed", in: []LocationInput{{Code: " gn-1", WorkModel: "office"}}, expected: []FieldError{field("locations[0].code", "unknown_value")}},
+		{name: "empty code", in: []LocationInput{{Code: "", WorkModel: "office"}}, expected: []validation.FieldError{field("locations[0].code", "required")}},
+		{name: "code of 33 letters", in: []LocationInput{{Code: strings.Repeat("a", 33), WorkModel: "office"}}, expected: []validation.FieldError{field("locations[0].code", "too_long")}},
+		{name: "code of 33 runes", in: []LocationInput{{Code: strings.Repeat("ł", 33), WorkModel: "office"}}, expected: []validation.FieldError{field("locations[0].code", "too_long")}},
+		{name: "code with a NUL byte", in: []LocationInput{{Code: "gn\x001", WorkModel: "office"}}, expected: []validation.FieldError{field("locations[0].code", "invalid_characters")}},
+		{name: "code with invalid UTF-8", in: []LocationInput{{Code: "gn\xff", WorkModel: "office"}}, expected: []validation.FieldError{field("locations[0].code", "invalid_characters")}},
+		{name: "code with a line break", in: []LocationInput{{Code: "gn\n1", WorkModel: "office"}}, expected: []validation.FieldError{field("locations[0].code", "invalid_characters")}},
+		{name: "code that no place has", in: []LocationInput{{Code: "gn-404", WorkModel: "office"}}, expected: []validation.FieldError{field("locations[0].code", "unknown_value")}},
+		{name: "code in lowercase", in: []LocationInput{{Code: "pl", WorkModel: "remote"}}, expected: []validation.FieldError{field("locations[0].code", "unknown_value")}},
+		{name: "code is not trimmed", in: []LocationInput{{Code: " gn-1", WorkModel: "office"}}, expected: []validation.FieldError{field("locations[0].code", "unknown_value")}},
 
 		// Work model.
-		{name: "empty work model", in: []LocationInput{{Code: "gn-1"}}, expected: []FieldError{field("locations[0].workModel", "required")}},
-		{name: "work model outside the set", in: []LocationInput{{Code: "gn-1", WorkModel: "onsite"}}, expected: []FieldError{field("locations[0].workModel", "unknown_value")}},
-		{name: "work model in capitals", in: []LocationInput{{Code: "gn-1", WorkModel: "Office"}}, expected: []FieldError{field("locations[0].workModel", "unknown_value")}},
-		{name: "work model with a trailing space", in: []LocationInput{{Code: "gn-1", WorkModel: "office "}}, expected: []FieldError{field("locations[0].workModel", "unknown_value")}},
-		{name: "unknown work model does not judge the place", in: []LocationInput{{Code: "PL", WorkModel: "moon"}}, expected: []FieldError{field("locations[0].workModel", "unknown_value")}},
+		{name: "empty work model", in: []LocationInput{{Code: "gn-1"}}, expected: []validation.FieldError{field("locations[0].workModel", "required")}},
+		{name: "work model outside the set", in: []LocationInput{{Code: "gn-1", WorkModel: "onsite"}}, expected: []validation.FieldError{field("locations[0].workModel", "unknown_value")}},
+		{name: "work model in capitals", in: []LocationInput{{Code: "gn-1", WorkModel: "Office"}}, expected: []validation.FieldError{field("locations[0].workModel", "unknown_value")}},
+		{name: "work model with a trailing space", in: []LocationInput{{Code: "gn-1", WorkModel: "office "}}, expected: []validation.FieldError{field("locations[0].workModel", "unknown_value")}},
+		{name: "unknown work model does not judge the place", in: []LocationInput{{Code: "PL", WorkModel: "moon"}}, expected: []validation.FieldError{field("locations[0].workModel", "unknown_value")}},
 		{
 			name:     "code is reported before the work model",
 			in:       []LocationInput{{Code: "gn-404", WorkModel: "moon"}},
-			expected: []FieldError{field("locations[0].code", "unknown_value"), field("locations[0].workModel", "unknown_value")},
+			expected: []validation.FieldError{field("locations[0].code", "unknown_value"), field("locations[0].workModel", "unknown_value")},
 		},
 
 		// The kind of place.
-		{name: "office in a country", in: []LocationInput{{Code: "PL", WorkModel: "office"}}, expected: []FieldError{field("locations[0].code", "not_allowed")}},
-		{name: "office in a region", in: []LocationInput{{Code: "gn-3", WorkModel: "office"}}, expected: []FieldError{field("locations[0].code", "not_allowed")}},
-		{name: "hybrid work in a group", in: []LocationInput{{Code: "EU", WorkModel: "hybrid"}}, expected: []FieldError{field("locations[0].code", "not_allowed")}},
+		{name: "office in a country", in: []LocationInput{{Code: "PL", WorkModel: "office"}}, expected: []validation.FieldError{field("locations[0].code", "not_allowed")}},
+		{name: "office in a region", in: []LocationInput{{Code: "gn-3", WorkModel: "office"}}, expected: []validation.FieldError{field("locations[0].code", "not_allowed")}},
+		{name: "hybrid work in a group", in: []LocationInput{{Code: "EU", WorkModel: "hybrid"}}, expected: []validation.FieldError{field("locations[0].code", "not_allowed")}},
 		{
 			name:     "office access in a country",
 			in:       []LocationInput{{Code: "RO", WorkModel: "remote"}, {Code: "PL", WorkModel: "office_access"}},
-			expected: []FieldError{field("locations[1].code", "not_allowed")},
+			expected: []validation.FieldError{field("locations[1].code", "not_allowed")},
 		},
-		{name: "remote from a city", in: []LocationInput{{Code: "gn-1", WorkModel: "remote"}}, expected: []FieldError{field("locations[0].code", "not_allowed")}},
-		{name: "remote from a region", in: []LocationInput{{Code: "gn-3", WorkModel: "remote"}}, expected: []FieldError{field("locations[0].code", "not_allowed")}},
+		{name: "remote from a city", in: []LocationInput{{Code: "gn-1", WorkModel: "remote"}}, expected: []validation.FieldError{field("locations[0].code", "not_allowed")}},
+		{name: "remote from a region", in: []LocationInput{{Code: "gn-3", WorkModel: "remote"}}, expected: []validation.FieldError{field("locations[0].code", "not_allowed")}},
 
 		// Street address.
-		{name: "street of 201 runes", in: []LocationInput{{Code: "gn-1", WorkModel: "office", StreetAddress: new(strings.Repeat("ł", 201))}}, expected: []FieldError{field("locations[0].streetAddress", "too_long")}},
-		{name: "street with a line break", in: []LocationInput{{Code: "gn-1", WorkModel: "office", StreetAddress: new("A Street\n1")}}, expected: []FieldError{field("locations[0].streetAddress", "invalid_characters")}},
-		{name: "street with a NUL byte", in: []LocationInput{{Code: "gn-1", WorkModel: "office", StreetAddress: new("A\x00Street")}}, expected: []FieldError{field("locations[0].streetAddress", "invalid_characters")}},
-		{name: "street on a remote row", in: []LocationInput{{Code: "PL", WorkModel: "remote", StreetAddress: new("A Street 1")}}, expected: []FieldError{field("locations[0].streetAddress", "not_allowed")}},
+		{name: "street of 201 runes", in: []LocationInput{{Code: "gn-1", WorkModel: "office", StreetAddress: new(strings.Repeat("ł", 201))}}, expected: []validation.FieldError{field("locations[0].streetAddress", "too_long")}},
+		{name: "street with a line break", in: []LocationInput{{Code: "gn-1", WorkModel: "office", StreetAddress: new("A Street\n1")}}, expected: []validation.FieldError{field("locations[0].streetAddress", "invalid_characters")}},
+		{name: "street with a NUL byte", in: []LocationInput{{Code: "gn-1", WorkModel: "office", StreetAddress: new("A\x00Street")}}, expected: []validation.FieldError{field("locations[0].streetAddress", "invalid_characters")}},
+		{name: "street on a remote row", in: []LocationInput{{Code: "PL", WorkModel: "remote", StreetAddress: new("A Street 1")}}, expected: []validation.FieldError{field("locations[0].streetAddress", "not_allowed")}},
 
 		// Hybrid attendance.
-		{name: "attendance on an office row", in: []LocationInput{{Code: "gn-1", WorkModel: "office", HybridAttendance: &HybridAttendanceInput{}}}, expected: []FieldError{field("locations[0].hybridAttendance", "not_allowed")}},
-		{name: "attendance on a remote row", in: []LocationInput{{Code: "PL", WorkModel: "remote", HybridAttendance: validAttendance}}, expected: []FieldError{field("locations[0].hybridAttendance", "not_allowed")}},
+		{name: "attendance on an office row", in: []LocationInput{{Code: "gn-1", WorkModel: "office", HybridAttendance: &HybridAttendanceInput{}}}, expected: []validation.FieldError{field("locations[0].hybridAttendance", "not_allowed")}},
+		{name: "attendance on a remote row", in: []LocationInput{{Code: "PL", WorkModel: "remote", HybridAttendance: validAttendance}}, expected: []validation.FieldError{field("locations[0].hybridAttendance", "not_allowed")}},
 		{
 			name:     "attendance on an office access row",
 			in:       []LocationInput{{Code: "PL", WorkModel: "remote"}, {Code: "gn-1", WorkModel: "office_access", HybridAttendance: validAttendance}},
-			expected: []FieldError{field("locations[1].hybridAttendance", "not_allowed")},
+			expected: []validation.FieldError{field("locations[1].hybridAttendance", "not_allowed")},
 		},
-		{name: "attendance with an unknown work model reports only the work model", in: []LocationInput{{Code: "gn-1", WorkModel: "moon", HybridAttendance: validAttendance}}, expected: []FieldError{field("locations[0].workModel", "unknown_value")}},
+		{name: "attendance with an unknown work model reports only the work model", in: []LocationInput{{Code: "gn-1", WorkModel: "moon", HybridAttendance: validAttendance}}, expected: []validation.FieldError{field("locations[0].workModel", "unknown_value")}},
 		{
 			name: "hybrid errors carry the row index",
 			in: []LocationInput{
 				{Code: "gn-2", WorkModel: "office"},
 				{Code: "gn-1", WorkModel: "hybrid", HybridAttendance: &HybridAttendanceInput{MinDays: new(0), Period: "week"}},
 			},
-			expected: []FieldError{field("locations[1].hybridAttendance.minDays", "out_of_range")},
+			expected: []validation.FieldError{field("locations[1].hybridAttendance.minDays", "out_of_range")},
 		},
 
 		// Several rows.
@@ -332,17 +334,17 @@ func TestNewLocations_Rejects(t *testing.T) {
 				{Code: "gn-1", WorkModel: "moon"},
 				{Code: "gn-404", WorkModel: "office"},
 			},
-			expected: []FieldError{field("locations[0].workModel", "unknown_value"), field("locations[1].code", "unknown_value")},
+			expected: []validation.FieldError{field("locations[0].workModel", "unknown_value"), field("locations[1].code", "unknown_value")},
 		},
 		{
 			name:     "same office twice",
 			in:       []LocationInput{{Code: "gn-1", WorkModel: "office"}, {Code: "gn-1", WorkModel: "office"}},
-			expected: []FieldError{field("locations[1]", "duplicate")},
+			expected: []validation.FieldError{field("locations[1]", "duplicate")},
 		},
 		{
 			name:     "same remote row twice",
 			in:       []LocationInput{{Code: "PL", WorkModel: "remote"}, {Code: "PL", WorkModel: "remote"}},
-			expected: []FieldError{field("locations[1]", "duplicate")},
+			expected: []validation.FieldError{field("locations[1]", "duplicate")},
 		},
 		{
 			name: "same hybrid work at the same street twice",
@@ -350,7 +352,7 @@ func TestNewLocations_Rejects(t *testing.T) {
 				{Code: "gn-1", WorkModel: "hybrid", StreetAddress: new("A Street 1")},
 				{Code: "gn-1", WorkModel: "hybrid", StreetAddress: new("A Street 1")},
 			},
-			expected: []FieldError{field("locations[1]", "duplicate")},
+			expected: []validation.FieldError{field("locations[1]", "duplicate")},
 		},
 		{
 			name: "street is compared after trimming",
@@ -358,12 +360,12 @@ func TestNewLocations_Rejects(t *testing.T) {
 				{Code: "gn-1", WorkModel: "office", StreetAddress: new("A Street 1")},
 				{Code: "gn-1", WorkModel: "office", StreetAddress: new(" A Street 1 ")},
 			},
-			expected: []FieldError{field("locations[1]", "duplicate")},
+			expected: []validation.FieldError{field("locations[1]", "duplicate")},
 		},
 		{
 			name:     "a third repeat is a repeat too",
 			in:       []LocationInput{{Code: "gn-1", WorkModel: "office"}, {Code: "gn-1", WorkModel: "office"}, {Code: "gn-1", WorkModel: "office"}},
-			expected: []FieldError{field("locations[1]", "duplicate"), field("locations[2]", "duplicate")},
+			expected: []validation.FieldError{field("locations[1]", "duplicate"), field("locations[2]", "duplicate")},
 		},
 		{
 			name: "a broken row hides the rules across rows",
@@ -372,27 +374,27 @@ func TestNewLocations_Rejects(t *testing.T) {
 				{Code: "gn-1", WorkModel: "office"},
 				{Code: "gn-1", WorkModel: "moon"},
 			},
-			expected: []FieldError{field("locations[2].workModel", "unknown_value")},
+			expected: []validation.FieldError{field("locations[2].workModel", "unknown_value")},
 		},
 		{
 			name:     "the world with another remote row, world first",
 			in:       []LocationInput{{Code: "001", WorkModel: "remote"}, {Code: "PL", WorkModel: "remote"}},
-			expected: []FieldError{field("locations[0].code", "not_allowed")},
+			expected: []validation.FieldError{field("locations[0].code", "not_allowed")},
 		},
 		{
 			name:     "the world with another remote row, world last",
 			in:       []LocationInput{{Code: "PL", WorkModel: "remote"}, {Code: "001", WorkModel: "remote"}},
-			expected: []FieldError{field("locations[1].code", "not_allowed")},
+			expected: []validation.FieldError{field("locations[1].code", "not_allowed")},
 		},
 		{
 			name:     "office access without a remote row",
 			in:       []LocationInput{{Code: "gn-1", WorkModel: "office_access"}},
-			expected: []FieldError{field("locations[0].workModel", "not_allowed")},
+			expected: []validation.FieldError{field("locations[0].workModel", "not_allowed")},
 		},
 		{
 			name:     "office access beside an office is not enough",
 			in:       []LocationInput{{Code: "gn-2", WorkModel: "office"}, {Code: "gn-1", WorkModel: "office_access"}},
-			expected: []FieldError{field("locations[1].workModel", "not_allowed")},
+			expected: []validation.FieldError{field("locations[1].workModel", "not_allowed")},
 		},
 
 		// Limits.
@@ -402,7 +404,7 @@ func TestNewLocations_Rejects(t *testing.T) {
 		{
 			name:     "the limit is reported beside the row errors",
 			in:       append(newLocationsTestOffices(11), LocationInput{Code: "c0", WorkModel: "office"}),
-			expected: []FieldError{field("locations", "too_long"), field("locations[11]", "duplicate")},
+			expected: []validation.FieldError{field("locations", "too_long"), field("locations[11]", "duplicate")},
 		},
 		{name: "81 rows give one error and no row is checked", in: eightyOneOffices, expected: tooLong},
 		{name: "a very long list gives one error", in: slices.Repeat([]LocationInput{{Code: "", WorkModel: ""}}, 10000), expected: tooLong},

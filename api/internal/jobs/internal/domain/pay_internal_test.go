@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 // payTestInput is a complete pay input, so a case sets only what it varies.
@@ -101,12 +103,12 @@ func TestNewPay_Rejects(t *testing.T) {
 	tests := []struct {
 		name     string
 		in       PayInput
-		expected []FieldError
+		expected []validation.FieldError
 	}{
 		{
 			name: "nothing given",
 			in:   PayInput{},
-			expected: []FieldError{
+			expected: []validation.FieldError{
 				{Field: "o.pay.min", Code: "required"},
 				{Field: "o.pay.max", Code: "required"},
 				{Field: "o.pay.currency", Code: "required"},
@@ -117,7 +119,7 @@ func TestNewPay_Rejects(t *testing.T) {
 		{
 			name: "minimum only",
 			in:   PayInput{Min: "20000"},
-			expected: []FieldError{
+			expected: []validation.FieldError{
 				{Field: "o.pay.max", Code: "required"},
 				{Field: "o.pay.currency", Code: "required"},
 				{Field: "o.pay.period", Code: "required"},
@@ -127,52 +129,52 @@ func TestNewPay_Rejects(t *testing.T) {
 		{
 			name:     "minimum missing",
 			in:       payTestInput("", "100"),
-			expected: []FieldError{{Field: "o.pay.min", Code: "required"}},
+			expected: []validation.FieldError{{Field: "o.pay.min", Code: "required"}},
 		},
 		{
 			name:     "maximum missing",
 			in:       payTestInput("100", ""),
-			expected: []FieldError{{Field: "o.pay.max", Code: "required"}},
+			expected: []validation.FieldError{{Field: "o.pay.max", Code: "required"}},
 		},
 		{
 			name:     "currency missing",
 			in:       PayInput{Min: "1", Max: "2", Period: "month", Basis: "gross"},
-			expected: []FieldError{{Field: "o.pay.currency", Code: "required"}},
+			expected: []validation.FieldError{{Field: "o.pay.currency", Code: "required"}},
 		},
 		{
 			name:     "period missing",
 			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Basis: "gross"},
-			expected: []FieldError{{Field: "o.pay.period", Code: "required"}},
+			expected: []validation.FieldError{{Field: "o.pay.period", Code: "required"}},
 		},
 		{
 			name:     "basis missing",
 			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month"},
-			expected: []FieldError{{Field: "o.pay.basis", Code: "required"}},
+			expected: []validation.FieldError{{Field: "o.pay.basis", Code: "required"}},
 		},
 		{
 			name:     "currency not supported",
 			in:       PayInput{Min: "1", Max: "2", Currency: "JPY", Period: "month", Basis: "gross"},
-			expected: []FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name:     "currency in lower case",
 			in:       PayInput{Min: "1", Max: "2", Currency: "pln", Period: "month", Basis: "gross"},
-			expected: []FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name:     "currency with a space",
 			in:       PayInput{Min: "1", Max: "2", Currency: " PLN", Period: "month", Basis: "gross"},
-			expected: []FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name:     "amounts are not read without a supported currency",
 			in:       PayInput{Min: "1.5", Max: "abc", Currency: "JPY", Period: "month", Basis: "gross"},
-			expected: []FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "o.pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name: "missing amounts are still reported without a supported currency",
 			in:   PayInput{Currency: "JPY", Period: "month", Basis: "gross"},
-			expected: []FieldError{
+			expected: []validation.FieldError{
 				{Field: "o.pay.min", Code: "required"},
 				{Field: "o.pay.max", Code: "required"},
 				{Field: "o.pay.currency", Code: "unknown_value"},
@@ -181,52 +183,52 @@ func TestNewPay_Rejects(t *testing.T) {
 		{
 			name:     "period not known",
 			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "decade", Basis: "gross"},
-			expected: []FieldError{{Field: "o.pay.period", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "o.pay.period", Code: "unknown_value"}},
 		},
 		{
 			name:     "period with a capital",
 			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "Month", Basis: "gross"},
-			expected: []FieldError{{Field: "o.pay.period", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "o.pay.period", Code: "unknown_value"}},
 		},
 		{
 			name:     "basis not known",
 			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "brutto"},
-			expected: []FieldError{{Field: "o.pay.basis", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "o.pay.basis", Code: "unknown_value"}},
 		},
 		{
 			name:     "basis in capitals",
 			in:       PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "NET"},
-			expected: []FieldError{{Field: "o.pay.basis", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "o.pay.basis", Code: "unknown_value"}},
 		},
 		{
 			name:     "minimum is zero",
 			in:       payTestInput("0", "100"),
-			expected: []FieldError{{Field: "o.pay.min", Code: "out_of_range"}},
+			expected: []validation.FieldError{{Field: "o.pay.min", Code: "out_of_range"}},
 		},
 		{
 			name:     "minimum has three decimals",
 			in:       payTestInput("1.234", "100"),
-			expected: []FieldError{{Field: "o.pay.min", Code: "out_of_range"}},
+			expected: []validation.FieldError{{Field: "o.pay.min", Code: "out_of_range"}},
 		},
 		{
 			name:     "maximum above the ceiling",
 			in:       payTestInput("1", "100000000.01"),
-			expected: []FieldError{{Field: "o.pay.max", Code: "out_of_range"}},
+			expected: []validation.FieldError{{Field: "o.pay.max", Code: "out_of_range"}},
 		},
 		{
 			name:     "minimum is not a number",
 			in:       payTestInput("abc", "100"),
-			expected: []FieldError{{Field: "o.pay.min", Code: "invalid_format"}},
+			expected: []validation.FieldError{{Field: "o.pay.min", Code: "invalid_format"}},
 		},
 		{
 			name:     "maximum is not a number",
 			in:       payTestInput("1", "abc"),
-			expected: []FieldError{{Field: "o.pay.max", Code: "invalid_format"}},
+			expected: []validation.FieldError{{Field: "o.pay.max", Code: "invalid_format"}},
 		},
 		{
 			name: "both amounts are bad",
 			in:   payTestInput("0", "0"),
-			expected: []FieldError{
+			expected: []validation.FieldError{
 				{Field: "o.pay.min", Code: "out_of_range"},
 				{Field: "o.pay.max", Code: "out_of_range"},
 			},
@@ -234,27 +236,27 @@ func TestNewPay_Rejects(t *testing.T) {
 		{
 			name:     "maximum below the minimum",
 			in:       payTestInput("200", "100"),
-			expected: []FieldError{{Field: "o.pay.max", Code: "out_of_range"}},
+			expected: []validation.FieldError{{Field: "o.pay.max", Code: "out_of_range"}},
 		},
 		{
 			name:     "maximum one cent below the minimum",
 			in:       payTestInput("100.01", "100.00"),
-			expected: []FieldError{{Field: "o.pay.max", Code: "out_of_range"}},
+			expected: []validation.FieldError{{Field: "o.pay.max", Code: "out_of_range"}},
 		},
 		{
 			name:     "the order is not checked when the minimum is bad",
 			in:       payTestInput("0", "-5"),
-			expected: []FieldError{{Field: "o.pay.min", Code: "out_of_range"}, {Field: "o.pay.max", Code: "invalid_format"}},
+			expected: []validation.FieldError{{Field: "o.pay.min", Code: "out_of_range"}, {Field: "o.pay.max", Code: "invalid_format"}},
 		},
 		{
 			name:     "the order is not checked when the maximum is bad",
 			in:       payTestInput("200", "abc"),
-			expected: []FieldError{{Field: "o.pay.max", Code: "invalid_format"}},
+			expected: []validation.FieldError{{Field: "o.pay.max", Code: "invalid_format"}},
 		},
 		{
 			name: "several fields are reported together in field order",
 			in:   PayInput{Min: "0", Max: "100", Currency: "PLN", Period: "decade"},
-			expected: []FieldError{
+			expected: []validation.FieldError{
 				{Field: "o.pay.min", Code: "out_of_range"},
 				{Field: "o.pay.period", Code: "unknown_value"},
 				{Field: "o.pay.basis", Code: "required"},

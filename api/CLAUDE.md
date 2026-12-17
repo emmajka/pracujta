@@ -25,9 +25,12 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   `usecase` (use case implementations).
 - Adapters either implement an outbound port (database, email, another
   module) or call an inbound port (HTTP). An adapter never imports `app`.
-- Dependencies point inward: `domain` imports nothing, ports import
-  `domain`, `usecase` imports ports and `domain`, adapters import ports,
-  `domain` and `platform`.
+- Dependencies point inward: `domain` imports only the standard library and
+  its own subpackages, ports import `domain`, `usecase` imports ports and
+  `domain`, adapters import ports, `domain` and `platform`.
+- `domain` has subpackages for groups that stand on their own.
+  `domain/validation` holds the field errors, their codes and the text check
+  that every group shares.
 - A port needed by several use cases is defined once. Do not add a port
   before it is needed.
 - Errors live in `domain` by default, and adapters translate them. Return

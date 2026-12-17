@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 func TestNewContractOptions(t *testing.T) {
@@ -64,39 +66,39 @@ func TestNewContractOptions_Rejects(t *testing.T) {
 	tests := []struct {
 		name     string
 		in       []ContractOptionInput
-		expected []FieldError
+		expected []validation.FieldError
 	}{
 		{
 			name: "more options than contract types",
 			in: []ContractOptionInput{
 				{Type: "b2b"}, {Type: "employment"}, {Type: "mandate"}, {Type: "specific_task"}, {Type: "internship"}, {Type: "b2b"},
 			},
-			expected: []FieldError{{Field: "contractOptions", Code: "too_long"}},
+			expected: []validation.FieldError{{Field: "contractOptions", Code: "too_long"}},
 		},
 		{
 			name:     "missing type",
 			in:       []ContractOptionInput{{Type: ""}},
-			expected: []FieldError{{Field: "contractOptions[0].type", Code: "required"}},
+			expected: []validation.FieldError{{Field: "contractOptions[0].type", Code: "required"}},
 		},
 		{
 			name:     "unknown type",
 			in:       []ContractOptionInput{{Type: "freelance"}},
-			expected: []FieldError{{Field: "contractOptions[0].type", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "contractOptions[0].type", Code: "unknown_value"}},
 		},
 		{
 			name:     "type in capitals",
 			in:       []ContractOptionInput{{Type: "B2B"}},
-			expected: []FieldError{{Field: "contractOptions[0].type", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "contractOptions[0].type", Code: "unknown_value"}},
 		},
 		{
 			name:     "repeated type is reported on the repeat",
 			in:       []ContractOptionInput{{Type: "b2b"}, {Type: "employment"}, {Type: "b2b"}},
-			expected: []FieldError{{Field: "contractOptions[2].type", Code: "duplicate"}},
+			expected: []validation.FieldError{{Field: "contractOptions[2].type", Code: "duplicate"}},
 		},
 		{
 			name: "a type three times is reported on each repeat",
 			in:   []ContractOptionInput{{Type: "b2b"}, {Type: "b2b"}, {Type: "b2b"}},
-			expected: []FieldError{
+			expected: []validation.FieldError{
 				{Field: "contractOptions[1].type", Code: "duplicate"},
 				{Field: "contractOptions[2].type", Code: "duplicate"},
 			},
@@ -104,7 +106,7 @@ func TestNewContractOptions_Rejects(t *testing.T) {
 		{
 			name: "an unknown type twice is unknown both times",
 			in:   []ContractOptionInput{{Type: "freelance"}, {Type: "freelance"}},
-			expected: []FieldError{
+			expected: []validation.FieldError{
 				{Field: "contractOptions[0].type", Code: "unknown_value"},
 				{Field: "contractOptions[1].type", Code: "unknown_value"},
 			},
@@ -112,7 +114,7 @@ func TestNewContractOptions_Rejects(t *testing.T) {
 		{
 			name: "a missing type twice is missing both times",
 			in:   []ContractOptionInput{{Type: ""}, {Type: ""}},
-			expected: []FieldError{
+			expected: []validation.FieldError{
 				{Field: "contractOptions[0].type", Code: "required"},
 				{Field: "contractOptions[1].type", Code: "required"},
 			},
@@ -123,7 +125,7 @@ func TestNewContractOptions_Rejects(t *testing.T) {
 				{Type: "employment", Pay: &PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "gross"}},
 				{Type: "employment"},
 			},
-			expected: []FieldError{{Field: "contractOptions[1].type", Code: "duplicate"}},
+			expected: []validation.FieldError{{Field: "contractOptions[1].type", Code: "duplicate"}},
 		},
 		{
 			name: "pay errors name the option's own index",
@@ -131,14 +133,14 @@ func TestNewContractOptions_Rejects(t *testing.T) {
 				{Type: "employment", Pay: &PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "gross"}},
 				{Type: "b2b", Pay: &PayInput{Min: "0", Max: "2", Currency: "PLN", Period: "month", Basis: "net"}},
 			},
-			expected: []FieldError{{Field: "contractOptions[1].pay.min", Code: "out_of_range"}},
+			expected: []validation.FieldError{{Field: "contractOptions[1].pay.min", Code: "out_of_range"}},
 		},
 		{
 			name: "a bad type and a bad pay are both reported",
 			in: []ContractOptionInput{
 				{Type: "freelance", Pay: &PayInput{Min: "0", Max: "2", Currency: "PLN", Period: "month", Basis: "net"}},
 			},
-			expected: []FieldError{
+			expected: []validation.FieldError{
 				{Field: "contractOptions[0].type", Code: "unknown_value"},
 				{Field: "contractOptions[0].pay.min", Code: "out_of_range"},
 			},

@@ -1,5 +1,7 @@
 package domain
 
+import "pracujta/internal/jobs/internal/domain/validation"
+
 // Five office days a week is office work, not hybrid work.
 const (
 	maxHybridDaysPerWeek  = 4
@@ -31,7 +33,7 @@ type HybridAttendanceInput struct {
 
 // newHybridAttendance names its errors after field, such as
 // "locations[0].hybridAttendance".
-func newHybridAttendance(in *HybridAttendanceInput, field string) (HybridAttendance, []FieldError) {
+func newHybridAttendance(in *HybridAttendanceInput, field string) (HybridAttendance, []validation.FieldError) {
 	if in == nil || (in.MinDays == nil && in.MaxDays == nil && in.Period == "") {
 		return HybridAttendance{}, nil
 	}
@@ -46,23 +48,23 @@ func newHybridAttendance(in *HybridAttendanceInput, field string) (HybridAttenda
 		limit = maxHybridDaysPerMonth
 	}
 
-	var problems []FieldError
+	var problems []validation.FieldError
 	switch {
 	case in.MinDays == nil:
-		problems = append(problems, FieldError{Field: field + ".minDays", Code: CodeRequired})
+		problems = append(problems, validation.FieldError{Field: field + ".minDays", Code: validation.CodeRequired})
 	case *in.MinDays < 1 || (limit > 0 && *in.MinDays > limit):
-		problems = append(problems, FieldError{Field: field + ".minDays", Code: CodeOutOfRange})
+		problems = append(problems, validation.FieldError{Field: field + ".minDays", Code: validation.CodeOutOfRange})
 	}
 	// The maximum is checked against the minimum, so it waits for one.
 	if in.MinDays != nil && in.MaxDays != nil &&
 		(*in.MaxDays <= *in.MinDays || (limit > 0 && *in.MaxDays > limit)) {
-		problems = append(problems, FieldError{Field: field + ".maxDays", Code: CodeOutOfRange})
+		problems = append(problems, validation.FieldError{Field: field + ".maxDays", Code: validation.CodeOutOfRange})
 	}
 	switch {
 	case period == "":
-		problems = append(problems, FieldError{Field: field + ".period", Code: CodeRequired})
+		problems = append(problems, validation.FieldError{Field: field + ".period", Code: validation.CodeRequired})
 	case limit == 0:
-		problems = append(problems, FieldError{Field: field + ".period", Code: CodeUnknownValue})
+		problems = append(problems, validation.FieldError{Field: field + ".period", Code: validation.CodeUnknownValue})
 	}
 	if len(problems) > 0 {
 		return HybridAttendance{}, problems

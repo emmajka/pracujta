@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 // newDraftArgs holds the arguments of NewDraft that the cases vary.
@@ -76,13 +77,13 @@ func TestNewDraft(t *testing.T) {
 func TestNewDraft_Rejects(t *testing.T) {
 	t.Parallel()
 
-	required := []domain.FieldError{{Field: "title", Code: "required"}}
-	tooLong := []domain.FieldError{{Field: "title", Code: "too_long"}}
-	invalidCharacters := []domain.FieldError{{Field: "title", Code: "invalid_characters"}}
+	required := []validation.FieldError{{Field: "title", Code: "required"}}
+	tooLong := []validation.FieldError{{Field: "title", Code: "too_long"}}
+	invalidCharacters := []validation.FieldError{{Field: "title", Code: "invalid_characters"}}
 	tests := []struct {
 		name     string
 		title    string
-		expected []domain.FieldError
+		expected []validation.FieldError
 	}{
 		{name: "empty title is required", title: "", expected: required},
 		{name: "spaces only is required", title: "   ", expected: required},
@@ -200,7 +201,7 @@ func TestNewDraft_RejectsOptionalFields(t *testing.T) {
 	tests := []struct {
 		name     string
 		input    newDraftArgs
-		expected []domain.FieldError
+		expected []validation.FieldError
 	}{
 		{
 			name: "a broken location is reported beside another broken field",
@@ -209,7 +210,7 @@ func TestNewDraft_RejectsOptionalFields(t *testing.T) {
 				locations:       []domain.LocationInput{{Code: "PL", WorkModel: "office"}},
 				placeTypeByCode: map[string]domain.PlaceType{"PL": "country"},
 			},
-			expected: []domain.FieldError{
+			expected: []validation.FieldError{
 				{Field: "companyName", Code: "too_long"},
 				{Field: "locations[0].code", Code: "not_allowed"},
 			},
@@ -217,22 +218,22 @@ func TestNewDraft_RejectsOptionalFields(t *testing.T) {
 		{
 			name:     "company name of 201 runes is too long",
 			input:    newDraftArgs{companyName: new(strings.Repeat("ł", 201))},
-			expected: []domain.FieldError{{Field: "companyName", Code: "too_long"}},
+			expected: []validation.FieldError{{Field: "companyName", Code: "too_long"}},
 		},
 		{
 			name:     "company name with a line break",
 			input:    newDraftArgs{companyName: new("Acme\nLtd")},
-			expected: []domain.FieldError{{Field: "companyName", Code: "invalid_characters"}},
+			expected: []validation.FieldError{{Field: "companyName", Code: "invalid_characters"}},
 		},
 		{
 			name:     "company name with a tab",
 			input:    newDraftArgs{companyName: new("Acme\tLtd")},
-			expected: []domain.FieldError{{Field: "companyName", Code: "invalid_characters"}},
+			expected: []validation.FieldError{{Field: "companyName", Code: "invalid_characters"}},
 		},
 		{
 			name:     "description of 20001 runes is too long",
 			input:    newDraftArgs{description: new(strings.Repeat("ł", 20001))},
-			expected: []domain.FieldError{{Field: "description", Code: "too_long"}},
+			expected: []validation.FieldError{{Field: "description", Code: "too_long"}},
 		},
 	}
 	for _, tt := range tests {
@@ -269,7 +270,7 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 		placeTypeByCode: map[string]domain.PlaceType{"PL": "country"},
 		contractOptions: []domain.ContractOptionInput{{Type: "x"}},
 	}
-	expected := []domain.FieldError{
+	expected := []validation.FieldError{
 		{Field: "title", Code: "required"},
 		{Field: "companyName", Code: "too_long"},
 		{Field: "description", Code: "invalid_characters"},
@@ -410,12 +411,12 @@ func TestNewDraft_RejectsIncompletePay(t *testing.T) {
 	tests := []struct {
 		name     string
 		input    []domain.ContractOptionInput
-		expected []domain.FieldError
+		expected []validation.FieldError
 	}{
 		{
 			name:  "minimum only",
 			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{Min: "20000"}}},
-			expected: []domain.FieldError{
+			expected: []validation.FieldError{
 				{Field: "contractOptions[0].pay.max", Code: "required"},
 				{Field: "contractOptions[0].pay.currency", Code: "required"},
 				{Field: "contractOptions[0].pay.period", Code: "required"},
@@ -425,7 +426,7 @@ func TestNewDraft_RejectsIncompletePay(t *testing.T) {
 		{
 			name:  "pay given with nothing in it",
 			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{}}},
-			expected: []domain.FieldError{
+			expected: []validation.FieldError{
 				{Field: "contractOptions[0].pay.min", Code: "required"},
 				{Field: "contractOptions[0].pay.max", Code: "required"},
 				{Field: "contractOptions[0].pay.currency", Code: "required"},
@@ -436,14 +437,14 @@ func TestNewDraft_RejectsIncompletePay(t *testing.T) {
 		{
 			name:  "maximum missing with a supported currency",
 			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{Min: "1", Currency: "PLN", Period: "hour", Basis: "net"}}},
-			expected: []domain.FieldError{
+			expected: []validation.FieldError{
 				{Field: "contractOptions[0].pay.max", Code: "required"},
 			},
 		},
 		{
 			name:  "everything but the basis",
 			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "hour"}}},
-			expected: []domain.FieldError{
+			expected: []validation.FieldError{
 				{Field: "contractOptions[0].pay.basis", Code: "required"},
 			},
 		},
@@ -453,7 +454,7 @@ func TestNewDraft_RejectsIncompletePay(t *testing.T) {
 				{Type: "employment", Pay: newDraftPay("1", "2")},
 				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Basis: "net"}},
 			},
-			expected: []domain.FieldError{
+			expected: []validation.FieldError{
 				{Field: "contractOptions[1].pay.period", Code: "required"},
 			},
 		},
@@ -481,40 +482,40 @@ func TestNewDraft_RejectsBadAmounts(t *testing.T) {
 		name     string
 		lower    string
 		upper    string
-		expected []domain.FieldError
+		expected []validation.FieldError
 	}{
-		{name: "zero minimum", lower: "0", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
-		{name: "zero minimum with decimals", lower: "0.00", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
-		{name: "three decimals in the minimum", lower: "1.234", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
-		{name: "three decimals in the maximum", lower: "1", upper: "100.001", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
-		{name: "minimum above the ceiling", lower: "100000000.01", upper: "100000000.01", expected: []domain.FieldError{
+		{name: "zero minimum", lower: "0", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
+		{name: "zero minimum with decimals", lower: "0.00", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
+		{name: "three decimals in the minimum", lower: "1.234", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
+		{name: "three decimals in the maximum", lower: "1", upper: "100.001", expected: []validation.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
+		{name: "minimum above the ceiling", lower: "100000000.01", upper: "100000000.01", expected: []validation.FieldError{
 			{Field: "contractOptions[0].pay.min", Code: "out_of_range"},
 			{Field: "contractOptions[0].pay.max", Code: "out_of_range"},
 		}},
-		{name: "maximum above the ceiling", lower: "1", upper: "100000000.01", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
-		{name: "digits that overflow int64", lower: "99999999999999999999999999", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
-		{name: "maximum below the minimum", lower: "200", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
-		{name: "maximum one cent below the minimum", lower: "100.01", upper: "100.00", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
-		{name: "letters in the minimum", lower: "abc", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "letters in the maximum", lower: "1", upper: "abc", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "invalid_format"}}},
-		{name: "letters in both", lower: "abc", upper: "xyz", expected: []domain.FieldError{
+		{name: "maximum above the ceiling", lower: "1", upper: "100000000.01", expected: []validation.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
+		{name: "digits that overflow int64", lower: "99999999999999999999999999", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
+		{name: "maximum below the minimum", lower: "200", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
+		{name: "maximum one cent below the minimum", lower: "100.01", upper: "100.00", expected: []validation.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
+		{name: "letters in the minimum", lower: "abc", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "letters in the maximum", lower: "1", upper: "abc", expected: []validation.FieldError{{Field: "contractOptions[0].pay.max", Code: "invalid_format"}}},
+		{name: "letters in both", lower: "abc", upper: "xyz", expected: []validation.FieldError{
 			{Field: "contractOptions[0].pay.min", Code: "invalid_format"},
 			{Field: "contractOptions[0].pay.max", Code: "invalid_format"},
 		}},
-		{name: "minus sign", lower: "-5", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "plus sign", lower: "+5", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "leading space", lower: " 5", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "trailing space", lower: "5", upper: "100 ", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "invalid_format"}}},
-		{name: "space inside", lower: "1 000", upper: "2000", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "exponent", lower: "1e3", upper: "2000", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "decimal comma", lower: "1,5", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "thousands separator", lower: "1,000.50", upper: "2000", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "two dots", lower: "1.2.3", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "dot without digits after it", lower: "5.", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "dot without digits before it", lower: ".5", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "a dot alone", lower: ".", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "digit that is not ASCII", lower: "٣", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
-		{name: "NUL", lower: "1\x00", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "minus sign", lower: "-5", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "plus sign", lower: "+5", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "leading space", lower: " 5", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "trailing space", lower: "5", upper: "100 ", expected: []validation.FieldError{{Field: "contractOptions[0].pay.max", Code: "invalid_format"}}},
+		{name: "space inside", lower: "1 000", upper: "2000", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "exponent", lower: "1e3", upper: "2000", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "decimal comma", lower: "1,5", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "thousands separator", lower: "1,000.50", upper: "2000", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "two dots", lower: "1.2.3", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "dot without digits after it", lower: "5.", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "dot without digits before it", lower: ".5", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "a dot alone", lower: ".", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "digit that is not ASCII", lower: "٣", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "NUL", lower: "1\x00", upper: "100", expected: []validation.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -541,46 +542,46 @@ func TestNewDraft_RejectsBadOptions(t *testing.T) {
 	tests := []struct {
 		name     string
 		input    []domain.ContractOptionInput
-		expected []domain.FieldError
+		expected []validation.FieldError
 	}{
 		{
 			name: "more options than contract types",
 			input: []domain.ContractOptionInput{
 				{Type: "b2b"}, {Type: "employment"}, {Type: "mandate"}, {Type: "specific_task"}, {Type: "internship"}, {Type: "b2b"},
 			},
-			expected: []domain.FieldError{{Field: "contractOptions", Code: "too_long"}},
+			expected: []validation.FieldError{{Field: "contractOptions", Code: "too_long"}},
 		},
 		{
 			name:     "unknown type",
 			input:    []domain.ContractOptionInput{{Type: "freelance"}},
-			expected: []domain.FieldError{{Field: "contractOptions[0].type", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "contractOptions[0].type", Code: "unknown_value"}},
 		},
 		{
 			name:     "type in capitals",
 			input:    []domain.ContractOptionInput{{Type: "B2B"}},
-			expected: []domain.FieldError{{Field: "contractOptions[0].type", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "contractOptions[0].type", Code: "unknown_value"}},
 		},
 		{
 			name:     "missing type",
 			input:    []domain.ContractOptionInput{{Type: ""}},
-			expected: []domain.FieldError{{Field: "contractOptions[0].type", Code: "required"}},
+			expected: []validation.FieldError{{Field: "contractOptions[0].type", Code: "required"}},
 		},
 		{
 			name:     "repeated type is reported on the repeat",
 			input:    []domain.ContractOptionInput{{Type: "b2b"}, {Type: "employment"}, {Type: "b2b"}},
-			expected: []domain.FieldError{{Field: "contractOptions[2].type", Code: "duplicate"}},
+			expected: []validation.FieldError{{Field: "contractOptions[2].type", Code: "duplicate"}},
 		},
 		{
 			name:     "repeated type with different pay",
 			input:    []domain.ContractOptionInput{{Type: "employment", Pay: newDraftPay("1", "2")}, {Type: "employment"}},
-			expected: []domain.FieldError{{Field: "contractOptions[1].type", Code: "duplicate"}},
+			expected: []validation.FieldError{{Field: "contractOptions[1].type", Code: "duplicate"}},
 		},
 		{
 			name: "unknown type beside a repeated type",
 			input: []domain.ContractOptionInput{
 				{Type: "x"}, {Type: "b2b"}, {Type: "b2b"},
 			},
-			expected: []domain.FieldError{
+			expected: []validation.FieldError{
 				{Field: "contractOptions[0].type", Code: "unknown_value"},
 				{Field: "contractOptions[2].type", Code: "duplicate"},
 			},
@@ -590,42 +591,42 @@ func TestNewDraft_RejectsBadOptions(t *testing.T) {
 			input: []domain.ContractOptionInput{
 				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "JPY", Period: "month", Basis: "net"}},
 			},
-			expected: []domain.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name: "amounts are not checked without a supported currency",
 			input: []domain.ContractOptionInput{
 				{Type: "b2b", Pay: &domain.PayInput{Min: "1.5", Max: "abc", Currency: "JPY", Period: "month", Basis: "net"}},
 			},
-			expected: []domain.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name: "currency in lower case",
 			input: []domain.ContractOptionInput{
 				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "pln", Period: "month", Basis: "net"}},
 			},
-			expected: []domain.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
 		},
 		{
 			name: "unknown period",
 			input: []domain.ContractOptionInput{
 				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "decade", Basis: "net"}},
 			},
-			expected: []domain.FieldError{{Field: "contractOptions[0].pay.period", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "contractOptions[0].pay.period", Code: "unknown_value"}},
 		},
 		{
 			name: "unknown basis",
 			input: []domain.ContractOptionInput{
 				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "brutto"}},
 			},
-			expected: []domain.FieldError{{Field: "contractOptions[0].pay.basis", Code: "unknown_value"}},
+			expected: []validation.FieldError{{Field: "contractOptions[0].pay.basis", Code: "unknown_value"}},
 		},
 		{
 			name: "a bad type and bad pay are both reported",
 			input: []domain.ContractOptionInput{
 				{Type: "x", Pay: &domain.PayInput{Min: "0", Max: "2", Currency: "PLN", Period: "month", Basis: "net"}},
 			},
-			expected: []domain.FieldError{
+			expected: []validation.FieldError{
 				{Field: "contractOptions[0].type", Code: "unknown_value"},
 				{Field: "contractOptions[0].pay.min", Code: "out_of_range"},
 			},

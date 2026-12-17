@@ -5,6 +5,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 // LocationCode is the key of a place. It is text, and its format is not
@@ -75,16 +77,16 @@ func hasTooManyLocationRows(inputs []LocationInput) bool {
 
 // newLocations keeps the order given. A code missing from placeTypeByCode is
 // unknown. The rules across rows run only when every row is valid.
-func newLocations(inputs []LocationInput, placeTypeByCode map[string]PlaceType) ([]PostingLocation, []FieldError) {
+func newLocations(inputs []LocationInput, placeTypeByCode map[string]PlaceType) ([]PostingLocation, []validation.FieldError) {
 	if len(inputs) == 0 {
 		return nil, nil
 	}
 	if hasTooManyLocationRows(inputs) {
-		return nil, []FieldError{{Field: "locations", Code: CodeTooLong}}
+		return nil, []validation.FieldError{{Field: "locations", Code: validation.CodeTooLong}}
 	}
 
 	locations := make([]PostingLocation, 0, len(inputs))
-	var problems []FieldError
+	var problems []validation.FieldError
 	for i, in := range inputs {
 		location, rowProblems := newLocation(i, in, placeTypeByCode)
 		locations = append(locations, location)
@@ -100,35 +102,35 @@ func newLocations(inputs []LocationInput, placeTypeByCode map[string]PlaceType) 
 	return locations, nil
 }
 
-func newLocation(index int, in LocationInput, placeTypeByCode map[string]PlaceType) (PostingLocation, []FieldError) {
+func newLocation(index int, in LocationInput, placeTypeByCode map[string]PlaceType) (PostingLocation, []validation.FieldError) {
 	field := fmt.Sprintf("locations[%d]", index)
 	model := WorkModel(in.WorkModel)
 
-	var problems []FieldError
+	var problems []validation.FieldError
 	if code := checkPlace(in.Code, model, placeTypeByCode); code != "" {
-		problems = append(problems, FieldError{Field: field + ".code", Code: code})
+		problems = append(problems, validation.FieldError{Field: field + ".code", Code: code})
 	}
 	switch {
 	case in.WorkModel == "":
-		problems = append(problems, FieldError{Field: field + ".workModel", Code: CodeRequired})
+		problems = append(problems, validation.FieldError{Field: field + ".workModel", Code: validation.CodeRequired})
 	case !model.isSupported():
-		problems = append(problems, FieldError{Field: field + ".workModel", Code: CodeUnknownValue})
+		problems = append(problems, validation.FieldError{Field: field + ".workModel", Code: validation.CodeUnknownValue})
 	}
 
-	street, streetProblems := optionalText(field+".streetAddress", in.StreetAddress, maxStreetAddressRunes, false)
+	street, streetProblems := validation.OptionalText(field+".streetAddress", in.StreetAddress, maxStreetAddressRunes, false)
 	problems = append(problems, streetProblems...)
 	if street != "" && model == WorkModelRemote {
-		problems = append(problems, FieldError{Field: field + ".streetAddress", Code: CodeNotAllowed})
+		problems = append(problems, validation.FieldError{Field: field + ".streetAddress", Code: validation.CodeNotAllowed})
 	}
 
 	var attendance HybridAttendance
 	switch {
 	case model == WorkModelHybrid:
-		var attendanceProblems []FieldError
+		var attendanceProblems []validation.FieldError
 		attendance, attendanceProblems = newHybridAttendance(in.HybridAttendance, field+".hybridAttendance")
 		problems = append(problems, attendanceProblems...)
 	case model.isSupported() && in.HybridAttendance != nil:
-		problems = append(problems, FieldError{Field: field + ".hybridAttendance", Code: CodeNotAllowed})
+		problems = append(problems, validation.FieldError{Field: field + ".hybridAttendance", Code: validation.CodeNotAllowed})
 	}
 	if len(problems) > 0 {
 		return PostingLocation{}, problems
@@ -147,11 +149,11 @@ func newLocation(index int, in LocationInput, placeTypeByCode map[string]PlaceTy
 func checkLocationCode(code string) string {
 	switch {
 	case code == "":
-		return CodeRequired
+		return validation.CodeRequired
 	case utf8.RuneCountInString(code) > maxLocationCodeRunes:
-		return CodeTooLong
+		return validation.CodeTooLong
 	case !utf8.ValidString(code) || strings.ContainsFunc(code, unicode.IsControl):
-		return CodeInvalidCharacters
+		return validation.CodeInvalidCharacters
 	default:
 		return ""
 	}
@@ -167,15 +169,15 @@ func checkPlace(code string, model WorkModel, placeTypeByCode map[string]PlaceTy
 	place, ok := placeTypeByCode[code]
 	switch {
 	case !ok:
-		return CodeUnknownValue
+		return validation.CodeUnknownValue
 	case !model.isSupported():
 		return ""
 	case model == WorkModelRemote:
 		if place != PlaceTypeCountry && place != PlaceTypeGroup {
-			return CodeNotAllowed
+			return validation.CodeNotAllowed
 		}
 	case place != PlaceTypeCity:
-		return CodeNotAllowed
+		return validation.CodeNotAllowed
 	}
 
 	return ""
@@ -194,7 +196,7 @@ type locationSiteKey struct {
 
 // checkLocationSet applies the rules that need several rows. A site is a city
 // with a street, so an office and hybrid work at one address are one site.
-func checkLocationSet(locations []PostingLocation) []FieldError {
+func checkLocationSet(locations []PostingLocation) []validation.FieldError {
 	remote := 0
 	for _, location := range locations {
 		if location.WorkModel == WorkModelRemote {
@@ -202,31 +204,31 @@ func checkLocationSet(locations []PostingLocation) []FieldError {
 		}
 	}
 
-	var problems []FieldError
+	var problems []validation.FieldError
 	options := make(map[locationOptionKey]bool, len(locations))
 	sites := make(map[locationSiteKey]bool)
 	for i, location := range locations {
 		field := fmt.Sprintf("locations[%d]", i)
 		option := locationOptionKey{location.Code, location.WorkModel, location.StreetAddress}
 		if options[option] {
-			problems = append(problems, FieldError{Field: field, Code: CodeDuplicate})
+			problems = append(problems, validation.FieldError{Field: field, Code: validation.CodeDuplicate})
 		}
 		options[option] = true
 
 		switch location.WorkModel {
 		case WorkModelRemote:
 			if location.Code == worldLocationCode && remote > 1 {
-				problems = append(problems, FieldError{Field: field + ".code", Code: CodeNotAllowed})
+				problems = append(problems, validation.FieldError{Field: field + ".code", Code: validation.CodeNotAllowed})
 			}
 		default:
 			sites[locationSiteKey{location.Code, location.StreetAddress}] = true
 			if location.WorkModel == WorkModelOfficeAccess && remote == 0 {
-				problems = append(problems, FieldError{Field: field + ".workModel", Code: CodeNotAllowed})
+				problems = append(problems, validation.FieldError{Field: field + ".workModel", Code: validation.CodeNotAllowed})
 			}
 		}
 	}
 	if len(sites) > maxLocationSites || remote > maxRemoteLocations {
-		problems = append([]FieldError{{Field: "locations", Code: CodeTooLong}}, problems...)
+		problems = append([]validation.FieldError{{Field: "locations", Code: validation.CodeTooLong}}, problems...)
 	}
 
 	return problems

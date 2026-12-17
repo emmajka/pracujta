@@ -1,6 +1,10 @@
 package domain
 
-import "slices"
+import (
+	"slices"
+
+	"pracujta/internal/jobs/internal/domain/validation"
+)
 
 type Seniority string
 
@@ -25,14 +29,14 @@ func (s Seniority) isSupported() bool {
 }
 
 // newSeniority treats nil as absent. A pointer to "" is an unknown value.
-func newSeniority(s *string) (Seniority, []FieldError) {
+func newSeniority(s *string) (Seniority, []validation.FieldError) {
 	if s == nil {
 		return "", nil
 	}
 
 	seniority := Seniority(*s)
 	if !seniority.isSupported() {
-		return "", []FieldError{{Field: "seniority", Code: CodeUnknownValue}}
+		return "", []validation.FieldError{{Field: "seniority", Code: validation.CodeUnknownValue}}
 	}
 
 	return seniority, nil

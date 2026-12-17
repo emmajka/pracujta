@@ -87,6 +87,7 @@ linters:
             - "!$test"
           allow:
             - $gostd
+            - pracujta/internal/jobs/internal/domain/
         layer-port:
           list-mode: strict
           files:

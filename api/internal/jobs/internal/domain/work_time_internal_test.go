@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 func TestNewWorkTime(t *testing.T) {
@@ -60,7 +62,7 @@ func TestNewWorkTime_Rejects(t *testing.T) {
 			t.Parallel()
 
 			// Given
-			expected := []FieldError{{Field: "workTime", Code: "unknown_value"}}
+			expected := []validation.FieldError{{Field: "workTime", Code: "unknown_value"}}
 
 			// When
 			actual, problems := newWorkTime(&tt.in)

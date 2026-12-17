@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 func TestValidationError_FormatsFieldsInMessage(t *testing.T) {
@@ -13,17 +14,17 @@ func TestValidationError_FormatsFieldsInMessage(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		fields   []domain.FieldError
+		fields   []validation.FieldError
 		expected string
 	}{
 		{
 			name:     "one field",
-			fields:   []domain.FieldError{{Field: "title", Code: "required"}},
+			fields:   []validation.FieldError{{Field: "title", Code: "required"}},
 			expected: "validation failed: title required",
 		},
 		{
 			name:     "several fields are joined",
-			fields:   []domain.FieldError{{Field: "title", Code: "required"}, {Field: "pay", Code: "too_long"}},
+			fields:   []validation.FieldError{{Field: "title", Code: "required"}, {Field: "pay", Code: "too_long"}},
 			expected: "validation failed: title required, pay too_long",
 		},
 	}

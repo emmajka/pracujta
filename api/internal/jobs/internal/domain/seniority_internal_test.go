@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 func TestNewSeniority(t *testing.T) {
@@ -59,7 +61,7 @@ func TestNewSeniority_Rejects(t *testing.T) {
 			t.Parallel()
 
 			// Given
-			expected := []FieldError{{Field: "seniority", Code: "unknown_value"}}
+			expected := []validation.FieldError{{Field: "seniority", Code: "unknown_value"}}
 
 			// When
 			actual, problems := newSeniority(&tt.in)

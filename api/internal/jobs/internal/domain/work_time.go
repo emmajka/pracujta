@@ -1,6 +1,10 @@
 package domain
 
-import "slices"
+import (
+	"slices"
+
+	"pracujta/internal/jobs/internal/domain/validation"
+)
 
 // WorkTime is how many hours the position takes. It says nothing about the
 // contract type.
@@ -20,14 +24,14 @@ func (w WorkTime) isSupported() bool {
 }
 
 // newWorkTime treats nil as absent. A pointer to "" is an unknown value.
-func newWorkTime(s *string) (WorkTime, []FieldError) {
+func newWorkTime(s *string) (WorkTime, []validation.FieldError) {
 	if s == nil {
 		return "", nil
 	}
 
 	workTime := WorkTime(*s)
 	if !workTime.isSupported() {
-		return "", []FieldError{{Field: "workTime", Code: CodeUnknownValue}}
+		return "", []validation.FieldError{{Field: "workTime", Code: validation.CodeUnknownValue}}
 	}
 
 	return workTime, nil

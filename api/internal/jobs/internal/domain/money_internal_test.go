@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	"pracujta/internal/jobs/internal/domain/validation"
 )
 
 func TestParseMinorUnits(t *testing.T) {
@@ -114,7 +116,7 @@ func FuzzParseMinorUnits(f *testing.F) {
 		actual, problem := parseMinorUnits(text, decimals)
 
 		if problem != "" {
-			if actual != 0 || (problem != CodeInvalidFormat && problem != CodeOutOfRange) {
+			if actual != 0 || (problem != validation.CodeInvalidFormat && problem != validation.CodeOutOfRange) {
 				t.Fatalf("refusing %q at %d gave %d and %q", text, decimals, actual, problem)
 			}
 
