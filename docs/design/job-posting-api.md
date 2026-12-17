@@ -1,6 +1,6 @@
 # Job posting API
 
-- Status: not built
+- Status: in progress
 - Scope: api
 - Date: 2026-12-12
 

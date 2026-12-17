@@ -88,8 +88,8 @@ their folder does not say it.
   and groups), the codes, where the data comes from, and what the database
   and the domain each check. In progress.
 - `design/job-posting-api.md`: the endpoints of a posting from create to
-  submit, why submit is a POST, and where validation and atomicity apply. Not
-  built, proposals only.
+  submit, why submit is a POST, and where validation and atomicity apply. In
+  progress, only create is built.
 - `design/idempotency.md`: tested design for idempotent job creation. Not
   built yet.
 - `design/transactions.md`: database transactions. Built.
