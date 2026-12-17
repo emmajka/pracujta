@@ -55,10 +55,10 @@ func (r *JobPostingLocationRepo) Create(
 			"position":        position,
 			"location_code":   string(location.Code),
 			"work_model":      string(location.WorkModel),
-			"street_address":  nullIfZero(location.StreetAddress),
-			"hybrid_min_days": nullIfZero(attendance.MinDays),
-			"hybrid_max_days": nullIfZero(attendance.MaxDays),
-			"hybrid_period":   nullIfZero(string(attendance.Period)),
+			"street_address":  pg.NullIfZero(location.StreetAddress),
+			"hybrid_min_days": pg.NullIfZero(attendance.MinDays),
+			"hybrid_max_days": pg.NullIfZero(attendance.MaxDays),
+			"hybrid_period":   pg.NullIfZero(string(attendance.Period)),
 		})
 		if err != nil {
 			return fmt.Errorf("execute: %w", pg.WrapError(err))

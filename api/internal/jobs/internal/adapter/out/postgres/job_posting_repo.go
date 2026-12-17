@@ -57,12 +57,12 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 		"public_id":    string(posting.PublicID),
 		"title":        posting.Title,
 		"status":       string(posting.Status),
-		"company_name": nullIfZero(posting.CompanyName),
-		"description":  nullIfZero(posting.Description),
-		"apply_type":   nullIfZero(string(posting.Apply.Kind)),
-		"apply_value":  nullIfZero(posting.Apply.Value),
-		"work_time":    nullIfZero(string(posting.WorkTime)),
-		"seniority":    nullIfZero(string(posting.Seniority)),
+		"company_name": pg.NullIfZero(posting.CompanyName),
+		"description":  pg.NullIfZero(posting.Description),
+		"apply_type":   pg.NullIfZero(string(posting.Apply.Kind)),
+		"apply_value":  pg.NullIfZero(posting.Apply.Value),
+		"work_time":    pg.NullIfZero(string(posting.WorkTime)),
+		"seniority":    pg.NullIfZero(string(posting.Seniority)),
 	})
 	// Only a broken public ID constraint means a retry with a new ID can work.
 	// Any other violation, such as a duplicate id, stays a plain error. A row
