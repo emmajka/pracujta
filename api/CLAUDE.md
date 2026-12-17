@@ -32,7 +32,8 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   `domain/validation` holds the field errors, their codes and the text check
   that every group shares. `domain/pay` holds the amounts, currencies and
   periods of a contract option's pay. `domain/location` holds the places,
-  work models, hybrid attendance and locations of a posting.
+  work models, hybrid attendance and locations of a posting. `domain/skill`
+  holds the skill codes of a posting.
 - A port needed by several use cases is defined once. Do not add a port
   before it is needed.
 - Errors live in `domain` by default, and adapters translate them. Return

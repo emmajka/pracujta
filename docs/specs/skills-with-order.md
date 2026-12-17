@@ -19,14 +19,16 @@ usual validation errors. Create still needs only a title.
 
 ## Done when
 Step 1, the domain (`domain/skill`):
-- [ ] `TestNew_KeepsOrder`: given `go`, `java`, when checked, then they pass
+- [x] `TestNew_KeepsOrder`: given `go`, `java`, when checked, then they pass
   in that order. An empty list passes.
-- [ ] `TestNew_RejectsBadCode`: given `` then `required`, `Java` or `c++` then
+- [x] `TestNew_RejectsBadCode`: given `` then `required`, `Java` or `c++` then
   `invalid_format`, 65 characters then `too_long`, each at `skills[0]`.
-- [ ] `TestNew_RejectsTooMany`: given 21 codes, then `too_long` at `skills`.
-- [ ] `TestNew_RejectsDuplicate`: given `go`, `go`, then `duplicate` at item 1.
-- [ ] `TestNew_RejectsUnknown`: given a code outside the known set, then
+- [x] `TestNew_RejectsTooMany`: given 21 codes, then `too_long` at `skills`.
+- [x] `TestNew_RejectsDuplicate`: given `go`, `go`, then `duplicate` at item 1.
+- [x] `TestNew_RejectsUnknown`: given a code outside the known set, then
   `unknown_value` at its `skills[i]`.
+- [x] `TestCodes`: given repeats and malformed codes, when listed, then each
+  good code comes once, in order. Over 20 gives none.
 Step 2, the migrations and repos (integration):
 - [ ] `TestSkillRepo_GetExistingCodes`: given row `java`, when asking `java`
   and `nope`, then only `java` returns.
@@ -48,13 +50,11 @@ One commit each: 1. the domain rules. 2. Migrations `00005` (skills), `00006`
 (posting skills) and both repos. 3. The use case, request field and docs.
 
 ## Notes
-- Pattern: locations (`domain/location`, `port/out/location_repo.go`,
-  migrations `00002`, `00003`, and the use case's place lookup).
-- Owner, 2026-12-17: the table holds the code only. A code is a lowercase
-  slug (letters, digits, single dashes, at most 64), such as `dotnet`;
-  casing such as `.NET` belongs to the names of entry 64. The limit is 20, a
-  constant like `maxRemoteLocations`. A repeat is refused. No versions.
+- Pattern: locations (`domain/location`, its port, migrations `00002`, `00003`).
+- Owner, 2026-12-17: the table holds the code only, a lowercase slug (digits,
+  single dashes, at most 64) such as `dotnet`. Casing like `.NET` is a name
+  (entry 64). The limit 20 is a constant. A repeat is refused.
 - Frontend: `skills` is an array of up to 20 codes. The response shows codes
   only, with no names until entry 64 and no list until entry 58.
-- Docs at closing: the limit becomes 20, add skills to the design's "Checked
-  by the domain", and update entry 47 and its request fields list.
+- Docs at closing: add skills to the design's "Checked by the domain", and
+  update entry 47 and its request fields list.
