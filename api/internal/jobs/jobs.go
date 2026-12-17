@@ -19,11 +19,13 @@ type Handlers struct {
 func NewHandlers(db *pg.DB, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDGenerator) Handlers {
 	jobPostingRepo := postgres.NewJobPostingRepo(db)
 	jobPostingLocationRepo := postgres.NewJobPostingLocationRepo(db)
+	jobPostingContractOptionRepo := postgres.NewJobPostingContractOptionRepo(db)
 	locationRepo := postgres.NewLocationRepo(db)
 	createJobPosting := usecase.NewCreateJobPosting(
 		db,
 		jobPostingRepo,
 		jobPostingLocationRepo,
+		jobPostingContractOptionRepo,
 		locationRepo,
 		uuidGen,
 		publicIDGen,

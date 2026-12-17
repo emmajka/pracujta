@@ -81,13 +81,14 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 }
 
 type createJobPostingRequest struct {
-	Title       string            `json:"title"`
-	CompanyName *string           `json:"companyName"`
-	Description *string           `json:"description"`
-	Apply       *applyRequest     `json:"apply"`
-	WorkTime    *string           `json:"workTime"`
-	Seniority   *string           `json:"seniority"`
-	Locations   []locationRequest `json:"locations"`
+	Title           string                  `json:"title"`
+	CompanyName     *string                 `json:"companyName"`
+	Description     *string                 `json:"description"`
+	Apply           *applyRequest           `json:"apply"`
+	WorkTime        *string                 `json:"workTime"`
+	Seniority       *string                 `json:"seniority"`
+	Locations       []locationRequest       `json:"locations"`
+	ContractOptions []contractOptionRequest `json:"contractOptions"`
 }
 
 type applyRequest struct {
@@ -108,6 +109,19 @@ type hybridAttendanceRequest struct {
 	Period  string `json:"period"`
 }
 
+type contractOptionRequest struct {
+	Type string      `json:"type"`
+	Pay  *payRequest `json:"pay"`
+}
+
+type payRequest struct {
+	Min      string `json:"min"`
+	Max      string `json:"max"`
+	Currency string `json:"currency"`
+	Period   string `json:"period"`
+	Basis    string `json:"basis"`
+}
+
 func (req createJobPostingRequest) command() in.CreateJobPostingCommand {
 	cmd := in.CreateJobPostingCommand{
 		Title:       req.Title,
@@ -121,6 +135,9 @@ func (req createJobPostingRequest) command() in.CreateJobPostingCommand {
 	}
 	for _, location := range req.Locations {
 		cmd.Locations = append(cmd.Locations, location.input())
+	}
+	for _, option := range req.ContractOptions {
+		cmd.ContractOptions = append(cmd.ContractOptions, option.input())
 	}
 
 	return cmd
@@ -137,6 +154,21 @@ func (req locationRequest) input() domain.LocationInput {
 			MinDays: attendance.MinDays,
 			MaxDays: attendance.MaxDays,
 			Period:  attendance.Period,
+		}
+	}
+
+	return input
+}
+
+func (req contractOptionRequest) input() domain.ContractOptionInput {
+	input := domain.ContractOptionInput{Type: req.Type}
+	if pay := req.Pay; pay != nil {
+		input.Pay = &domain.PayInput{
+			Min:      pay.Min,
+			Max:      pay.Max,
+			Currency: pay.Currency,
+			Period:   pay.Period,
+			Basis:    pay.Basis,
 		}
 	}
 

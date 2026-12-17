@@ -7,11 +7,11 @@
 Which fields a job posting has, and how they reach Google. Part of the epic
 `../epics/job-posting-lifecycle.md`. The domain checks some of these fields
 (see "Checked by the domain"), but the API stores only the title, company
-name, description, how to apply, work time, seniority and locations. Each item
-is marked `owner` (decided or agreed by the owner, on 2026-12-11 unless another
-date is given), `proposed` (a recommendation, not confirmed) or `open`. The
-search service reads these fields (`search-service-contract.md`), so a change
-here is a change there.
+name, description, how to apply, work time, seniority, locations and contract
+options with pay. Each item is marked `owner` (decided or agreed by the owner,
+on 2026-12-11 unless another date is given), `proposed` (a recommendation,
+not confirmed) or `open`. The search service reads these fields
+(`search-service-contract.md`), so a change here is a change there.
 
 ## Basis
 - Rule (owner): the structured fields are limited to what the search result
@@ -31,7 +31,7 @@ here is a change there.
 | Hybrid attendance | Per hybrid site: a number of office days, or a range such as 1 to 2, and a period, week or month, or "to be agreed". The form makes the employer pick one of them. The API cannot tell a chosen "to be agreed" from a blank, so it accepts a hybrid site without days at submit. Both ends of a range stay within 1 to 4 days a week or 1 to 16 a month, and the maximum is above the minimum. Search normalizes to a weekly equivalent, so 2 per month is half a day a week. "To be agreed" is shown but not searchable. Empty days mean "to be agreed", with no separate type. (owner: the idea. owner, 2026-12-14: per city, ranges and no type. proposed: the rest) |
 | Remote areas | Where the applicant may live while working remotely: countries, groups such as the EU or Europe, proposed ones such as EMEA (with no member list yet), or worldwide, the group of all countries, which stands alone. Up to 50 entries. A group is kept as picked, so the page says "EU", and is expanded to countries when sent to search and Google. There are no exclusions: the form can start from a group's countries and let the employer untick some. (owner: the idea. owner, 2026-12-14: groups kept as picked, no exclusions, the limit of 50. proposed: the rest) |
 | Contract options | One or more, and at least one is required at submit. Each has a contract type and its own pay, so a candidate sees every pay on the card. A draft may have none. A posting has at most one option per contract type, so the number of types limits the count. The options keep the order the employer gives, kept in a position so a later screen can reorder them. (owner. owner, 2026-12-17: one per type, order kept and changeable, no limit besides the types) |
-| Pay | Optional for each contract option, and whole when given: a minimum, a maximum, a currency, a period (hour, day, week, month or year) and a basis (gross or net). No pay means undisclosed. The maximum is required and not below the minimum, so equal values mean an exact amount and the page shows "exact amount". The minimum is above zero, with two decimals at most, and both are below a ceiling. There is no ratio between them for now. The form may default the basis from the contract type (gross for UoP, net for B2B) and asks for it for the other types. Polish law lets the employer give an amount or a range, and the duty is the employer's, not the ad's (`../research/pay-transparency.md`). (owner, 2026-12-17: optional, all or nothing, the maximum required, equal values exact, no ratio. proposed: the ceiling and the form default) |
+| Pay | Optional for each contract option, and whole when given: a minimum, a maximum, a currency, a period (hour, day, week, month or year) and a basis (gross or net). No pay means undisclosed. The maximum is required and not below the minimum, so equal values mean an exact amount and the page shows "exact amount". The minimum is above zero, with two decimals at most, and both are below a ceiling. There is no ratio between them for now. The form may default the basis from the contract type (gross for employment, net for B2B) and asks for it for the other types. Polish law lets the employer give an amount or a range, and the duty is the employer's, not the ad's (`../research/pay-transparency.md`). (owner, 2026-12-17: optional, all or nothing, the maximum required, equal values exact, no ratio. proposed: the ceiling and the form default) |
 | Seniority | Exactly one of six levels, required at submit: intern, junior, mid, senior, lead or manager. Lead and manager are separate levels. A posting is for one role at one level, and an employer who hires at several levels posts separately. This keeps search and filters clear and stops merged "junior to principal" postings that would reduce the number of postings. justjoin.it also stores one level per offer, and pracuj.pl allows several (`../research/market.md`). (owner. owner, 2026-12-16: six levels, with lead and manager apart) |
 | Work time | One of full time or part time, required at submit. The form pre-selects full time. A posting has one, because pay is set per contract option, so with both, a monthly figure would not say which it is for. An employer who offers both posts twice. Allowing both would suit hourly rates, and Google's markup allows it. (owner, 2026-12-14: one value. proposed: the rest) |
 | Skills | At least one is required at submit, up to 10, picked from a normalized list, so that "golang" and "go" are one tag. They keep the order the employer gave. (owner: the order idea. proposed: the limit of 10, the minimum of one and the list) |
@@ -44,8 +44,8 @@ rejects a posting without a complete description.
 
 ## Checked by the domain
 `domain.NewDraft` applies these rules. The API passes the title, company name,
-description, how to apply, work time, seniority and locations to it. For
-locations it also takes the type of each place code.
+description, how to apply, work time, seniority, locations and contract
+options to it. For locations it also takes the type of each place code.
 
 | Field | Rule |
 |-------|------|
@@ -56,6 +56,7 @@ locations it also takes the type of each place code.
 | Work time | `full_time` or `part_time`. |
 | Seniority | `intern`, `junior`, `mid`, `senior`, `lead` or `manager`. |
 | Locations | At most 80 rows, of which at most 10 sites (a city and a street) and 50 remote rows. A row has a code (at most 32 characters, no control characters), a work model (`office`, `hybrid`, `remote` or `office_access`), an optional street of at most 200 characters on one line, and for `hybrid` an optional attendance: minimum days, optional maximum days above it, and `week` or `month`, within 1 to 4 days a week or 1 to 16 a month. No attendance means "to be agreed". A city is needed for office, hybrid and office access, and a country or a group for remote. Refused: a repeated row, the world with another remote row, and office access without a remote row. Details: `locations.md`. |
+| Contract options | At most 5, one per type, in the order sent. A type is `b2b`, `employment`, `mandate`, `specific_task` or `internship`. Pay is optional, and when given it needs a min, a max, a currency (`PLN`, `EUR`, `USD`, `GBP` or `CHF`), a period (`hour`, `day`, `week`, `month` or `year`) and a basis (`gross` or `net`). Amounts are plain decimals with at most two places, above 0 and up to 100,000,000.00 (a guess), and the max is not below the min. The domain holds them as `int64` minor units. |
 
 A host name has at least two labels made of letters, digits and hyphens. No
 label starts or ends with a hyphen, and the last one has a letter. So IP
@@ -68,6 +69,10 @@ For the frontend:
 - Errors on locations name the row, such as `locations[0].code` and
   `locations[0].hybridAttendance.minDays`. A list that is too long gets one
   `locations` error.
+- Contract options are sent as `contractOptions`. Amounts are decimal strings,
+  never JSON numbers, which get a 400. Errors name the option and the field,
+  such as `contractOptions[0].type` and `contractOptions[0].pay.max`. A list
+  over 5 gets one `contractOptions` error.
 - A `mailto:` link must percent-encode the address, because `?`, `&` and `%`
   mean something else there
   (https://www.rfc-editor.org/rfc/rfc6068, read on 2026-12-14).
@@ -112,7 +117,7 @@ per domain or country, or carry extra data such as a Google mapping.
   Adding one to a table set is data.
 - Labels for the mandate and specific-task contract types need a human
   review. justjoin.it uses "Mandate contract" and "Specific-task contract".
-- Contract types (owner): B2B, permanent (UoP), mandate contract,
+- Contract types (owner): B2B, employment (permanent), mandate contract,
   specific-task contract and internship.
 - The API and the URL carry codes such as `full_time`, never labels
   (proposed). Labels of code sets come from per-language catalog files, with
@@ -250,7 +255,7 @@ in the markup to be visible on the page (`../research/seo.md`).
 | Locations | one `jobLocation` entry per office or hybrid site, with `addressCountry` from the city's country code, which Google requires. No way to express hybrid work or office days was found, so only the page text carries them. |
 | Remote | Any posting with a remote area carries `jobLocationType` `TELECOMMUTE`, with `applicantLocationRequirements` as a list of countries, groups expanded, and keeps its `jobLocation` entries when it also has cities. Google's examples allow both. Hybrid alone and office alone never carry it. The description must also say that the job can be 100% remote and where applicants may live. Worldwide has no documented form (open question 7). |
 | Pay | `baseSalary`, one per posting, taken from the first contract option shown on the page. The conversion to `HOUR`, `DAY`, `WEEK`, `MONTH` or `YEAR` is open. A computed figure never goes into the markup, because Google asks for the employer's actual figure. |
-| Contract type and work time | `employmentType`, several values allowed. Work time gives `FULL_TIME` or `PART_TIME`. The contract type adds its own value: B2B is `CONTRACTOR`, an internship is `INTERN`, and UoP adds nothing. Mandate and specific-task contracts map to `CONTRACTOR`, not verified. |
+| Contract type and work time | `employmentType`, several values allowed. Work time gives `FULL_TIME` or `PART_TIME`. The contract type adds its own value: B2B is `CONTRACTOR`, an internship is `INTERN`, and employment adds nothing. Mandate and specific-task contracts map to `CONTRACTOR`, not verified. |
 | Description | `description`, as paragraphs |
 | `published_at`, `expires_at` | `datePosted`, `validThrough` |
 
@@ -264,7 +269,7 @@ in the markup to be visible on the page (`../research/seo.md`).
   An unknown code is the error `unknown_value`. For places, the use case passes
   the types of the codes to the domain, which does the check.
 - In validation errors, a field inside a list is written like
-  `contract_options[0].pay.min`.
+  `contractOptions[0].pay.min`.
 - The new columns are nullable, because a draft may be incomplete and the old
   app version must keep working during a rollout (`api/CLAUDE.md`).
 - Apply is stored as two columns. No CHECK ties them together; the domain

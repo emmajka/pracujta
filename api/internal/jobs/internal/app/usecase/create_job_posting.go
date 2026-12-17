@@ -16,29 +16,32 @@ var _ in.CreateJobPostingUseCase = (*CreateJobPosting)(nil)
 const maxPublicIDAttempts = 5
 
 type CreateJobPosting struct {
-	txProvider             out.TxProvider
-	jobPostingRepo         out.JobPostingRepo
-	jobPostingLocationRepo out.JobPostingLocationRepo
-	locationRepo           out.LocationRepo
-	uuidGen                out.UUIDGenerator
-	publicIDGen            out.PublicIDGenerator
+	txProvider                   out.TxProvider
+	jobPostingRepo               out.JobPostingRepo
+	jobPostingLocationRepo       out.JobPostingLocationRepo
+	jobPostingContractOptionRepo out.JobPostingContractOptionRepo
+	locationRepo                 out.LocationRepo
+	uuidGen                      out.UUIDGenerator
+	publicIDGen                  out.PublicIDGenerator
 }
 
 func NewCreateJobPosting(
 	txProvider out.TxProvider,
 	jobPostingRepo out.JobPostingRepo,
 	jobPostingLocationRepo out.JobPostingLocationRepo,
+	jobPostingContractOptionRepo out.JobPostingContractOptionRepo,
 	locationRepo out.LocationRepo,
 	uuidGen out.UUIDGenerator,
 	publicIDGen out.PublicIDGenerator,
 ) *CreateJobPosting {
 	return &CreateJobPosting{
-		txProvider:             txProvider,
-		jobPostingRepo:         jobPostingRepo,
-		jobPostingLocationRepo: jobPostingLocationRepo,
-		locationRepo:           locationRepo,
-		uuidGen:                uuidGen,
-		publicIDGen:            publicIDGen,
+		txProvider:                   txProvider,
+		jobPostingRepo:               jobPostingRepo,
+		jobPostingLocationRepo:       jobPostingLocationRepo,
+		jobPostingContractOptionRepo: jobPostingContractOptionRepo,
+		locationRepo:                 locationRepo,
+		uuidGen:                      uuidGen,
+		publicIDGen:                  publicIDGen,
 	}
 }
 
@@ -95,6 +98,9 @@ func (u *CreateJobPosting) saveDraft(ctx context.Context, draft *domain.JobPosti
 	if err := u.jobPostingLocationRepo.Create(ctx, draft.ID, draft.Locations); err != nil {
 		return fmt.Errorf("create job posting locations: %w", err)
 	}
+	if err := u.jobPostingContractOptionRepo.Create(ctx, draft.ID, draft.ContractOptions); err != nil {
+		return fmt.Errorf("create job posting contract options: %w", err)
+	}
 
 	return nil
 }
@@ -122,7 +128,7 @@ func (u *CreateJobPosting) newDraft(
 		cmd.Seniority,
 		cmd.Locations,
 		placeTypeByCode,
-		nil,
+		cmd.ContractOptions,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("new job posting draft: %w", err)

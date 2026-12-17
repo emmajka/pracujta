@@ -5,9 +5,9 @@
 
 Per 0010. The code is `api/internal/platform/pg/db.go`, and the port is
 `out.TxProvider` in the jobs module. The create use case calls `InTx`, with
-or without locations (owner), so a posting and its location rows are saved
-together. It was built once, removed on 2026-12-09 (per 0008) and brought
-back on 2026-12-14.
+or without locations or contract options (owner), so a posting, its location
+rows and its contract option rows are saved together. It was built once,
+removed on 2026-12-09 (per 0008) and brought back on 2026-12-14.
 
 Use it when a use case needs several writes to succeed or fail together. A
 likely next case is idempotency (`idempotency.md`), where the key claim and

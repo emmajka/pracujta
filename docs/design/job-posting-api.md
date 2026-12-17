@@ -7,8 +7,9 @@
 How a posting moves through the HTTP API: create, edit, submit and the later
 transitions. Part of the epic `../epics/job-posting-lifecycle.md`. Only create
 exists, and it stores a title, company name, description, how to apply,
-work time, seniority and locations. Each item is marked `owner` (decided by the
-owner), `proposed` (a recommendation, not confirmed) or `open`.
+work time, seniority, locations and contract options with pay. Each item is
+marked `owner` (decided by the owner), `proposed` (a recommendation, not
+confirmed) or `open`.
 
 ## Endpoints
 All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
@@ -26,8 +27,8 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
   reported at submit, not at create (epic requirement 1,
   `job-posting-fields.md`). (owner)
 - The create request takes `title`, `companyName`, `description`, `apply`
-  (`type`, `value`), `workTime`, `seniority` and `locations`
-  (`job-posting-fields.md`).
+  (`type`, `value`), `workTime`, `seniority`, `locations` and
+  `contractOptions` (`job-posting-fields.md`).
   The names match the field paths in validation errors, such as `apply.type`.
   (owner)
 - The response carries `submitIssues`: the list of `{field, code}` that a
@@ -83,16 +84,16 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
   checks in JavaScript, for convenience only. The server's `submitIssues` and
   its 422 win. Nothing is shared between the two sides.
 - Errors are `{field, code}`. A field inside a list is written like
-  `contract_options[0].pay.min`.
+  `contractOptions[0].pay.min`.
 - A change to a job posting validation rule or limit names the frontend
   impact in the report (`api/CLAUDE.md`).
 
 ## Where atomicity is needed
 - Not between save and submit. They are two calls, the ID comes from the
   first, and a refused submit is no reason to undo the save.
-- Inside create: the posting and its location rows commit together. Contract
-  options and skills must join them when they exist, or a posting could exist
-  without its pay.
+- Inside create: the posting, its location rows and its contract option rows
+  commit together, so a posting never exists without its pay. Skills must join
+  them when they exist.
 - Inside submit: the status change and its log row commit together
   (`job-posting-storage.md`, `transactions.md`).
 - Concurrent edits are handled by the `rev` check, and retries by the

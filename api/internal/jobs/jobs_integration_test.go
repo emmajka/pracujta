@@ -251,3 +251,69 @@ func TestHandlers_CreateJobPosting_StoresNothingWhenALocationFails(t *testing.T)
 		"SELECT count(*) FROM jobs.job_posting_locations").Scan(&count))
 	assert.Zero(t, count)
 }
+
+func TestHandlers_CreateJobPosting_Returns201AndStoresContractOptions(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","contractOptions":[`+
+		`{"type":"employment","pay":{"min":"20000.50","max":"25000","currency":"PLN","period":"month","basis":"gross"}},`+
+		`{"type":"b2b"}]}`)
+	recorder := httptest.NewRecorder()
+	type row struct {
+		Position     int
+		ContractType string
+		PayMin       *int64
+		PayMax       *int64
+		PayCurrency  *string
+		PayPeriod    *string
+		PayBasis     *string
+	}
+	expected := []row{
+		{0, "employment", new(int64(2000050)), new(int64(2500000)), new("PLN"), new("month"), new("gross")},
+		{1, "b2b", nil, nil, nil, nil, nil},
+	}
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	require.Equal(t, 201, recorder.Code)
+	rows, err := ts.pool.Query(t.Context(), `SELECT position, contract_type,
+		pay_min, pay_max, pay_currency, pay_period, pay_basis
+		FROM jobs.job_posting_contract_options ORDER BY position`)
+	require.NoError(t, err)
+	actual, err := pgx.CollectRows(rows, pgx.RowToStructByPos[row])
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestHandlers_CreateJobPosting_StoresNothingWhenAnOptionFails(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.locations (code, type) VALUES ('PL', 'country')")
+	require.NoError(t, err)
+	// Only a constraint added here can fail a row that the domain accepts.
+	_, err = ts.pool.Exec(t.Context(), "ALTER TABLE jobs.job_posting_contract_options "+
+		"ADD CONSTRAINT refuse_second_row CHECK (position < 1)")
+	require.NoError(t, err)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer",`+
+		`"locations":[{"code":"PL","workModel":"remote"}],`+
+		`"contractOptions":[{"type":"b2b"},{"type":"employment"}]}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 500, recorder.Code)
+	assert.Zero(t, jobsCount(t, ts.pool))
+	for _, table := range []string{"jobs.job_posting_locations", "jobs.job_posting_contract_options"} {
+		var count int
+		require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT count(*) FROM "+table).Scan(&count))
+		assert.Zero(t, count, table)
+	}
+}

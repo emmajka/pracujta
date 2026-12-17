@@ -268,6 +268,84 @@ func TestHandler_CreateJobPosting_MapsLocationsToCommand(t *testing.T) {
 	}
 }
 
+func TestHandler_CreateJobPosting_MapsContractOptionsToCommand(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		body     string
+		expected in.CreateJobPostingCommand
+	}{
+		{
+			name: "every field, in order",
+			body: `{"title":"Go developer","contractOptions":[` +
+				`{"type":"b2b","pay":{"min":"20000.50","max":"25000","currency":"PLN","period":"month","basis":"net"}},` +
+				`{"type":"employment"}]}`,
+			expected: in.CreateJobPostingCommand{
+				Title: "Go developer",
+				ContractOptions: []domain.ContractOptionInput{
+					{
+						Type: "b2b",
+						Pay:  &domain.PayInput{Min: "20000.50", Max: "25000", Currency: "PLN", Period: "month", Basis: "net"},
+					},
+					{Type: "employment"},
+				},
+			},
+		},
+		{
+			name: "an option with no fields",
+			body: `{"title":"Go developer","contractOptions":[{}]}`,
+			expected: in.CreateJobPostingCommand{
+				Title:           "Go developer",
+				ContractOptions: []domain.ContractOptionInput{{}},
+			},
+		},
+		{
+			name: "empty values are passed on",
+			body: `{"title":"Go developer","contractOptions":[{"type":"","pay":{}}]}`,
+			expected: in.CreateJobPostingCommand{
+				Title:           "Go developer",
+				ContractOptions: []domain.ContractOptionInput{{Pay: &domain.PayInput{}}},
+			},
+		},
+		{
+			name: "null pay means no pay",
+			body: `{"title":"Go developer","contractOptions":[{"type":"b2b","pay":null}]}`,
+			expected: in.CreateJobPostingCommand{
+				Title:           "Go developer",
+				ContractOptions: []domain.ContractOptionInput{{Type: "b2b"}},
+			},
+		},
+		{
+			name:     "no options",
+			body:     handlerValidBody,
+			expected: in.CreateJobPostingCommand{Title: "Go developer"},
+		},
+		{
+			name:     "empty list",
+			body:     `{"title":"Go developer","contractOptions":[]}`,
+			expected: in.CreateJobPostingCommand{Title: "Go developer"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newHandlerTestSetup(t)
+
+			// Given
+			rec := httptest.NewRecorder()
+			req := handlerCreateRequest(t, tt.body)
+			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, tt.expected).Return(&domain.JobPosting{}, nil).Once()
+
+			// When
+			ts.target.CreateJobPosting(rec, req)
+
+			// Then
+			assert.Equal(t, 201, rec.Code)
+		})
+	}
+}
+
 func TestHandler_CreateJobPosting_RejectsInvalidBody(t *testing.T) {
 	t.Parallel()
 
@@ -284,7 +362,11 @@ func TestHandler_CreateJobPosting_RejectsInvalidBody(t *testing.T) {
 			name: "unknown field in hybrid attendance",
 			body: `{"title":"Go developer","locations":[{"hybridAttendance":{"minDays":1,"extra":1}}]}`,
 		},
+		{name: "unknown field in a contract option", body: `{"title":"Go developer","contractOptions":[{"type":"b2b","extra":1}]}`},
+		{name: "unknown field in pay", body: `{"title":"Go developer","contractOptions":[{"pay":{"extra":1}}]}`},
 		{name: "wrong type", body: `{"title":1}`},
+		{name: "JSON number as the pay minimum", body: `{"title":"Go developer","contractOptions":[{"pay":{"min":20000}}]}`},
+		{name: "JSON number as the pay maximum", body: `{"title":"Go developer","contractOptions":[{"pay":{"max":25000.5}}]}`},
 		{name: "second JSON document", body: handlerValidBody + handlerValidBody},
 		{name: "text after the JSON", body: handlerValidBody + ` x`},
 	}

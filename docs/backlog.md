@@ -558,8 +558,9 @@ tests. A slice is one commit, except the first:
    seed (entry 51).
 5. Contract types and contract options with pay. Contract types are a code
    set, like seniority. Pay is optional, whole when given, with the maximum
-   required (owner, 2026-12-17). Built by `specs/contract-options-with-pay.md`
-   in three steps.
+   required (owner, 2026-12-17). Done on 2026-12-17 in three steps, by a spec
+   that is deleted (see git): the domain rules, the migration, the repo, the
+   save in the create transaction and the `contractOptions` request field.
 6. Skills, with their order.
 On 2026-12-14 the owner moved office and hybrid to each city and added
 remote areas (`design/job-posting-fields.md`). The new rows are stored in
@@ -569,7 +570,6 @@ comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45, 50
 and 60.
 Done when: every slice is built, each one by its spec's list or its own
 `Done when:` line.
-Spec: `specs/contract-options-with-pay.md` (slice 5)
 Source: fields discussion 2026-12-12.
 
 ### 48. Invisible characters that the posting rules accept (`decide`)
@@ -780,13 +780,13 @@ Source: AI setup discussion 2026-12-16.
 `design/idempotency.md` fingerprints the trimmed title only, because only
 the title was stored. Since 2026-12-16 create also stores the company name,
 description, how to apply and work time (entry 47, slice 1), and each later
-slice of entry 47 adds more. Built as written, a retry with the same key and
-title but another description would replay the first posting instead of
-returning `reused`. The design plans a `v2` prefix when more fields are
-stored. To decide: which fields `v2` covers, how each is normalized (trimmed
-text, absent versus empty), and whether the design is updated per slice or
-once when entry 2 is built. `ideas/bulk-posting.md` repeats the title-only
-claim. Related: 2 and 47.
+slice of entry 47 adds more: slice 5 added the contract options and their
+pay. Built as written, a retry with the same key and title but another
+description would replay the first posting instead of returning `reused`. The
+design plans a `v2` prefix when more fields are stored. To decide: which
+fields `v2` covers, how each is normalized (trimmed text, absent versus
+empty), and whether the design is updated per slice or once when entry 2 is
+built. `ideas/bulk-posting.md` repeats the title-only claim. Related: 2 and 47.
 Source: review of entry 47, slice 1, step 3, 2026-12-16.
 
 ### 61. Decide how pages are rendered (`decide`)
