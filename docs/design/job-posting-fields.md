@@ -114,6 +114,16 @@ per domain or country, or carry extra data such as a Google mapping.
   review. justjoin.it uses "Mandate contract" and "Specific-task contract".
 - Contract types (owner): B2B, permanent (UoP), mandate contract,
   specific-task contract and internship.
+- The API and the URL carry codes such as `full_time`, never labels
+  (proposed). Labels of code sets come from per-language catalog files, with
+  plural forms where a label has a count. Places and skills keep names in
+  tables. Sources: `../research/localization.md`.
+- Open: whether contract types are a code set, as seniority became, instead
+  of a table. The Google mapping and the default pay basis would then be
+  code. Not decided.
+- Open: whether currency is kept out of a database `CHECK`, with the domain
+  holding the supported list and the column holding the three-letter code.
+  Adding a currency would then need no migration. Not decided.
 
 ## Skills
 - A posting's skills are rows of posting, skill and position. The order is

@@ -784,6 +784,27 @@ once when entry 2 is built. `ideas/bulk-posting.md` repeats the title-only
 claim. Related: 2 and 47.
 Source: review of entry 47, slice 1, step 3, 2026-12-16.
 
+### 61. Decide how pages are rendered (`decide`)
+There is no `web/` component yet. Static pages with JavaScript, a Node
+server and Go templates differ in what must run, and in whether search
+engines see text in the first HTML. Whether Googlebot indexes job pages that
+need JavaScript is not verified. Proposed: the language is in the URL, such
+as `/pl/`, with `hreflang` between versions (`research/localization.md`). To
+decide: the rendering approach, the URL language per decision 0002, and
+where label catalogs are read. Related: 39 and 62.
+Source: label and language discussion 2026-12-17.
+
+### 62. Decide the label catalogs for code sets (`decide`)
+Labels of work time, seniority and the other code sets need a home per
+language (decision 0002). Proposed: one catalog file per language, keyed by
+code, with plural forms, embedded in the backend for emails and the Google
+markup. To decide: the file format, which Go library renders plurals (a new
+dependency, so ask first), a test that every code has a label in every
+language, whether the frontend reads the same files, and the fallback
+language. `research/localization.md` has the sources.
+Related: 47 and 61.
+Source: label and language discussion 2026-12-17.
+
 ## Done
 
 ### 1. Request fields are accepted but dropped (`decide`)
