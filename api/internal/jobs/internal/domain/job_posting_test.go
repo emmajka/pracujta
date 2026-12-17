@@ -23,6 +23,7 @@ type newDraftArgs struct {
 	seniority       *string
 	locations       []domain.LocationInput
 	placeTypeByCode map[string]domain.PlaceType
+	contractOptions []domain.ContractOptionInput
 }
 
 func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, error) {
@@ -31,7 +32,13 @@ func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, erro
 	return domain.NewDraft(
 		"job-1", "abcdefghjk", args.title, args.companyName, args.description,
 		args.apply, args.workTime, args.seniority, args.locations, args.placeTypeByCode,
+		args.contractOptions,
 	)
+}
+
+// newDraftPay is a complete pay input, so a case sets only the amounts.
+func newDraftPay(lower, upper string) *domain.PayInput {
+	return &domain.PayInput{Min: lower, Max: upper, Currency: "PLN", Period: "month", Basis: "gross"}
 }
 
 func TestNewDraft(t *testing.T) {
@@ -260,6 +267,7 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 		seniority:       new("x"),
 		locations:       []domain.LocationInput{{Code: "PL", WorkModel: "x"}},
 		placeTypeByCode: map[string]domain.PlaceType{"PL": "country"},
+		contractOptions: []domain.ContractOptionInput{{Type: "x"}},
 	}
 	expected := []domain.FieldError{
 		{Field: "title", Code: "required"},
@@ -269,6 +277,7 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 		{Field: "workTime", Code: "unknown_value"},
 		{Field: "seniority", Code: "unknown_value"},
 		{Field: "locations[0].workModel", Code: "unknown_value"},
+		{Field: "contractOptions[0].type", Code: "unknown_value"},
 	}
 
 	// When
@@ -278,6 +287,357 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 	var invalid *domain.ValidationError
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, expected, invalid.Fields)
+}
+
+func TestNewDraft_KeepsOptionsWithoutPay(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		input    []domain.ContractOptionInput
+		expected []domain.ContractOption
+	}{
+		{
+			name:     "two options keep the order given",
+			input:    []domain.ContractOptionInput{{Type: "employment"}, {Type: "b2b"}},
+			expected: []domain.ContractOption{{Type: "employment"}, {Type: "b2b"}},
+		},
+		{
+			name: "every contract type is known",
+			input: []domain.ContractOptionInput{
+				{Type: "internship"}, {Type: "b2b"}, {Type: "specific_task"}, {Type: "employment"}, {Type: "mandate"},
+			},
+			expected: []domain.ContractOption{
+				{Type: "internship"}, {Type: "b2b"}, {Type: "specific_task"}, {Type: "employment"}, {Type: "mandate"},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual, err := newDraftFromArgs(t, newDraftArgs{title: "Go developer", contractOptions: tt.input})
+
+			// Then
+			require.NoError(t, err)
+			assert.Equal(t, tt.expected, actual.ContractOptions)
+		})
+	}
+}
+
+func TestNewDraft_ConvertsPayToMinorUnits(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		input    domain.PayInput
+		expected domain.Pay
+	}{
+		{
+			name:     "decimal minimum and whole maximum",
+			input:    domain.PayInput{Min: "20000.50", Max: "25000", Currency: "PLN", Period: "month", Basis: "gross"},
+			expected: domain.Pay{Min: 2000050, Max: 2500000, Currency: domain.Currency{Code: "PLN", Decimals: 2}, Period: "month", Basis: "gross"},
+		},
+		{
+			name:     "one decimal digit",
+			input:    domain.PayInput{Min: "20000.5", Max: "25000.9", Currency: "EUR", Period: "hour", Basis: "net"},
+			expected: domain.Pay{Min: 2000050, Max: 2500090, Currency: domain.Currency{Code: "EUR", Decimals: 2}, Period: "hour", Basis: "net"},
+		},
+		{
+			name:     "smallest amount",
+			input:    domain.PayInput{Min: "0.01", Max: "0.01", Currency: "USD", Period: "day", Basis: "gross"},
+			expected: domain.Pay{Min: 1, Max: 1, Currency: domain.Currency{Code: "USD", Decimals: 2}, Period: "day", Basis: "gross"},
+		},
+		{
+			name:     "zero decimals written out",
+			input:    domain.PayInput{Min: "5.00", Max: "7.00", Currency: "GBP", Period: "week", Basis: "net"},
+			expected: domain.Pay{Min: 500, Max: 700, Currency: domain.Currency{Code: "GBP", Decimals: 2}, Period: "week", Basis: "net"},
+		},
+		{
+			name:     "leading zeros are ignored",
+			input:    domain.PayInput{Min: "007", Max: "0010.50", Currency: "PLN", Period: "month", Basis: "gross"},
+			expected: domain.Pay{Min: 700, Max: 1050, Currency: domain.Currency{Code: "PLN", Decimals: 2}, Period: "month", Basis: "gross"},
+		},
+		{
+			name:     "the ceiling is allowed",
+			input:    domain.PayInput{Min: "1", Max: "100000000.00", Currency: "CHF", Period: "year", Basis: "gross"},
+			expected: domain.Pay{Min: 100, Max: 10000000000, Currency: domain.Currency{Code: "CHF", Decimals: 2}, Period: "year", Basis: "gross"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Given
+			expected := []domain.ContractOption{{Type: "b2b", Pay: &tt.expected}}
+
+			// When
+			actual, err := newDraftFromArgs(t, newDraftArgs{
+				title:           "Go developer",
+				contractOptions: []domain.ContractOptionInput{{Type: "b2b", Pay: &tt.input}},
+			})
+
+			// Then
+			require.NoError(t, err)
+			assert.Equal(t, expected, actual.ContractOptions)
+		})
+	}
+}
+
+func TestNewDraft_AcceptsEqualMinAndMax(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	expected := []domain.ContractOption{
+		{Type: "b2b", Pay: &domain.Pay{Min: 2000000, Max: 2000000, Currency: domain.Currency{Code: "PLN", Decimals: 2}, Period: "month", Basis: "gross"}},
+	}
+
+	// When
+	actual, err := newDraftFromArgs(t, newDraftArgs{
+		title:           "Go developer",
+		contractOptions: []domain.ContractOptionInput{{Type: "b2b", Pay: newDraftPay("20000", "20000")}},
+	})
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual.ContractOptions)
+}
+
+func TestNewDraft_RejectsIncompletePay(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		input    []domain.ContractOptionInput
+		expected []domain.FieldError
+	}{
+		{
+			name:  "minimum only",
+			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{Min: "20000"}}},
+			expected: []domain.FieldError{
+				{Field: "contractOptions[0].pay.max", Code: "required"},
+				{Field: "contractOptions[0].pay.currency", Code: "required"},
+				{Field: "contractOptions[0].pay.period", Code: "required"},
+				{Field: "contractOptions[0].pay.basis", Code: "required"},
+			},
+		},
+		{
+			name:  "pay given with nothing in it",
+			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{}}},
+			expected: []domain.FieldError{
+				{Field: "contractOptions[0].pay.min", Code: "required"},
+				{Field: "contractOptions[0].pay.max", Code: "required"},
+				{Field: "contractOptions[0].pay.currency", Code: "required"},
+				{Field: "contractOptions[0].pay.period", Code: "required"},
+				{Field: "contractOptions[0].pay.basis", Code: "required"},
+			},
+		},
+		{
+			name:  "everything but the basis",
+			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "hour"}}},
+			expected: []domain.FieldError{
+				{Field: "contractOptions[0].pay.basis", Code: "required"},
+			},
+		},
+		{
+			name: "the error names the option's own index",
+			input: []domain.ContractOptionInput{
+				{Type: "employment", Pay: newDraftPay("1", "2")},
+				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Basis: "net"}},
+			},
+			expected: []domain.FieldError{
+				{Field: "contractOptions[1].pay.period", Code: "required"},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual, err := newDraftFromArgs(t, newDraftArgs{title: "Go developer", contractOptions: tt.input})
+
+			// Then
+			var invalid *domain.ValidationError
+			require.ErrorAs(t, err, &invalid)
+			assert.Equal(t, tt.expected, invalid.Fields)
+			assert.Nil(t, actual)
+		})
+	}
+}
+
+func TestNewDraft_RejectsBadAmounts(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		lower    string
+		upper    string
+		expected []domain.FieldError
+	}{
+		{name: "zero minimum", lower: "0", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
+		{name: "zero minimum with decimals", lower: "0.00", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
+		{name: "three decimals in the minimum", lower: "1.234", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
+		{name: "three decimals in the maximum", lower: "1", upper: "100.001", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
+		{name: "minimum above the ceiling", lower: "100000000.01", upper: "100000000.01", expected: []domain.FieldError{
+			{Field: "contractOptions[0].pay.min", Code: "out_of_range"},
+			{Field: "contractOptions[0].pay.max", Code: "out_of_range"},
+		}},
+		{name: "maximum above the ceiling", lower: "1", upper: "100000000.01", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
+		{name: "digits that overflow int64", lower: "99999999999999999999999999", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "out_of_range"}}},
+		{name: "maximum below the minimum", lower: "200", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
+		{name: "maximum one cent below the minimum", lower: "100.01", upper: "100.00", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "out_of_range"}}},
+		{name: "letters in the minimum", lower: "abc", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "letters in the maximum", lower: "1", upper: "abc", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "invalid_format"}}},
+		{name: "letters in both", lower: "abc", upper: "xyz", expected: []domain.FieldError{
+			{Field: "contractOptions[0].pay.min", Code: "invalid_format"},
+			{Field: "contractOptions[0].pay.max", Code: "invalid_format"},
+		}},
+		{name: "minus sign", lower: "-5", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "plus sign", lower: "+5", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "leading space", lower: " 5", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "trailing space", lower: "5", upper: "100 ", expected: []domain.FieldError{{Field: "contractOptions[0].pay.max", Code: "invalid_format"}}},
+		{name: "space inside", lower: "1 000", upper: "2000", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "exponent", lower: "1e3", upper: "2000", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "decimal comma", lower: "1,5", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "thousands separator", lower: "1,000.50", upper: "2000", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "two dots", lower: "1.2.3", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "dot without digits after it", lower: "5.", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "dot without digits before it", lower: ".5", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "a dot alone", lower: ".", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "digit that is not ASCII", lower: "٣", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+		{name: "NUL", lower: "1\x00", upper: "100", expected: []domain.FieldError{{Field: "contractOptions[0].pay.min", Code: "invalid_format"}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual, err := newDraftFromArgs(t, newDraftArgs{
+				title:           "Go developer",
+				contractOptions: []domain.ContractOptionInput{{Type: "b2b", Pay: newDraftPay(tt.lower, tt.upper)}},
+			})
+
+			// Then
+			var invalid *domain.ValidationError
+			require.ErrorAs(t, err, &invalid)
+			assert.Equal(t, tt.expected, invalid.Fields)
+			assert.Nil(t, actual)
+		})
+	}
+}
+
+func TestNewDraft_RejectsBadOptions(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		input    []domain.ContractOptionInput
+		expected []domain.FieldError
+	}{
+		{
+			name: "more options than contract types",
+			input: []domain.ContractOptionInput{
+				{Type: "b2b"}, {Type: "employment"}, {Type: "mandate"}, {Type: "specific_task"}, {Type: "internship"}, {Type: "b2b"},
+			},
+			expected: []domain.FieldError{{Field: "contractOptions", Code: "too_long"}},
+		},
+		{
+			name:     "unknown type",
+			input:    []domain.ContractOptionInput{{Type: "freelance"}},
+			expected: []domain.FieldError{{Field: "contractOptions[0].type", Code: "unknown_value"}},
+		},
+		{
+			name:     "type in capitals",
+			input:    []domain.ContractOptionInput{{Type: "B2B"}},
+			expected: []domain.FieldError{{Field: "contractOptions[0].type", Code: "unknown_value"}},
+		},
+		{
+			name:     "missing type",
+			input:    []domain.ContractOptionInput{{Type: ""}},
+			expected: []domain.FieldError{{Field: "contractOptions[0].type", Code: "required"}},
+		},
+		{
+			name:     "repeated type is reported on the repeat",
+			input:    []domain.ContractOptionInput{{Type: "b2b"}, {Type: "employment"}, {Type: "b2b"}},
+			expected: []domain.FieldError{{Field: "contractOptions[2].type", Code: "duplicate"}},
+		},
+		{
+			name:     "repeated type with different pay",
+			input:    []domain.ContractOptionInput{{Type: "employment", Pay: newDraftPay("1", "2")}, {Type: "employment"}},
+			expected: []domain.FieldError{{Field: "contractOptions[1].type", Code: "duplicate"}},
+		},
+		{
+			name: "unknown type beside a repeated type",
+			input: []domain.ContractOptionInput{
+				{Type: "x"}, {Type: "b2b"}, {Type: "b2b"},
+			},
+			expected: []domain.FieldError{
+				{Field: "contractOptions[0].type", Code: "unknown_value"},
+				{Field: "contractOptions[2].type", Code: "duplicate"},
+			},
+		},
+		{
+			name: "unknown currency",
+			input: []domain.ContractOptionInput{
+				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "JPY", Period: "month", Basis: "net"}},
+			},
+			expected: []domain.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
+		},
+		{
+			name: "amounts are not checked without a supported currency",
+			input: []domain.ContractOptionInput{
+				{Type: "b2b", Pay: &domain.PayInput{Min: "1.5", Max: "abc", Currency: "JPY", Period: "month", Basis: "net"}},
+			},
+			expected: []domain.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
+		},
+		{
+			name: "currency in lower case",
+			input: []domain.ContractOptionInput{
+				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "pln", Period: "month", Basis: "net"}},
+			},
+			expected: []domain.FieldError{{Field: "contractOptions[0].pay.currency", Code: "unknown_value"}},
+		},
+		{
+			name: "unknown period",
+			input: []domain.ContractOptionInput{
+				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "decade", Basis: "net"}},
+			},
+			expected: []domain.FieldError{{Field: "contractOptions[0].pay.period", Code: "unknown_value"}},
+		},
+		{
+			name: "unknown basis",
+			input: []domain.ContractOptionInput{
+				{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "month", Basis: "brutto"}},
+			},
+			expected: []domain.FieldError{{Field: "contractOptions[0].pay.basis", Code: "unknown_value"}},
+		},
+		{
+			name: "a bad type and bad pay are both reported",
+			input: []domain.ContractOptionInput{
+				{Type: "x", Pay: &domain.PayInput{Min: "0", Max: "2", Currency: "PLN", Period: "month", Basis: "net"}},
+			},
+			expected: []domain.FieldError{
+				{Field: "contractOptions[0].type", Code: "unknown_value"},
+				{Field: "contractOptions[0].pay.min", Code: "out_of_range"},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual, err := newDraftFromArgs(t, newDraftArgs{title: "Go developer", contractOptions: tt.input})
+
+			// Then
+			var invalid *domain.ValidationError
+			require.ErrorAs(t, err, &invalid)
+			assert.Equal(t, tt.expected, invalid.Fields)
+			assert.Nil(t, actual)
+		})
+	}
 }
 
 func FuzzNewDraft(f *testing.F) {

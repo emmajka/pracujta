@@ -122,6 +122,7 @@ func (u *CreateJobPosting) newDraft(
 		cmd.Seniority,
 		cmd.Locations,
 		placeTypeByCode,
+		nil,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("new job posting draft: %w", err)

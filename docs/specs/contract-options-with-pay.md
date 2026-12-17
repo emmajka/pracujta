@@ -17,28 +17,28 @@ posting and its locations in one transaction.
 - Reordering options, "from X" pay, "negotiable", other decimals.
 
 ## Done when
-- [ ] `TestNewDraft_KeepsOptionsWithoutPay`: given b2b and uop with no pay,
+- [x] `TestNewDraft_KeepsOptionsWithoutPay`: given b2b and employment with no pay,
   when NewDraft, then both are kept in order, with no error.
-- [ ] `TestNewDraft_ConvertsPayToMinorUnits`: given min "20000.50" and max
+- [x] `TestNewDraft_ConvertsPayToMinorUnits`: given min "20000.50" and max
   "25000", when NewDraft, then they are 2000050 and 2500000.
-- [ ] `TestNewDraft_AcceptsEqualMinAndMax`: given min and max "20000", when
+- [x] `TestNewDraft_AcceptsEqualMinAndMax`: given min and max "20000", when
   NewDraft, then there is no error and both are 2000000.
-- [ ] `TestNewDraft_RejectsIncompletePay`: given pay with a min only, when
+- [x] `TestNewDraft_RejectsIncompletePay`: given pay with a min only, when
   NewDraft, then max, currency, period and basis are each `required`.
-- [ ] `TestNewDraft_RejectsBadAmounts`: given min "0", "1.234", "abc" and a
+- [x] `TestNewDraft_RejectsBadAmounts`: given min "0", "1.234", "abc" and a
   max below the min, when NewDraft, then `out_of_range` or `invalid_format`.
-- [ ] `TestNewDraft_RejectsBadOptions`: given an unknown type and a repeated
+- [x] `TestNewDraft_RejectsBadOptions`: given an unknown type and a repeated
   type, when NewDraft, then `unknown_value` and `duplicate` on the type.
-- [ ] `TestSupportedCurrencies_HaveTwoDecimals`: given the supported list,
+- [x] `TestSupportedCurrencies_HaveTwoDecimals`: given the supported list,
   when each currency's decimals are read, then every one has exactly two.
 - [ ] `TestJobPostingContractOptionRepo_CreateStoresInOrder`: given a
-  posting, when Create gets uop then b2b, then positions are 0 and 1.
+  posting, when Create gets employment then b2b, then positions are 0 and 1.
 - [ ] `TestCreateJobPosting_StoresContractOptions`: given a valid request
   with two options, when created, then posting, locations and options exist.
 - [ ] `TestCreateJobPosting_RollsBackWhenOptionsFail`: given the options
   insert fails, when created, then no posting or location row remains.
 - [ ] `TestHandler_Create_Returns422ForBadPay`: given pay with min "0", when
-  POST, then 422 with `contract_options[0].pay.min` and `out_of_range`.
+  POST, then 422 with `contractOptions[0].pay.min` and `out_of_range`.
 - [ ] The checks in `api/CLAUDE.md` pass at every step.
 
 ## Steps
@@ -48,7 +48,7 @@ One commit each.
 3. Use case in the transaction, request field, handler.
 
 ## Notes
-- Types: b2b, uop, mandate, specific_task, internship. Periods: hour, day,
+- Types: b2b, employment, mandate, specific_task, internship. Periods: hour, day,
   week, month, year. Basis: gross, net. All code sets, with a `CHECK`.
 - Currencies PLN, EUR, USD, GBP, CHF live in the domain, with no `CHECK`.
   Each has its decimals, all two. Another count fails the test above.

@@ -14,16 +14,17 @@ const maxTitleRunes = 200
 
 // JobPosting has zero values for the fields that the employer left out.
 type JobPosting struct {
-	ID          JobPostingID
-	PublicID    JobPostingPublicID
-	Title       string
-	Status      Status
-	CompanyName string // typed text until accounts exist (backlog 49)
-	Description string
-	Apply       Apply
-	WorkTime    WorkTime
-	Seniority   Seniority
-	Locations   []PostingLocation
+	ID              JobPostingID
+	PublicID        JobPostingPublicID
+	Title           string
+	Status          Status
+	CompanyName     string // typed text until accounts exist (backlog 49)
+	Description     string
+	Apply           Apply
+	WorkTime        WorkTime
+	Seniority       Seniority
+	Locations       []PostingLocation
+	ContractOptions []ContractOption
 }
 
 // NewDraft returns a *ValidationError when a field breaks a rule. A nil pointer
@@ -37,6 +38,7 @@ func NewDraft(
 	workTime, seniority *string,
 	locations []LocationInput,
 	placeTypeByCode map[string]PlaceType,
+	contractOptions []ContractOptionInput,
 ) (*JobPosting, error) {
 	posting := &JobPosting{
 		ID:       id,
@@ -62,6 +64,8 @@ func NewDraft(
 	posting.Seniority, problems = newSeniority(seniority)
 	errs = append(errs, problems...)
 	posting.Locations, problems = newLocations(locations, placeTypeByCode)
+	errs = append(errs, problems...)
+	posting.ContractOptions, problems = newContractOptions(contractOptions)
 	errs = append(errs, problems...)
 
 	if len(errs) > 0 {
