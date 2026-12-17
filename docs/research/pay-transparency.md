@@ -76,12 +76,12 @@ From `market.md`: justjoin.it allows "Undisclosed Salary", and solid.jobs
 states that every offer carries a pay range.
 
 ## What this means for our design
-Proposals only, pending the owner's decision on pay.
+The owner chose these on 2026-12-17.
 - The law puts the duty on the employer and allows an amount or a range, so
-  pay in the ad can be optional, and a single figure needs no range.
-- Pay is all or nothing per contract option: a currency, a period and a
-  minimum, with a maximum that is optional. No maximum means that exact
-  amount. An open-ended "from X" cannot be expressed this way.
+  pay in the ad is optional, and a single figure needs no range.
+- Pay is all or nothing per contract option: a minimum, a maximum, a currency,
+  a period and a basis. Equal minimum and maximum mean an exact amount, and
+  the page says so. An open-ended "from X" cannot be expressed this way.
 - At least one contract option at submit, with its pay optional. No `any`
   value: an employer open to several types picks several options.
 
@@ -92,5 +92,6 @@ Proposals only, pending the owner's decision on pay.
 - Penalties for an employer who does not comply.
 - Whether the Labour Code rule reaches B2B and civil-law contracts.
 - The status of the larger Polish bill that implements the directive.
-- Whether a minimum-only figure meets "amount or range".
+- Whether a minimum-only figure meets "amount or range". We do not need it:
+  our pay always has a maximum.
 - How Google treats a posting with several contract types and pay figures.

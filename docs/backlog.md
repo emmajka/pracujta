@@ -556,7 +556,10 @@ tests. A slice is one commit, except the first:
    `job_posting_locations` table, the save in one transaction and the
    `locations` request field, one entry per work option. Real codes need the
    seed (entry 51).
-5. Contract types and contract options with pay.
+5. Contract types and contract options with pay. Contract types are a code
+   set, like seniority. Pay is optional, whole when given, with the maximum
+   required (owner, 2026-12-17). Built by `specs/contract-options-with-pay.md`
+   in three steps.
 6. Skills, with their order.
 On 2026-12-14 the owner moved office and hybrid to each city and added
 remote areas (`design/job-posting-fields.md`). The new rows are stored in
@@ -566,6 +569,7 @@ comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45, 50
 and 60.
 Done when: every slice is built, each one by its spec's list or its own
 `Done when:` line.
+Spec: `specs/contract-options-with-pay.md` (slice 5)
 Source: fields discussion 2026-12-12.
 
 ### 48. Invisible characters that the posting rules accept (`decide`)

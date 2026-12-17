@@ -83,7 +83,7 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
   checks in JavaScript, for convenience only. The server's `submitIssues` and
   its 422 win. Nothing is shared between the two sides.
 - Errors are `{field, code}`. A field inside a list is written like
-  `pay[0].min`.
+  `contract_options[0].pay.min`.
 - A change to a job posting validation rule or limit names the frontend
   impact in the report (`api/CLAUDE.md`).
 

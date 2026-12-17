@@ -30,8 +30,8 @@ here is a change there.
 | Work model | Remote, hybrid and office, and a trial value, office access: a voluntary office for a remote job (`locations.md`). Office, hybrid and office access are chosen per site, and any remote area makes the posting remote, so the employer enters no separate list. Each is an option the candidate may choose. Remote means the employee may work 100% remotely. Office access needs a remote area. At least one site or remote area is required at submit. (owner: several allowed. owner, 2026-12-14: per city. proposed: office access and the rest) |
 | Hybrid attendance | Per hybrid site: a number of office days, or a range such as 1 to 2, and a period, week or month, or "to be agreed". The form makes the employer pick one of them. The API cannot tell a chosen "to be agreed" from a blank, so it accepts a hybrid site without days at submit. Both ends of a range stay within 1 to 4 days a week or 1 to 16 a month, and the maximum is above the minimum. Search normalizes to a weekly equivalent, so 2 per month is half a day a week. "To be agreed" is shown but not searchable. Empty days mean "to be agreed", with no separate type. (owner: the idea. owner, 2026-12-14: per city, ranges and no type. proposed: the rest) |
 | Remote areas | Where the applicant may live while working remotely: countries, groups such as the EU or Europe, proposed ones such as EMEA (with no member list yet), or worldwide, the group of all countries, which stands alone. Up to 50 entries. A group is kept as picked, so the page says "EU", and is expanded to countries when sent to search and Google. There are no exclusions: the form can start from a group's countries and let the employer untick some. (owner: the idea. owner, 2026-12-14: groups kept as picked, no exclusions, the limit of 50. proposed: the rest) |
-| Contract options | One or more, and at least one is required at submit. Each has a contract type and its own pay, so a candidate sees every pay on the card. (owner) |
-| Pay | Required at submit for every contract option. The minimum is mandatory and the maximum is optional. The employer enters the currency and the period (hour, day, week, month or year). Gross or net defaults from the contract type (gross for UoP, net plus VAT for B2B) and is asked for the other types. (owner: mandatory, the minimum, the period entered by the employer. proposed: the rest) |
+| Contract options | One or more, and at least one is required at submit. Each has a contract type and its own pay, so a candidate sees every pay on the card. A draft may have none. A posting has at most one option per contract type, so the number of types limits the count. The options keep the order the employer gives, kept in a position so a later screen can reorder them. (owner. owner, 2026-12-17: one per type, order kept and changeable, no limit besides the types) |
+| Pay | Optional for each contract option, and whole when given: a minimum, a maximum, a currency, a period (hour, day, week, month or year) and a basis (gross or net). No pay means undisclosed. The maximum is required and not below the minimum, so equal values mean an exact amount and the page shows "exact amount". The minimum is above zero, with two decimals at most, and both are below a ceiling. There is no ratio between them for now. The form may default the basis from the contract type (gross for UoP, net for B2B) and asks for it for the other types. Polish law lets the employer give an amount or a range, and the duty is the employer's, not the ad's (`../research/pay-transparency.md`). (owner, 2026-12-17: optional, all or nothing, the maximum required, equal values exact, no ratio. proposed: the ceiling and the form default) |
 | Seniority | Exactly one of six levels, required at submit: intern, junior, mid, senior, lead or manager. Lead and manager are separate levels. A posting is for one role at one level, and an employer who hires at several levels posts separately. This keeps search and filters clear and stops merged "junior to principal" postings that would reduce the number of postings. justjoin.it also stores one level per offer, and pracuj.pl allows several (`../research/market.md`). (owner. owner, 2026-12-16: six levels, with lead and manager apart) |
 | Work time | One of full time or part time, required at submit. The form pre-selects full time. A posting has one, because pay is set per contract option, so with both, a monthly figure would not say which it is for. An employer who offers both posts twice. Allowing both would suit hourly rates, and Google's markup allows it. (owner, 2026-12-14: one value. proposed: the rest) |
 | Skills | At least one is required at submit, up to 10, picked from a normalized list, so that "golang" and "go" are one tag. They keep the order the employer gave. (owner: the order idea. proposed: the limit of 10, the minimum of one and the list) |
@@ -95,7 +95,7 @@ per domain or country, or carry extra data such as a Google mapping.
 | Work model, work time | code | Code branches on them: the remote label, the Google mapping, search. |
 | Pay period, pay basis, hybrid attendance period | code | They drive conversion and the weekly normalization. |
 | Seniority levels | code | A fixed list that the domain checks. An exception to the rule above. (owner, 2026-12-16) |
-| Contract types | table | Specific to Polish law and may grow. A row holds the Google mapping and the default pay basis. |
+| Contract types | code | A fixed list that the domain checks, like seniority. The Google mapping and the default pay basis are code. (owner, 2026-12-17) |
 | Skills | table | Large and growing, with aliases and counts for search facets. |
 | Categories and domains | table | Named as data in `../vision.md`. |
 | Locations | table | Countries, groups such as the EU and the world, regions and cities, with translated names. A second table holds each group's members. Sources and codes: `locations.md`. |
@@ -118,12 +118,9 @@ per domain or country, or carry extra data such as a Google mapping.
   (proposed). Labels of code sets come from per-language catalog files, with
   plural forms where a label has a count. Places and skills keep names in
   tables. Sources: `../research/localization.md`.
-- Open: whether contract types are a code set, as seniority became, instead
-  of a table. The Google mapping and the default pay basis would then be
-  code. Not decided.
-- Open: whether currency is kept out of a database `CHECK`, with the domain
-  holding the supported list and the column holding the three-letter code.
-  Adding a currency would then need no migration. Not decided.
+- Currency: the domain holds the supported list (PLN, EUR, USD, GBP and CHF)
+  and the column holds the three-letter code with no `CHECK` on the list, so
+  a new currency needs a release and no migration. (owner, 2026-12-17)
 
 ## Skills
 - A posting's skills are rows of posting, skill and position. The order is
@@ -264,7 +261,8 @@ in the markup to be visible on the page (`../research/seo.md`).
   up by the use case through an outbound port, because the domain does no I/O.
   An unknown code is the error `unknown_value`. For places, the use case passes
   the types of the codes to the domain, which does the check.
-- In validation errors, a field inside a list is written like `pay[0].min`.
+- In validation errors, a field inside a list is written like
+  `contract_options[0].pay.min`.
 - The new columns are nullable, because a draft may be incomplete and the old
   app version must keep working during a rollout (`api/CLAUDE.md`).
 - Apply is stored as two columns. No CHECK ties them together; the domain
@@ -290,12 +288,12 @@ and the rules that the database leaves to the domain are in `locations.md`.
   differ by contract type.
 
 ## Open questions
-1. A pay sanity rule, so that a mandatory field is not filled with a
-   placeholder. A first guess is a minimum above zero and a maximum of at
-   most 3 times the minimum. The 3 is a guess to tune on real data.
-2. Whether Google accepts a salary with a minimum only. It is not verified,
-   and the Rich Results Test needs a public page.
-3. Whether the law allows a one-sided pay range (backlog entry 21).
+1. Closed on 2026-12-17: the pay limits are hard ones only. A ratio between
+   the maximum and the minimum, such as 3 times, waits for real postings.
+2. Closed on 2026-12-17: the maximum is required, so a minimum-only salary
+   never arises. Equal values give Google's single `value`.
+3. Closed on 2026-12-17: the law allows an amount or a range
+   (`../research/pay-transparency.md`). An open-ended "from X" is not a pay.
 4. The format of the description and how an employer edits it.
 5. Whether extra locations are priced, as an add-on (backlog entry 36 and
    epic question 18), and whether a second office in the same city counts as
