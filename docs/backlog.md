@@ -787,6 +787,17 @@ language. `research/localization.md` has the sources.
 Related: 47 and 61.
 Source: label and language discussion 2026-12-17.
 
+### 63. Model domains and categories (`decide`)
+Skills are plain, domain-neutral codes (entry 47, slice 6). Before a second
+domain or a category field exists, decide how domains and categories are
+stored and used: separate tables (a category has one domain, a skill can
+have several), a posting stores its categories and its domain follows, a
+domain selector in the search box, how many categories a posting has,
+whether they form a tree, and who curates the lists. Needs a design
+document and probably a decision record.
+Done when: a design document is accepted and a decision record exists.
+Source: owner discussion 2026-12-17, `ideas/skills-categories-and-domains.md`.
+
 ## Done
 
 ### 1. Request fields are accepted but dropped (`decide`)

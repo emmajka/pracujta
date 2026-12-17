@@ -50,8 +50,9 @@ their folder does not say it.
   - `seo.md`: Google for Jobs requirements, where Google shows jobs, what
     competitors publish, and how competitors build search and landing page
     URLs.
-  - `search.md`: how competitors search and filter, which engines could
-    power search, and what speed and caching rules apply.
+  - `search.md`: how competitors search and filter, interface standards and
+    features from other sites, which engines could power search, and what
+    speed and caching rules apply.
   - `verification.md`: how to check that an employer is real, and which
     Polish registers can help.
   - `marketing.md`: legal limits of outreach, SEO pages, salary reports.

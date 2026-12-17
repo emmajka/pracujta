@@ -1,10 +1,11 @@
 # Search research
 
 - Scope: global
-- Last checked: 2026-12-10
+- Last checked: 2026-12-17
 
-How competitors search and filter, which engines could power our search, and
-what speed and caching rules apply. Nothing here is built or decided.
+How competitors search and filter, which engines could power our search,
+what interface standards and features from other sites exist, and what speed
+and caching rules apply. Nothing here is built or decided.
 Confidence labels are explained in `README.md`. "Measured" means our own
 queries on the live site, signed out, on 2026-12-10, and counts are one-day
 snapshots. A measured claim is verified for that day only.
@@ -60,10 +61,143 @@ Findings, all measured unless marked:
   parentheses for CV search. That is a different product, so it says nothing
   about job search. Secondary, from search summaries.
 
-Not covered: No Fluff Jobs (HTTP 403 again), Indeed's help page (Cloudflare
-check), the theprotocol.it text box, and the Bulldogjob and solid.jobs text
-boxes. A secondary article lists salary, contract, location, remote and
-experience filters for No Fluff Jobs, nothing on operators.
+Not covered: Indeed's help page (Cloudflare check), and the Bulldogjob and
+solid.jobs text boxes. No Fluff Jobs gave HTTP 403 again on 2026-12-17, so
+what we know of it is below, from the owner. A secondary article lists
+salary, contract, location, remote and experience filters for No Fluff Jobs,
+nothing on operators.
+
+### Search boxes of the Polish IT boards, added 2026-12-17
+- theprotocol.it, measured 2026-12-17, signed out, from the element tree of
+  its home page: four separate typed boxes. Translated, they are
+  "Specializations / Technologies", "Work mode / Location", "Pay / Contract"
+  and "Experience level", with a clear and a search button. Under them are
+  technology tiles with an offer count and a percentage change. We could not
+  test typing, because the browser pane missed the input.
+- justjoin.it home page, read 2026-12-17: the filter panel has salary with
+  the basis "gross per month (UoP) or net plus VAT (B2B)", publication date,
+  working mode, contract, work type, experience and language. The profile has
+  "Saved" alerts and "Matched" recommendations.
+- Owner's observations, 2026-12-17. Unverified, we did not repeat them:
+  - justjoin.it: typing `java` suggests skills (Java, Javascript) and
+    positions. Picking a position pastes its text, with no chip. Location is
+    a separate box with a distance option, such as 30 km.
+  - theprotocol.it: suggestions include keywords with versions, such as
+    `java 8+`. A place typed into the box is offered as a location filter.
+    Picking a chip applies it at once and goes to the results page, and each
+    added chip searches again. It has more chips than justjoin.it.
+  - Bulldogjob: three suggestion groups: location, position, technology.
+  - rocketjobs.pl: a location box next to the text box. `Java` suggests
+    `Javascript` with a count ("79 offers"). After one skill is picked it
+    offers no more chips. It suggests non-IT roles too, such as electrician.
+  - No Fluff Jobs: clicking the box shows four groups, and `java` gives
+    technology, position and full-text groups. A place gives a location
+    group. The owner sees no way to write AND, OR or NOT.
+- Owner's screenshots of No Fluff Jobs, 2026-12-17. The owner says the
+  site is No Fluff Jobs. We read the images and did not open the site:
+  - The empty box shows recent searches as chips and four groups: category
+    (backend, frontend, fullstack, mobile), technology, location (a city,
+    remote, hybrid, field work) and pay (over 10k, 15k, 20k, 25k PLN, and a
+    custom range). A legend lists the keys: Esc closes, arrows move, Enter
+    searches, Tab adds a tag, Backspace removes one.
+  - The placeholder says to search among 20,719 offers by position,
+    technology, location or company. The page has a domain row (IT,
+    marketing, customer service, sales, HR, engineering, other) and a
+    filters button.
+  - A card shows the contract type, the pay with its unit (per hour or per
+    month), skill tags, the company and the location.
+
+## Interface standards
+Pages read on 2026-12-17. NN/g and Baymard sell research and training, and
+Baymard's full articles are partly paid. Neither sells a job board.
+- Suggestion lists, Baymard, 2022-08-02. At most about 10 suggestions on
+  desktop and 4 to 8 on mobile. No scrollbar inside the list. Scope
+  suggestions, such as a category, are styled differently from plain ones.
+  Highlight the predicted part. The active item is clearly marked, Up and
+  Down move through the list, and Return picks. Verified:
+  https://baymard.com/blog/autocomplete-design
+- Suggestions, NN/g, 2018-05-20. Do not suggest a query that returns zero or
+  irrelevant results. Style typed text and suggested text differently. Show
+  scope as a distinct part, indented under the suggestion. In their study
+  users picked a suggestion in 23% of the cases where one was offered.
+  Verified: https://www.nngroup.com/articles/site-search-suggestions/
+- Search box, NN/g, 2001-05-12 (old). Make it a wide type-in field on every
+  page. Keep advanced search off the home page and offer it from the results.
+  Scoped search is risky: default to all, show the scope and give a one-click
+  way to widen it. Verified:
+  https://www.nngroup.com/articles/search-visible-and-simple/
+- Filters, NN/g, 2014-03-16. Faceted navigation is several filters, one per
+  dimension. It costs more to build and maintain than simple filters and
+  needs metadata for every facet. Verified:
+  https://www.nngroup.com/articles/filters-vs-facets/
+- Mobile filters, NN/g, 2015-07-26. Show them in a tray over the results, not
+  on a separate screen, and keep the total count visible. Users need to see
+  the effect of a filter at once. Verified:
+  https://www.nngroup.com/articles/mobile-faceted-search/
+- Baymard's filtering hub (undated, 2026 copyright) reports that 51% of sites
+  lack all five essential filter types (price, rating, color, size, brand),
+  and 20% do not show the applied filters in an overview. It names a standard
+  on combining values within one filter but gives no detail. Secondary, read
+  from the hub's summaries: https://baymard.com/research/ecommerce-product-lists
+- Accessibility, W3C APG. A combobox keeps focus in the input and points to
+  the highlighted option with `aria-activedescendant`. Enter accepts and
+  Escape closes. A multi-select listbox sets `aria-multiselectable`. The
+  patterns have no chip input, so these two are the nearest. Verified:
+  https://www.w3.org/WAI/ARIA/apg/patterns/combobox/ and
+  https://www.w3.org/WAI/ARIA/apg/patterns/listbox/
+- Algolia documents counts per facet value and AND or OR between facet
+  filters. It does not say that a facet's counts ignore its own selection.
+  Vendor: https://www.algolia.com/doc/guides/managing-results/refine-results/faceting/
+- Google Cloud Talent Solution documents OR, AND and NOT operators, spelling
+  correction, title autocomplete, histogram counts per facet and commute
+  search by driving, transit, walking or cycling, up to one hour on
+  historical traffic. Vendor:
+  https://docs.cloud.google.com/talent-solution/job-search/docs
+- LinkedIn lets a member keep at most 20 job alerts, daily or weekly. Verified,
+  page "last updated 8 months ago":
+  https://www.linkedin.com/help/linkedin/answer/a511279
+
+## Features seen on other sites
+Pages read on 2026-12-17, none dated. Help and feature pages are the vendors'
+own words and show what a site offers, not that users want it. Vendor.
+- Google Flights. A dates grid and a price graph for flexible dates. Tracking
+  a route with any dates, with emails when the price changes significantly.
+  "Best" and "Cheapest" tabs, where "Best" weighs price, convenience and ease.
+  A beta badge for a price at least 20% below the typical median of 12
+  months. https://support.google.com/travel/answer/7664728 and
+  https://support.google.com/travel/answer/6235879 and
+  https://support.google.com/travel/answer/16497283
+- KAYAK. Flexible dates of plus or minus 3 days, a weekend or a month. Price
+  alerts, typically on a 10% change. A price forecast for the next 7 days
+  with a confidence level. A hotel map that opens by default with prices on
+  it. A "freebies" filter. The filter list varies by destination and dates. A
+  free-text "Smart Filters" box that applies the matching filters. About half
+  of the search page was read verbatim and the rest from a summary, so the
+  Explore map is secondary. https://www.kayak.com/c/help/search/ and
+  https://www.kayak.com/c/help/pricing/
+- Rightmove. Draw your own search area on a map (signed in), with distance
+  as the fallback (a quarter mile up to 40 miles). Saved searches with alerts
+  at a frequency set per search (instantly, daily, every 3 days, every 7
+  days), at most 20. Keyword Sort: up to 3 keywords move matching listings
+  up without removing the others. https://faq.rightmove.co.uk/support/home/
+- Zoopla. A travel-time filter of 15 minutes to 1 hour 15, by driving,
+  walking, train, public transport or cycling, combinable with the other
+  filters. Alerts for new listings and price reductions.
+  https://www.zoopla.co.uk/travel-time/
+- Job boards. Posted-within filters at justjoin.it, Levels.fyi and Built In.
+  "Salary only" at justjoin.it, and a salary-only list at rocketjobs.pl.
+  solid.jobs says all its offers carry pay ranges, which is a site policy.
+  Wellfound shows an equity range or "no equity" on the listing. Remote by
+  region and country at RemoteOK, with no timezone filter seen. Language
+  proficiency at justjoin.it. At Built In: company size, "early applicant",
+  "easy apply" and at most 25 job alerts. Stage tags on Wellfound's company
+  cards, not as filters. A benefits filter at RemoteOK with tags such as "no
+  whiteboard interview" and "async". An identity check at rocketjobs.pl that
+  tells recruiters a human applied.
+- Not found on any page read, which is not proof that they do not exist:
+  must-have against nice-to-have skills, hiding jobs already applied to,
+  "new since your last visit", compare, exclude keywords, visa or relocation
+  filters.
 
 ## Engines
 Each fact has its source and label.
@@ -159,6 +293,51 @@ Analysis, to be decided in design, not a decision.
   function can serve the canonical URL and the cache key. Open, backlog
   entry 39.
 
+### Proposals from the 2026-12-17 discussion
+Analysis and the owner's views, to be decided in design. None is a decision.
+- One text box for words and chips of a few kinds, and separate controls for
+  the rest. Chips: skills first, later categories and companies. Location,
+  pay, contract, level and work mode are filters in a panel, and the applied
+  ones show as removable chips under the box. Picking a suggestion for a
+  filter sets that filter. Reasons: facets cost more than simple filters
+  (NN/g, 2014), users pick a suggestion in a minority of cases (NN/g, 2018)
+  so the box must work as plain text, and theprotocol.it spreads the same
+  inputs over four boxes. Our reading, not tested.
+- Update the results in place when a chip is added. The owner dislikes the
+  redirect on theprotocol.it, which is an unverified observation.
+- Chips of one kind are OR by default, and results are sorted by how many
+  chips match. In the built grammar a space is AND
+  (`design/search-query-syntax.md`), so this is a rule for chips and not
+  for words. Our reasoning. Open in `ideas/search-chips-as-typed-terms.md`.
+- "Nice to have" chips that move matches up without removing the rest, as
+  Rightmove's Keyword Sort does. The candidate marks them, so employers fill
+  in nothing more. A skill level on the posting stays deferred
+  (`design/job-posting-fields.md`).
+- A skill is a plain code such as `java`, never a version such as `java 8+`.
+  The owner doubts that employers will fill in versions. Versions stay in
+  the text, which the text search finds.
+- No radius search. The owner finds it rarely useful, since people look in
+  their own city. Named areas, such as the Tri-City, stay, and a map shows
+  the distance. No document describes the map yet. Its coordinates come from
+  the places data.
+- Titles are too varied to be chips: "Java developer", "Java engineer" and
+  "Java backend developer" are one job (owner). A category chosen by the
+  employer is the normalized role, and it fits non-IT roles such as a
+  surgeon. A skill says what the person must know or do, a category what
+  kind of job it is, and a domain which field. They would be separate tables:
+  a category has one domain, a skill can have several, and a posting stores
+  its categories so that the domain follows. A design topic, not written yet.
+- A domain selector above the box, as the owner's No Fluff Jobs screenshot
+  shows, scopes the suggestions and categories. The filter panel could follow
+  the domain, as KAYAK's list follows the destination.
+- Possible differentiators, none seen on the job boards we read: OR across
+  skills with ranking by matches, nice-to-have chips, pay in context (a
+  posting's pay against similar ones, as Google's deal badge does for fares,
+  which needs enough data), filters that follow the domain, a map with pay on
+  the pins, and sort tabs that explain "best". Alerts are expected, and the
+  part we did not see is an alert that stores the chip query. No source we
+  read measures which of these candidates use.
+
 ## Not verified
 - Whether PostgreSQL 19's `polish` configuration exists on our image, and how
   well it stems IT job text that mixes Polish and English.
@@ -171,3 +350,15 @@ Analysis, to be decided in design, not a decision.
 - Hosting cost, licenses and managed-service support for PostgreSQL 19 and
   OpenSearch.
 - Whether competitors' filter facets are computed live or cached.
+- How the theprotocol.it box behaves when typing, and every owner's
+  observation above. No Fluff Jobs is known only from the owner.
+- Whether a skills-first chip box with a filter panel beats separate boxes.
+  No source we read tested job boards.
+- Which of the proposed differentiators candidates would use.
+- Unreadable on 2026-12-17: Zillow, Domain, eBay, Allegro, Glassdoor,
+  ZipRecruiter, Bulldogjob and WeWorkRemotely (HTTP 403), the help pages of
+  Skyscanner, Booking, Airbnb and Otodom (no articles), Indeed's help (404),
+  and Material Design's chip page (did not render).
+- Baymard on filter counts, apply buttons and AND or OR across filters. NN/g
+  on apply buttons and on counts next to filter values.
+- Whether Algolia's counts ignore a facet's own selection.

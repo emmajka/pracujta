@@ -36,6 +36,15 @@ still offers places, and picking one sets that filter. A `company` chip may
 follow. The examples above use `place:` only to show the syntax. Suggestions
 come from backlog entry 58.
 
+Added 2026-12-17 (owner discussion):
+- A skill is a plain code, never a version such as `java 8+`.
+- Chips of one kind could be OR by default, sorted by how many match. The
+  built grammar makes a space AND, so this is a rule for chips only.
+- A chip could be marked "nice to have": it moves matches up and removes
+  none, as Rightmove's Keyword Sort does (`research/search.md`). The
+  candidate marks it, so employers fill in nothing more.
+- Kinds beyond skill need `skills-categories-and-domains.md`.
+
 Open questions:
 - Which kinds exist at launch (skill, position, company, place?), and which
   index field each one maps to.
