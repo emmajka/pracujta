@@ -57,7 +57,7 @@ func TestParseMinorUnits_Rejects(t *testing.T) {
 		decimals     int
 		expectedCode string
 	}{
-		{name: "empty", text: "", decimals: 2, expectedCode: "invalid_format"},
+		{name: "empty", text: "", decimals: 2, expectedCode: "required"},
 		{name: "a dot alone", text: ".", decimals: 2, expectedCode: "invalid_format"},
 		{name: "dot without digits before it", text: ".5", decimals: 2, expectedCode: "invalid_format"},
 		{name: "dot without digits after it", text: "5.", decimals: 2, expectedCode: "invalid_format"},
@@ -100,6 +100,7 @@ func TestParseMinorUnits_Rejects(t *testing.T) {
 
 func FuzzParseMinorUnits(f *testing.F) {
 	f.Add("20000.50", 2)
+	f.Add("", 2)
 	f.Add("100000000", 0)
 	f.Add("100000000.001", 3)
 	f.Add("0000000100", 2)
@@ -116,7 +117,7 @@ func FuzzParseMinorUnits(f *testing.F) {
 		actual, problem := parseMinorUnits(text, decimals)
 
 		if problem != "" {
-			if actual != 0 || (problem != validation.CodeInvalidFormat && problem != validation.CodeOutOfRange) {
+			if actual != 0 || (problem != validation.CodeRequired && problem != validation.CodeInvalidFormat && problem != validation.CodeOutOfRange) {
 				t.Fatalf("refusing %q at %d gave %d and %q", text, decimals, actual, problem)
 			}
 

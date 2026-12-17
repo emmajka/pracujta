@@ -69,10 +69,10 @@ func New(in Input, field string) (*Pay, []validation.FieldError) {
 	var minimum, maximum int64
 	if currencySupported {
 		var problem string
-		if minimum, problem = newAmount(in.Min, currency); problem != "" {
+		if minimum, problem = parseMinorUnits(in.Min, currency.Decimals); problem != "" {
 			problems = append(problems, validation.FieldError{Field: field + ".min", Code: problem})
 		}
-		if maximum, problem = newAmount(in.Max, currency); problem != "" {
+		if maximum, problem = parseMinorUnits(in.Max, currency.Decimals); problem != "" {
 			problems = append(problems, validation.FieldError{Field: field + ".max", Code: problem})
 		}
 		if len(problems) == 0 && maximum < minimum {
@@ -116,13 +116,4 @@ func New(in Input, field string) (*Pay, []validation.FieldError) {
 	}
 
 	return &Pay{Min: minimum, Max: maximum, Currency: currency, Period: period, Basis: basis}, nil
-}
-
-// newAmount returns an error code, or "".
-func newAmount(text string, currency Currency) (int64, string) {
-	if text == "" {
-		return 0, validation.CodeRequired
-	}
-
-	return parseMinorUnits(text, currency.Decimals)
 }
