@@ -434,6 +434,13 @@ func TestNewDraft_RejectsIncompletePay(t *testing.T) {
 			},
 		},
 		{
+			name:  "maximum missing with a supported currency",
+			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{Min: "1", Currency: "PLN", Period: "hour", Basis: "net"}}},
+			expected: []domain.FieldError{
+				{Field: "contractOptions[0].pay.max", Code: "required"},
+			},
+		},
+		{
 			name:  "everything but the basis",
 			input: []domain.ContractOptionInput{{Type: "b2b", Pay: &domain.PayInput{Min: "1", Max: "2", Currency: "PLN", Period: "hour"}}},
 			expected: []domain.FieldError{

@@ -62,16 +62,26 @@ func newPay(in PayInput, field string) (*Pay, []FieldError) {
 	currencySupported := currency.isSupported()
 
 	var problems []FieldError
-	minimum, problem := newAmount(in.Min, currency, currencySupported)
-	if problem != "" {
-		problems = append(problems, FieldError{Field: field + ".min", Code: problem})
-	}
-	maximum, problem := newAmount(in.Max, currency, currencySupported)
-	if problem != "" {
-		problems = append(problems, FieldError{Field: field + ".max", Code: problem})
-	}
-	if len(problems) == 0 && currencySupported && maximum < minimum {
-		problems = append(problems, FieldError{Field: field + ".max", Code: CodeOutOfRange})
+	var minimum, maximum int64
+	if currencySupported {
+		var problem string
+		if minimum, problem = newAmount(in.Min, currency); problem != "" {
+			problems = append(problems, FieldError{Field: field + ".min", Code: problem})
+		}
+		if maximum, problem = newAmount(in.Max, currency); problem != "" {
+			problems = append(problems, FieldError{Field: field + ".max", Code: problem})
+		}
+		if len(problems) == 0 && maximum < minimum {
+			problems = append(problems, FieldError{Field: field + ".max", Code: CodeOutOfRange})
+		}
+	} else {
+		// The decimals are unknown, so an amount is checked only when it is missing.
+		if in.Min == "" {
+			problems = append(problems, FieldError{Field: field + ".min", Code: CodeRequired})
+		}
+		if in.Max == "" {
+			problems = append(problems, FieldError{Field: field + ".max", Code: CodeRequired})
+		}
 	}
 
 	switch {
@@ -104,15 +114,11 @@ func newPay(in PayInput, field string) (*Pay, []FieldError) {
 	return &Pay{Min: minimum, Max: maximum, Currency: currency, Period: period, Basis: basis}, nil
 }
 
-// newAmount returns an error code, or "". Without a supported currency the
-// number of decimals is unknown, so only a missing amount is reported.
-func newAmount(text string, currency Currency, currencySupported bool) (int64, string) {
-	switch {
-	case text == "":
+// newAmount returns an error code, or "".
+func newAmount(text string, currency Currency) (int64, string) {
+	if text == "" {
 		return 0, CodeRequired
-	case !currencySupported:
-		return 0, ""
-	default:
-		return parseMinorUnits(text, currency.Decimals)
 	}
+
+	return parseMinorUnits(text, currency.Decimals)
 }
