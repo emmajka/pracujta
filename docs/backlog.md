@@ -43,7 +43,16 @@ Nothing yet.
 
 ## Next
 
-Nothing yet.
+### 63. Model domains and categories (`decide`)
+Skills are plain, domain-neutral codes (entry 47, slice 6). Before a second
+domain or a category field exists, decide how domains and categories are
+stored and used: separate tables (a category has one domain, a skill can
+have several), a posting stores its categories and its domain follows, a
+domain selector in the search box, how many categories a posting has,
+whether they form a tree, and who curates the lists. Needs a design
+document and probably a decision record.
+Done when: a design document is accepted and a decision record exists.
+Source: owner discussion 2026-12-17, `ideas/skills-categories-and-domains.md`.
 
 ## Later
 
@@ -707,7 +716,7 @@ Where each kind comes from today:
   (`design/locations.md`), with a proposed `population` column. Nothing is
   built.
 - Skills: no table. Who curates the list and how aliases are stored are open
-  (question 9 in `design/job-posting-fields.md`).
+  (question 9 in `design/job-posting-fields.md`). Entry 64 holds them.
 - Companies: no table in `api/`. Today a company is only the typed
   `companyName` on a posting (entry 49). Which module owns the name is open.
 - Positions: the contract lists them. There is no source, so they are left out
@@ -740,7 +749,8 @@ To decide:
 - Whether the form and the candidate box share one endpoint.
 - Which kinds exist at launch (entry 54).
 Posting validation should not read this index: the use case checks in
-PostgreSQL that a place code exists. Related: 38, 40, 45, 51, 52, 54 and 55.
+PostgreSQL that a place code exists. Related: 38, 40, 45, 51, 52, 54, 55 and
+64.
 Source: search and locations discussion 2026-12-15.
 
 ### 59. A read-only reviewer subagent (`decide`)
@@ -787,17 +797,6 @@ language, whether the frontend reads the same files, and the fallback
 language. `research/localization.md` has the sources.
 Related: 47 and 61.
 Source: label and language discussion 2026-12-17.
-
-### 63. Model domains and categories (`decide`)
-Skills are plain, domain-neutral codes (entry 47, slice 6). Before a second
-domain or a category field exists, decide how domains and categories are
-stored and used: separate tables (a category has one domain, a skill can
-have several), a posting stores its categories and its domain follows, a
-domain selector in the search box, how many categories a posting has,
-whether they form a tree, and who curates the lists. Needs a design
-document and probably a decision record.
-Done when: a design document is accepted and a decision record exists.
-Source: owner discussion 2026-12-17, `ideas/skills-categories-and-domains.md`.
 
 ### 64. Source, curate and seed the skills list (`decide`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
