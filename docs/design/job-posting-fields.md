@@ -119,8 +119,10 @@ per domain or country, or carry extra data such as a Google mapping.
   plural forms where a label has a count. Places and skills keep names in
   tables. Sources: `../research/localization.md`.
 - Currency: the domain holds the supported list (PLN, EUR, USD, GBP and CHF)
-  and the column holds the three-letter code with no `CHECK` on the list, so
-  a new currency needs a release and no migration. (owner, 2026-12-17)
+  and the column holds the three-letter code with a `CHECK` on the list, so
+  a new currency needs a release and a migration. (owner, 2026-12-17: the
+  domain list. owner, 2026-12-17, later: the `CHECK`, reversing the first
+  decision of no `CHECK`)
 
 ## Skills
 - A posting's skills are rows of posting, skill and position. The order is

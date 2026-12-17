@@ -31,7 +31,7 @@ posting and its locations in one transaction.
   type, when NewDraft, then `unknown_value` and `duplicate` on the type.
 - [x] `TestSupportedCurrencies_HaveTwoDecimals`: given the supported list,
   when each currency's decimals are read, then every one has exactly two.
-- [ ] `TestJobPostingContractOptionRepo_CreateStoresInOrder`: given a
+- [x] `TestJobPostingContractOptionRepo_CreateStoresInOrder`: given a
   posting, when Create gets employment then b2b, then positions are 0 and 1.
 - [ ] `TestCreateJobPosting_StoresContractOptions`: given a valid request
   with two options, when created, then posting, locations and options exist.
@@ -50,8 +50,9 @@ One commit each.
 ## Notes
 - Types: b2b, employment, mandate, specific_task, internship. Periods: hour, day,
   week, month, year. Basis: gross, net. All code sets, with a `CHECK`.
-- Currencies PLN, EUR, USD, GBP, CHF live in the domain, with no `CHECK`.
-  Each has its decimals, all two. Another count fails the test above.
+- Currencies PLN, EUR, USD, GBP, CHF live in the domain and in a `CHECK`, so a
+  new one needs a migration (owner, 2026-12-17, later). Each has its
+  decimals, all two. Another count fails the test above.
 - One option per type, so the type list caps the count. `position` orders.
 - Pay is all or nothing: min, max, currency, period, basis. Equal min and
   max means an exact amount. No pay means undisclosed (owner, 2026-12-17).

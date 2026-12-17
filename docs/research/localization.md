@@ -126,9 +126,9 @@ Proposals only.
 - Places and skills keep names in tables, because they are large and curated.
 - No `languages` table. The supported languages are a short list of tags in
   code, and a new one needs translated catalogs and a release anyway.
-- A `CHECK` stays for structural code sets. Currency is a product list that
-  will grow, so the domain holds it and the database keeps the code only.
-  Open, see `../design/job-posting-fields.md`.
+- A `CHECK` stays for code sets, currency included: the domain holds the
+  list and the `CHECK` repeats it, so a new currency needs a migration. See
+  `../design/job-posting-fields.md`.
 - The rendering approach decides where catalogs are read. Open, see the
   backlog.
 
