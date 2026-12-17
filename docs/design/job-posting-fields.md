@@ -142,6 +142,12 @@ per domain or country, or carry extra data such as a Google mapping.
   justjoin.it stores a level from 1 to 5 per skill (`../research/market.md`).
 - When a candidate filters by a skill that the card hides, the card should
   show the matched skills first. A later improvement.
+- A skill that the employer already chose stays in the suggestions, marked
+  "Already added" and greyed out, so it cannot be picked twice. It is not
+  removed, so a word the employer knows, such as the alias `k8s` or
+  `kubernetes`, never gives an empty list. The suggestion shows the skill's
+  name and the alias that matched. The API still refuses a repeat with
+  `duplicate`. (owner, 2026-12-17)
 
 ## Locations and remote areas
 - A posting counts once, however many locations it has. Lists and counters

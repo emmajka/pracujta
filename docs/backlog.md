@@ -710,7 +710,10 @@ and a few optional fields per kind: a place's parent names and population, a
 skill's aliases (`go` and `golang`), a company's name. The API writes it from
 PostgreSQL (entry 55) and it can be rebuilt from there at any time. The
 search service reads it for `GET /v1/suggest`. The posting form could use the
-same endpoint with a kind and a type, such as `place` and `city`.
+same endpoint with a kind and a type, such as `place` and `city`. Each skill
+hit carries its code, its name in the viewer's language and the alias that
+matched, so the form can mark chosen skills "Already added"
+(`design/job-posting-fields.md`).
 Where each kind comes from today:
 - Places: the planned `locations` and `location_names` tables
   (`design/locations.md`), with a proposed `population` column. Nothing is
