@@ -22,7 +22,7 @@ goes here.
 | A step-by-step procedure the agent repeats | `.claude/skills/<name>/SKILL.md`. It lists steps and points to the rules; it never restates them |
 | Why we build this, for whom, what we bet on | `vision.md` |
 | The order of work, as milestones and epics | `roadmap.md` |
-| Sourced research: market, supply, SEO, search, verification, marketing, payments, revenue, candidate search, list and detail UX, localization, agent instructions | `research/` |
+| Sourced research: market, supply, SEO, search, verification, marketing, payments, revenue, candidate search, list and detail UX, localization, pay transparency, agent instructions | `research/` |
 
 A `CLAUDE.md` is loaded in every session, so it holds only the first kind of
 rule. It names a guide in one line ("before X, read Y") and never repeats it.
@@ -73,6 +73,8 @@ their folder does not say it.
     and our measurements of parsing and of the tokio schedulers.
   - `localization.md`: how labels of coded values reach users in several
     languages, plural forms, language in URLs, and what the database guards.
+  - `pay-transparency.md`: what Polish law and the EU directive require an
+    employer to tell an applicant about pay, and what Google reads from pay.
 - `epics/`: one file per major capability, with its flows, requirements and
   open questions.
   - `job-posting-lifecycle.md`: the journey of a posting from draft to its

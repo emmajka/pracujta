@@ -225,12 +225,13 @@ Source: testing discussion 2026-12-08.
 ### 21. Verify the Polish legal obligations (`decide`)
 Unverified: what Polish law requires of a job board today. Research on
 2026-12-09 found conflicting sources:
-- Pay transparency: the main law is still a draft and its 7 June 2026
-  deadline was missed. Labour Code changes for hiring are reported in force
-  since 24 December 2025, but sources disagree on dates and scope. Secondary
-  sources (2026-12-10): the duty is the employer's, with pay in the ad or
-  before the interview if the ad has none, so pay in the ad may be a product
-  choice (`research/revenue.md`).
+- Pay transparency: the Labour Code duty to give an applicant the pay, an
+  amount or a range, is in the act published on 2025-06-23 and in force
+  after 6 months. It rests on the employer, and the ad is only the first of
+  three stages, so pay in the ad is a product choice (2026-12-17,
+  `research/pay-transparency.md`). Unverified: penalties, whether B2B and
+  civil-law contracts are covered, and the status of the larger bill that
+  implements Directive 2023/970, whose deadline of 7 June 2026 has passed.
 - KSeF e-invoicing: reported mandatory for domestic B2B since 1 February 2026
   (large taxpayers) and 1 April 2026 (others). Penalty dates conflict.
 - Retention of candidate data under UODO guidance: not found.
