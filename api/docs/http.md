@@ -15,6 +15,12 @@ in `api/CLAUDE.md` and the decision is 0004.
   reads path parameters with `r.PathValue`, and its doc comment names them,
   because the path is defined in `cmd/server`.
 
+## Files in the `rest` package
+- `handler.go` holds the one `Handler` type and its constructor.
+- Each endpoint has `<endpoint>.go`, with its method and response type, and
+  `<endpoint>_request.go`, with its request types and their mapping.
+- Helpers that several endpoints share stay in `response.go`.
+
 ## Server and middleware
 - `platform/httpserver` builds the server and runs it with graceful
   shutdown.
