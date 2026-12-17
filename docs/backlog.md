@@ -523,48 +523,25 @@ Source: expand card discussion 2026-12-12.
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Designs: `design/job-posting-fields.md` and `design/job-posting-api.md`. The
 create request takes the title, company name, description, how to apply,
-work time, seniority and locations.
-The proposed order. Each slice ends with `make check` and the integration
-tests. A slice is one commit, except the first:
-1. Scalar fields and code sets: company name, description, how to apply and
-   work time. Work models and hybrid attendance were part of this slice until
-   2026-12-14. Request fields that the design
-   does not have, such as `language`, are removed. Built in three steps, one
-   layer each, each its own commit. Step 1, the domain (2026-12-13, commit
-   `b06ea12`): the rules for these fields in `NewDraft`, which takes each as a
-   parameter and returns a pointer. `workTime` arrives as a pointer, so a
-   missing value and `""` differ. Company name and description are pointers
-   too, but blank text counts as absent. Step 2 (2026-12-14): the use case and
-   its command carry the new fields, and the request lost the fields that were
-   never stored. Locations, seniority, pay and skills return in later slices.
-   Step 3 (2026-12-16): the migration, the repo and the request fields of the
-   handler, for the scalar fields only. Done on 2026-12-16.
-2. Reference data: a port, tables and translations for locations
-   (`design/locations.md`, seeded by entry 51), and the seniority field.
-   Seniority was built on 2026-12-16, as a code set and not a table. Contract
-   types moved to slice 5 (owner, 2026-12-16).
-   Done when: a create request with `seniority` stores it, an unknown value
-   gets 422, and `make check` and `make test-integration` pass. That covers
-   seniority only: the location translations are still open.
-3. Transactions: a decision record that supersedes 0008, and the code, before
-   the first child table (entry 27). Done on 2026-12-14 (per 0010), ahead of
-   order. Create has used it since 2026-12-16.
+work time, seniority, locations and contract options with pay.
+Each slice ends with `make check` and the integration tests, and is one
+commit unless noted:
+1. Scalar fields (company name, description, how to apply, work time).
+   Done 2026-12-13 to 2026-12-16 in three steps: the domain (`b06ea12`), the
+   use case, and the migration with the repo and handler.
+2. Reference data. Seniority is done (2026-12-16), as a code set and not a
+   table. Open: the location translations (the `locations` table is built in
+   slice 4, the seed is entry 51).
+3. Transactions. Done 2026-12-14 (per 0010). Create has used it since
+   2026-12-16.
 4. Locations and remote areas, one `job_posting_locations` row per work
-   option (per 0011). They replace the work model list and the single hybrid
-   attendance. The domain rules are built (2026-12-15, in `NewDraft`). The
-   rest was done on 2026-12-16: the check of a draft's places, the
-   `job_posting_locations` table, the save in one transaction and the
-   `locations` request field, one entry per work option. Real codes need the
-   seed (entry 51).
-5. Contract types and contract options with pay. Contract types are a code
-   set, like seniority. Pay is optional, whole when given, with the maximum
-   required (owner, 2026-12-17). Done on 2026-12-17 in three steps, by a spec
-   that is deleted (see git): the domain rules, the migration, the repo, the
-   save in the create transaction and the `contractOptions` request field.
-6. Skills, with their order.
-On 2026-12-14 the owner moved office and hybrid to each city and added
-remote areas (`design/job-posting-fields.md`). The new rows are stored in
-slice 4. (proposed)
+   option (per 0011). Done 2026-12-15 to 2026-12-16: the domain rules, the
+   table, the save in one transaction and the `locations` request field.
+   Real codes need the seed (entry 51).
+5. Contract types and options with pay. Done 2026-12-17. Contract types are a
+   code set. Pay is optional, whole when given, with the maximum required
+   (owner, 2026-12-17).
+6. Skills, with their order. Not started.
 Create needs only the title. Required fields are checked at submit, which
 comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45, 50
 and 60.
