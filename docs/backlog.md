@@ -798,6 +798,24 @@ document and probably a decision record.
 Done when: a design document is accepted and a decision record exists.
 Source: owner discussion 2026-12-17, `ideas/skills-categories-and-domains.md`.
 
+### 64. Source, curate and seed the skills list (`decide`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+The `skills` table (entry 47, slice 6) starts empty, so the API cannot take
+skills until a list is loaded, as with the locations (entry 51). To decide:
+where the first list comes from (an open source or our own list, and its
+license), who curates it and how an employer asks for a missing skill, and
+the loader that runs after the migrations. Proposed: names and aliases in
+PostgreSQL, like the places: `skill_names(code, lang, name)` and
+`skill_aliases(code, lang or none, alias)`. A name is stored only where it
+differs by language, and a missing one falls back to the default language
+(per 0002). Postings keep only the code. Suggestions need the names and
+aliases (entry 58).
+Related: 47, 51, 58 and 63.
+Done when: the owner has decided the source, the curation and the storage of
+names and aliases, and a design section says so.
+Source: skills discussion 2026-12-17, question 9 in
+`design/job-posting-fields.md`.
+
 ## Done
 
 ### 1. Request fields are accepted but dropped (`decide`)
