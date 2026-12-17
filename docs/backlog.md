@@ -541,12 +541,13 @@ commit unless noted:
 5. Contract types and options with pay. Done 2026-12-17. Contract types are a
    code set. Pay is optional, whole when given, with the maximum required
    (owner, 2026-12-17).
-6. Skills, with their order. Not started.
+6. Skills, with their order. Spec approved 2026-12-17, not built.
 Create needs only the title. Required fields are checked at submit, which
 comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45, 50
 and 60.
 Done when: every slice is built, each one by its spec's list or its own
-`Done when:` line.
+`Done when:` line. Slice 6 is done when its spec's list is ticked.
+Spec: `specs/skills-with-order.md` (slice 6)
 Source: fields discussion 2026-12-12.
 
 ### 48. Invisible characters that the posting rules accept (`decide`)
