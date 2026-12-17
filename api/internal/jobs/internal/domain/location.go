@@ -111,7 +111,7 @@ func newLocation(index int, in LocationInput, placeTypeByCode map[string]PlaceTy
 	switch {
 	case in.WorkModel == "":
 		problems = append(problems, FieldError{Field: field + ".workModel", Code: CodeRequired})
-	case !isWorkModel(model):
+	case !model.isSupported():
 		problems = append(problems, FieldError{Field: field + ".workModel", Code: CodeUnknownValue})
 	}
 
@@ -127,7 +127,7 @@ func newLocation(index int, in LocationInput, placeTypeByCode map[string]PlaceTy
 		var attendanceProblems []FieldError
 		attendance, attendanceProblems = newHybridAttendance(in.HybridAttendance, field+".hybridAttendance")
 		problems = append(problems, attendanceProblems...)
-	case isWorkModel(model) && in.HybridAttendance != nil:
+	case model.isSupported() && in.HybridAttendance != nil:
 		problems = append(problems, FieldError{Field: field + ".hybridAttendance", Code: CodeNotAllowed})
 	}
 	if len(problems) > 0 {
@@ -168,7 +168,7 @@ func checkPlace(code string, model WorkModel, placeTypeByCode map[string]PlaceTy
 	switch {
 	case !ok:
 		return CodeUnknownValue
-	case !isWorkModel(model):
+	case !model.isSupported():
 		return ""
 	case model == WorkModelRemote:
 		if place != PlaceTypeCountry && place != PlaceTypeGroup {

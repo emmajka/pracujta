@@ -1,5 +1,7 @@
 package domain
 
+import "slices"
+
 // WorkModel is how the work is done at one location of a posting.
 type WorkModel string
 
@@ -12,11 +14,10 @@ const (
 	WorkModelOfficeAccess WorkModel = "office_access"
 )
 
-func isWorkModel(model WorkModel) bool {
-	switch model {
-	case WorkModelOffice, WorkModelHybrid, WorkModelRemote, WorkModelOfficeAccess:
-		return true
-	default:
-		return false
-	}
+func workModels() []WorkModel {
+	return []WorkModel{WorkModelOffice, WorkModelHybrid, WorkModelRemote, WorkModelOfficeAccess}
+}
+
+func (m WorkModel) isSupported() bool {
+	return slices.Contains(workModels(), m)
 }

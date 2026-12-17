@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestIsWorkModel(t *testing.T) {
+func TestWorkModel_IsSupported(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -23,15 +23,15 @@ func TestIsWorkModel(t *testing.T) {
 			t.Parallel()
 
 			// When
-			actual := isWorkModel(tt.in)
+			actual := tt.in.isSupported()
 
 			// Then
-			assert.True(t, actual, "isWorkModel(%q)", tt.in)
+			assert.True(t, actual, "WorkModel(%q).isSupported()", tt.in)
 		})
 	}
 }
 
-func TestIsWorkModel_Rejects(t *testing.T) {
+func TestWorkModel_IsSupported_Rejects(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -50,10 +50,10 @@ func TestIsWorkModel_Rejects(t *testing.T) {
 			t.Parallel()
 
 			// When
-			actual := isWorkModel(tt.in)
+			actual := tt.in.isSupported()
 
 			// Then
-			assert.False(t, actual, "isWorkModel(%q)", tt.in)
+			assert.False(t, actual, "WorkModel(%q).isSupported()", tt.in)
 		})
 	}
 }

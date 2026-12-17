@@ -3,6 +3,7 @@ package domain
 import (
 	"net/mail"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -20,6 +21,14 @@ const (
 	ApplyKindLink  ApplyKind = "link"
 	ApplyKindEmail ApplyKind = "email"
 )
+
+func applyKinds() []ApplyKind {
+	return []ApplyKind{ApplyKindLink, ApplyKindEmail}
+}
+
+func (k ApplyKind) isSupported() bool {
+	return slices.Contains(applyKinds(), k)
+}
 
 // Apply is where a candidate applies, outside our site: we receive no
 // application. The zero value means the employer gave nothing.
@@ -40,11 +49,10 @@ func newApply(in *ApplyInput) (Apply, []FieldError) {
 
 	var problems []FieldError
 	kind := ApplyKind(in.Type)
-	switch kind {
-	case ApplyKindLink, ApplyKindEmail:
-	case "":
+	switch {
+	case in.Type == "":
 		problems = append(problems, FieldError{Field: "apply.type", Code: CodeRequired})
-	default:
+	case !kind.isSupported():
 		problems = append(problems, FieldError{Field: "apply.type", Code: CodeUnknownValue})
 	}
 

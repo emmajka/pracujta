@@ -1,5 +1,7 @@
 package domain
 
+import "slices"
+
 // WorkTime is how many hours the position takes. It says nothing about the
 // contract type.
 type WorkTime string
@@ -9,16 +11,24 @@ const (
 	WorkTimePart WorkTime = "part_time" // fewer hours than a full week
 )
 
+func workTimes() []WorkTime {
+	return []WorkTime{WorkTimeFull, WorkTimePart}
+}
+
+func (w WorkTime) isSupported() bool {
+	return slices.Contains(workTimes(), w)
+}
+
 // newWorkTime treats nil as absent. A pointer to "" is an unknown value.
 func newWorkTime(s *string) (WorkTime, []FieldError) {
 	if s == nil {
 		return "", nil
 	}
 
-	switch workTime := WorkTime(*s); workTime {
-	case WorkTimeFull, WorkTimePart:
-		return workTime, nil
-	default:
+	workTime := WorkTime(*s)
+	if !workTime.isSupported() {
 		return "", []FieldError{{Field: "workTime", Code: CodeUnknownValue}}
 	}
+
+	return workTime, nil
 }

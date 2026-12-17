@@ -1,5 +1,7 @@
 package domain
 
+import "slices"
+
 type Seniority string
 
 const (
@@ -11,17 +13,27 @@ const (
 	SeniorityManager Seniority = "manager"
 )
 
+func seniorities() []Seniority {
+	return []Seniority{
+		SeniorityIntern, SeniorityJunior, SeniorityMid,
+		SenioritySenior, SeniorityLead, SeniorityManager,
+	}
+}
+
+func (s Seniority) isSupported() bool {
+	return slices.Contains(seniorities(), s)
+}
+
 // newSeniority treats nil as absent. A pointer to "" is an unknown value.
 func newSeniority(s *string) (Seniority, []FieldError) {
 	if s == nil {
 		return "", nil
 	}
 
-	switch seniority := Seniority(*s); seniority {
-	case SeniorityIntern, SeniorityJunior, SeniorityMid,
-		SenioritySenior, SeniorityLead, SeniorityManager:
-		return seniority, nil
-	default:
+	seniority := Seniority(*s)
+	if !seniority.isSupported() {
 		return "", []FieldError{{Field: "seniority", Code: CodeUnknownValue}}
 	}
+
+	return seniority, nil
 }
