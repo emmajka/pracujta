@@ -110,6 +110,7 @@ linters:
             - pracujta/internal/jobs/internal/port/out$
             - pracujta/internal/jobs/internal/domain$
             - pracujta/internal/jobs/internal/domain/location$
+            - pracujta/internal/jobs/internal/domain/skill$
         layer-adapter:
           list-mode: lax
           files:

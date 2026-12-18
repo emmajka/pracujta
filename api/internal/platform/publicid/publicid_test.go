@@ -54,9 +54,9 @@ func TestGenerator_ReturnsDistinctIDs(t *testing.T) {
 	generator := publicid.NewGenerator()
 
 	// When
-	distinct := map[string]bool{}
+	distinct := map[string]struct{}{}
 	for range 1000 {
-		distinct[generator.NewPublicID()] = true
+		distinct[generator.NewPublicID()] = struct{}{}
 	}
 
 	// Then

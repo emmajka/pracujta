@@ -59,12 +59,13 @@ func Codes(inputs []Input) []string {
 	}
 
 	var codes []string
-	seen := make(map[string]bool, len(inputs))
+	seen := make(map[string]struct{}, len(inputs))
 	for _, in := range inputs {
-		if checkLocationCode(in.Code) != "" || seen[in.Code] {
+		_, repeated := seen[in.Code]
+		if checkLocationCode(in.Code) != "" || repeated {
 			continue
 		}
-		seen[in.Code] = true
+		seen[in.Code] = struct{}{}
 		codes = append(codes, in.Code)
 	}
 

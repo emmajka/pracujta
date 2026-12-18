@@ -7,8 +7,8 @@
 Which fields a job posting has, and how they reach Google. Part of the epic
 `../epics/job-posting-lifecycle.md`. The domain checks some of these fields
 (see "Checked by the domain"), but the API stores only the title, company
-name, description, how to apply, work time, seniority, locations and contract
-options with pay. Each item is marked `owner` (decided or agreed by the owner,
+name, description, how to apply, work time, seniority, locations, contract
+options with pay and skills. Each item is marked `owner` (decided or agreed by the owner,
 on 2026-12-11 unless another date is given), `proposed` (a recommendation,
 not confirmed) or `open`. The search service reads these fields
 (`search-service-contract.md`), so a change here is a change there.
@@ -44,8 +44,9 @@ rejects a posting without a complete description.
 
 ## Checked by the domain
 `domain.NewDraft` applies these rules. The API passes the title, company name,
-description, how to apply, work time, seniority, locations and contract
-options to it. For locations it also takes the type of each place code.
+description, how to apply, work time, seniority, locations, contract options
+and skills to it. For locations it also takes the type of each place code, and
+for skills the set of codes that exist.
 
 | Field | Rule |
 |-------|------|
@@ -57,6 +58,7 @@ options to it. For locations it also takes the type of each place code.
 | Seniority | `intern`, `junior`, `mid`, `senior`, `lead` or `manager`. |
 | Locations | At most 80 rows, of which at most 10 sites (a city and a street) and 50 remote rows. A row has a code (at most 32 characters, no control characters), a work model (`office`, `hybrid`, `remote` or `office_access`), an optional street of at most 200 characters on one line, and for `hybrid` an optional attendance: minimum days, optional maximum days above it, and `week` or `month`, within 1 to 4 days a week or 1 to 16 a month. No attendance means "to be agreed". A city is needed for office, hybrid and office access, and a country or a group for remote. Refused: a repeated row, the world with another remote row, and office access without a remote row. Details: `locations.md`. |
 | Contract options | At most 5, one per type, in the order sent. A type is `b2b`, `employment`, `mandate`, `specific_task` or `internship`. Pay is optional, and when given it needs a min, a max, a currency (`PLN`, `EUR`, `USD`, `GBP` or `CHF`), a period (`hour`, `day`, `week`, `month` or `year`) and a basis (`gross` or `net`). Amounts are plain decimals with at most two places, above 0 and up to 100,000,000.00 (a guess), and the max is not below the min. The domain holds them as `int64` minor units. |
+| Skills | At most 20 codes, in the order sent, each code once. A code is a lowercase slug: ASCII letters and digits in groups joined by single dashes, at most 64 characters, such as `dotnet` or `apache-spark`. Each item is judged on its own: `required` (empty), `too_long` (over 64 characters), `invalid_characters` (a control character or invalid UTF-8), `invalid_format` (not a slug, such as `Java`), `unknown_value` (not in the skills list) or `duplicate` (a repeat). A list over 20 gets one `too_long` on `skills`. Display names such as `.NET` are names, not codes (backlog entry 64). |
 
 A host name has at least two labels made of letters, digits and hyphens. No
 label starts or ends with a hyphen, and the last one has a letter. So IP
@@ -73,6 +75,10 @@ For the frontend:
   never JSON numbers, which get a 400. Errors name the option and the field,
   such as `contractOptions[0].type` and `contractOptions[0].pay.max`. A list
   over 5 gets one `contractOptions` error.
+- Skills are sent as `skills`, an array of up to 20 codes in the order the
+  employer wants. Errors name the item, such as `skills[2]`, and a list over
+  20 gets one `skills` error. The response carries no skills yet, there are
+  no names until entry 64 and no list to pick from until entry 58.
 - A `mailto:` link must percent-encode the address, because `?`, `&` and `%`
   mean something else there
   (https://www.rfc-editor.org/rfc/rfc6068, read on 2026-12-14).

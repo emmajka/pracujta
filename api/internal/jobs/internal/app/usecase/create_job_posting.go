@@ -8,6 +8,7 @@ import (
 
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/jobs/internal/domain/location"
+	"pracujta/internal/jobs/internal/domain/skill"
 	"pracujta/internal/jobs/internal/port/in"
 	"pracujta/internal/jobs/internal/port/out"
 )
@@ -21,7 +22,9 @@ type CreateJobPosting struct {
 	jobPostingRepo               out.JobPostingRepo
 	jobPostingLocationRepo       out.JobPostingLocationRepo
 	jobPostingContractOptionRepo out.JobPostingContractOptionRepo
+	jobPostingSkillRepo          out.JobPostingSkillRepo
 	locationRepo                 out.LocationRepo
+	skillRepo                    out.SkillRepo
 	uuidGen                      out.UUIDGenerator
 	publicIDGen                  out.PublicIDGenerator
 }
@@ -31,7 +34,9 @@ func NewCreateJobPosting(
 	jobPostingRepo out.JobPostingRepo,
 	jobPostingLocationRepo out.JobPostingLocationRepo,
 	jobPostingContractOptionRepo out.JobPostingContractOptionRepo,
+	jobPostingSkillRepo out.JobPostingSkillRepo,
 	locationRepo out.LocationRepo,
+	skillRepo out.SkillRepo,
 	uuidGen out.UUIDGenerator,
 	publicIDGen out.PublicIDGenerator,
 ) *CreateJobPosting {
@@ -40,7 +45,9 @@ func NewCreateJobPosting(
 		jobPostingRepo:               jobPostingRepo,
 		jobPostingLocationRepo:       jobPostingLocationRepo,
 		jobPostingContractOptionRepo: jobPostingContractOptionRepo,
+		jobPostingSkillRepo:          jobPostingSkillRepo,
 		locationRepo:                 locationRepo,
+		skillRepo:                    skillRepo,
 		uuidGen:                      uuidGen,
 		publicIDGen:                  publicIDGen,
 	}
@@ -52,8 +59,13 @@ func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCo
 		return nil, err
 	}
 
+	knownSkills, err := u.lookUpSkills(ctx, cmd.Skills)
+	if err != nil {
+		return nil, err
+	}
+
 	for attempt := 1; ; attempt++ {
-		draft, err := u.newDraft(cmd, placeTypeByCode)
+		draft, err := u.newDraft(cmd, placeTypeByCode, knownSkills)
 		if err != nil {
 			return nil, err
 		}
@@ -92,6 +104,20 @@ func (u *CreateJobPosting) lookUpPlaceTypes(
 	return placeTypeByCode, nil
 }
 
+func (u *CreateJobPosting) lookUpSkills(ctx context.Context, skills []string) (map[string]struct{}, error) {
+	codes := skill.Codes(skills)
+	if len(codes) == 0 {
+		return nil, nil
+	}
+
+	knownSkills, err := u.skillRepo.GetExistingCodes(ctx, codes)
+	if err != nil {
+		return nil, fmt.Errorf("get existing skill codes: %w", err)
+	}
+
+	return knownSkills, nil
+}
+
 func (u *CreateJobPosting) saveDraft(ctx context.Context, draft *domain.JobPosting) error {
 	if err := u.jobPostingRepo.Create(ctx, draft); err != nil {
 		return fmt.Errorf("create job posting: %w", err)
@@ -102,6 +128,9 @@ func (u *CreateJobPosting) saveDraft(ctx context.Context, draft *domain.JobPosti
 	if err := u.jobPostingContractOptionRepo.Create(ctx, draft.ID, draft.ContractOptions); err != nil {
 		return fmt.Errorf("create job posting contract options: %w", err)
 	}
+	if err := u.jobPostingSkillRepo.Create(ctx, draft.ID, draft.Skills); err != nil {
+		return fmt.Errorf("create job posting skills: %w", err)
+	}
 
 	return nil
 }
@@ -110,6 +139,7 @@ func (u *CreateJobPosting) saveDraft(ctx context.Context, draft *domain.JobPosti
 func (u *CreateJobPosting) newDraft(
 	cmd in.CreateJobPostingCommand,
 	placeTypeByCode map[string]location.PlaceType,
+	knownSkills map[string]struct{},
 ) (*domain.JobPosting, error) {
 	id, err := u.uuidGen.NewUUID()
 	if err != nil {
@@ -130,6 +160,8 @@ func (u *CreateJobPosting) newDraft(
 		cmd.Locations,
 		placeTypeByCode,
 		cmd.ContractOptions,
+		cmd.Skills,
+		knownSkills,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("new job posting draft: %w", err)

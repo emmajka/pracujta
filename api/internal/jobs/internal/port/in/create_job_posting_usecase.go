@@ -17,6 +17,7 @@ type CreateJobPostingCommand struct {
 	Seniority       *string
 	Locations       []location.Input
 	ContractOptions []domain.ContractOptionInput
+	Skills          []string
 }
 
 // CreateJobPostingUseCase creates a new job posting as a draft.

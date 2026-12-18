@@ -13,10 +13,10 @@ import (
 	"pracujta/internal/jobs/internal/domain/validation"
 )
 
-func knownCodes(codes ...string) map[string]bool {
-	known := make(map[string]bool, len(codes))
+func knownCodes(codes ...string) map[string]struct{} {
+	known := make(map[string]struct{}, len(codes))
 	for _, code := range codes {
-		known[code] = true
+		known[code] = struct{}{}
 	}
 
 	return known
@@ -39,7 +39,7 @@ func TestNew_KeepsOrder(t *testing.T) {
 	tests := []struct {
 		name     string
 		in       []string
-		known    map[string]bool
+		known    map[string]struct{}
 		expected []skill.Code
 	}{
 		{name: "nil list passes", in: nil, known: nil, expected: nil},
@@ -176,7 +176,7 @@ func TestNew_RejectsUnknown(t *testing.T) {
 	tests := []struct {
 		name     string
 		in       []string
-		known    map[string]bool
+		known    map[string]struct{}
 		expected []validation.FieldError
 	}{
 		{name: "a code that no skill has", in: []string{"nope"}, known: knownCodes("go"), expected: []validation.FieldError{field("skills[0]")}},

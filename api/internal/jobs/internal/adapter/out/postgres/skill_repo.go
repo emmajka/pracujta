@@ -20,7 +20,7 @@ func NewSkillRepo(db *pg.DB) *SkillRepo {
 	return &SkillRepo{db: db}
 }
 
-func (r *SkillRepo) GetExistingCodes(ctx context.Context, codes []string) (map[string]bool, error) {
+func (r *SkillRepo) GetExistingCodes(ctx context.Context, codes []string) (map[string]struct{}, error) {
 	const query = `SELECT code FROM jobs.skills WHERE code = ANY($1)`
 
 	rows, err := r.db.Executor(ctx).Query(ctx, query, codes)
@@ -29,9 +29,9 @@ func (r *SkillRepo) GetExistingCodes(ctx context.Context, codes []string) (map[s
 	}
 
 	var code string
-	existing := make(map[string]bool, len(codes))
+	existing := make(map[string]struct{}, len(codes))
 	_, err = pgx.ForEachRow(rows, []any{&code}, func() error {
-		existing[code] = true
+		existing[code] = struct{}{}
 
 		return nil
 	})

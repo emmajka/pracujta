@@ -13,6 +13,7 @@ import (
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/domain/pay"
+	"pracujta/internal/jobs/internal/domain/skill"
 	"pracujta/internal/jobs/internal/domain/validation"
 )
 
@@ -27,6 +28,8 @@ type newDraftArgs struct {
 	locations       []location.Input
 	placeTypeByCode map[string]location.PlaceType
 	contractOptions []domain.ContractOptionInput
+	skills          []string
+	knownSkills     map[string]struct{}
 }
 
 func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, error) {
@@ -35,7 +38,7 @@ func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, erro
 	return domain.NewDraft(
 		"job-1", "abcdefghjk", args.title, args.companyName, args.description,
 		args.apply, args.workTime, args.seniority, args.locations, args.placeTypeByCode,
-		args.contractOptions,
+		args.contractOptions, args.skills, args.knownSkills,
 	)
 }
 
@@ -648,6 +651,69 @@ func TestNewDraft_RejectsBadOptions(t *testing.T) {
 			assert.Nil(t, actual)
 		})
 	}
+}
+
+func TestNewDraft_KeepsSkillsInOrder(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	input := newDraftArgs{
+		title:       "Go developer",
+		skills:      []string{"java", "go"},
+		knownSkills: map[string]struct{}{"go": {}, "java": {}},
+	}
+	expected := []skill.Code{"java", "go"}
+
+	// When
+	actual, err := newDraftFromArgs(t, input)
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual.Skills)
+}
+
+func TestNewDraft_RejectsBadSkills(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	input := newDraftArgs{
+		title:       "Go developer",
+		skills:      []string{"go", "nope"},
+		knownSkills: map[string]struct{}{"go": {}},
+	}
+	expected := []validation.FieldError{{Field: "skills[1]", Code: "unknown_value"}}
+
+	// When
+	actual, err := newDraftFromArgs(t, input)
+
+	// Then
+	var invalid *domain.ValidationError
+	require.ErrorAs(t, err, &invalid)
+	assert.Equal(t, expected, invalid.Fields)
+	assert.Nil(t, actual)
+}
+
+func TestNewDraft_ReportsSkillErrorsAfterContractOptions(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	input := newDraftArgs{
+		title:           "Go developer",
+		contractOptions: []domain.ContractOptionInput{{Type: "x"}},
+		skills:          []string{"nope"},
+	}
+	expected := []validation.FieldError{
+		{Field: "contractOptions[0].type", Code: "unknown_value"},
+		{Field: "skills[0]", Code: "unknown_value"},
+	}
+
+	// When
+	_, err := newDraftFromArgs(t, input)
+
+	// Then
+	var invalid *domain.ValidationError
+	require.ErrorAs(t, err, &invalid)
+	assert.Equal(t, expected, invalid.Fields)
 }
 
 func FuzzNewDraft(f *testing.F) {

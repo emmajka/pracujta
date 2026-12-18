@@ -47,23 +47,23 @@ func (_m *SkillRepo) EXPECT() *SkillRepo_Expecter {
 }
 
 // GetExistingCodes provides a mock function for the type SkillRepo
-func (_mock *SkillRepo) GetExistingCodes(ctx context.Context, codes []string) (map[string]bool, error) {
+func (_mock *SkillRepo) GetExistingCodes(ctx context.Context, codes []string) (map[string]struct{}, error) {
 	ret := _mock.Called(ctx, codes)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetExistingCodes")
 	}
 
-	var r0 map[string]bool
+	var r0 map[string]struct{}
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, []string) (map[string]bool, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, []string) (map[string]struct{}, error)); ok {
 		return returnFunc(ctx, codes)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, []string) map[string]bool); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, []string) map[string]struct{}); ok {
 		r0 = returnFunc(ctx, codes)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(map[string]bool)
+			r0 = ret.Get(0).(map[string]struct{})
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, []string) error); ok {
@@ -104,12 +104,12 @@ func (_c *SkillRepo_GetExistingCodes_Call) Run(run func(ctx context.Context, cod
 	return _c
 }
 
-func (_c *SkillRepo_GetExistingCodes_Call) Return(stringToBool map[string]bool, err error) *SkillRepo_GetExistingCodes_Call {
-	_c.Call.Return(stringToBool, err)
+func (_c *SkillRepo_GetExistingCodes_Call) Return(stringToVal map[string]struct{}, err error) *SkillRepo_GetExistingCodes_Call {
+	_c.Call.Return(stringToVal, err)
 	return _c
 }
 
-func (_c *SkillRepo_GetExistingCodes_Call) RunAndReturn(run func(ctx context.Context, codes []string) (map[string]bool, error)) *SkillRepo_GetExistingCodes_Call {
+func (_c *SkillRepo_GetExistingCodes_Call) RunAndReturn(run func(ctx context.Context, codes []string) (map[string]struct{}, error)) *SkillRepo_GetExistingCodes_Call {
 	_c.Call.Return(run)
 	return _c
 }

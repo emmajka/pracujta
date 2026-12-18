@@ -536,37 +536,6 @@ a stored summary is needed (`design/job-posting-fields.md` says not now), and
 apply as data on the posting. Related: 26, 39 and 40.
 Source: expand card discussion 2026-12-12.
 
-### 47. Build the posting fields in slices (`build`)
-Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
-Designs: `design/job-posting-fields.md` and `design/job-posting-api.md`. The
-create request takes the title, company name, description, how to apply,
-work time, seniority, locations and contract options with pay.
-Each slice ends with `make check` and the integration tests, and is one
-commit unless noted:
-1. Scalar fields (company name, description, how to apply, work time).
-   Done 2026-12-13 to 2026-12-16 in three steps: the domain (`b06ea12`), the
-   use case, and the migration with the repo and handler.
-2. Reference data. Seniority is done (2026-12-16), as a code set and not a
-   table. Open: the location translations (the `locations` table is built in
-   slice 4, the seed is entry 51).
-3. Transactions. Done 2026-12-14 (per 0010). Create has used it since
-   2026-12-16.
-4. Locations and remote areas, one `job_posting_locations` row per work
-   option (per 0011). Done 2026-12-15 to 2026-12-16: the domain rules, the
-   table, the save in one transaction and the `locations` request field.
-   Real codes need the seed (entry 51).
-5. Contract types and options with pay. Done 2026-12-17. Contract types are a
-   code set. Pay is optional, whole when given, with the maximum required
-   (owner, 2026-12-17).
-6. Skills, with their order. Spec approved 2026-12-17, not built.
-Create needs only the title. Required fields are checked at submit, which
-comes later with the edit endpoint (entry 16). Related: 1, 26, 27, 45, 50
-and 60.
-Done when: every slice is built, each one by its spec's list or its own
-`Done when:` line. Slice 6 is done when its spec's list is ticked.
-Spec: `specs/skills-with-order.md` (slice 6)
-Source: fields discussion 2026-12-12.
-
 ### 48. Invisible characters that the posting rules accept (`decide`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 `domain.NewDraft` accepts these, and probably should not:
@@ -832,6 +801,11 @@ alternative terms in 28 languages, Polish included, and is free to
 download. Still open: the licence of the full dataset, the Polish labels and
 the coverage of IT skills. Downloading it needs the owner's permission
 (`research/job-taxonomy.md`).
+Curation must also settle removals and merges: create looks the codes up
+before its transaction, so a skill removed in between fails on the foreign
+key and the employer gets a 500, not `unknown_value` at `skills[i]`. The
+locations lookup has the same gap. Either skills are never deleted (a merge
+keeps the old code as an alias), or that error is mapped to a field error.
 Related: 47, 51, 58, 63 and 65.
 Done when: the owner has decided the source, the curation and the storage of
 names and aliases, and a design section says so.
@@ -876,6 +850,17 @@ server. `pg.NewPool` needs a real database and waits for entry 17.
 Done on 2026-12-14 (per 0010): `TxProvider` and `pg.DB` are back, and
 nothing uses them yet. The commit uses the request context. Design:
 `design/transactions.md`.
+
+### 47. Build the posting fields in slices (`build`)
+Done on 2026-12-18. The six slices are built: scalar fields, reference data,
+transactions, locations, contract options with pay, and skills with their
+order (`domain/skill`, migrations `00005` and `00006`). Spec deleted, see
+git. Still open: real location codes need the seed (entry 51), and skills
+need their list (entry 64). The owner has not committed it yet.
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Designs: `design/job-posting-fields.md` and `design/job-posting-api.md`.
+Related: 1, 26, 27, 45, 50 and 60. Source: fields discussion 2026-12-12. The
+slice texts and the spec are in git history.
 
 ### 66. Write lists of rows in one statement (`build`)
 Done on 2026-12-18: `JobPostingLocationRepo` and

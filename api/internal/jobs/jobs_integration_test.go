@@ -317,3 +317,71 @@ func TestHandlers_CreateJobPosting_StoresNothingWhenAnOptionFails(t *testing.T) 
 		assert.Zero(t, count, table)
 	}
 }
+
+func TestHandlers_CreateJobPosting_Returns201AndStoresSkills(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.skills (code) VALUES ('go'), ('java'), ('k8s')")
+	require.NoError(t, err)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","skills":["java","go"]}`)
+	recorder := httptest.NewRecorder()
+	expected := []string{"java", "go"}
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	require.Equal(t, 201, recorder.Code)
+	rows, err := ts.pool.Query(t.Context(), "SELECT skill_code FROM jobs.job_posting_skills ORDER BY position")
+	require.NoError(t, err)
+	actual, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestHandlers_CreateJobPosting_StoresNothingWhenASkillFails(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.skills (code) VALUES ('go'), ('java')")
+	require.NoError(t, err)
+	// Only a constraint added here can fail a row that the domain accepts.
+	_, err = ts.pool.Exec(t.Context(), "ALTER TABLE jobs.job_posting_skills "+
+		"ADD CONSTRAINT refuse_second_row CHECK (position < 1)")
+	require.NoError(t, err)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","skills":["go","java"]}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 500, recorder.Code)
+	assert.Zero(t, jobsCount(t, ts.pool))
+	var count int
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT count(*) FROM jobs.job_posting_skills").Scan(&count))
+	assert.Zero(t, count)
+}
+
+func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenASkillIsUnknown(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.skills (code) VALUES ('go')")
+	require.NoError(t, err)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","skills":["go","nope"]}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 422, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"field":"skills[1]","code":"unknown_value"}]}`, recorder.Body.String())
+	assert.Zero(t, jobsCount(t, ts.pool))
+}

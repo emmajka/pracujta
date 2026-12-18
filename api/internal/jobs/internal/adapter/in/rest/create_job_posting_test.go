@@ -349,6 +349,46 @@ func TestHandler_CreateJobPosting_MapsContractOptionsToCommand(t *testing.T) {
 	}
 }
 
+func TestHandler_CreateJobPosting_MapsSkillsToCommand(t *testing.T) {
+	t.Parallel()
+	ts := newHandlerTestSetup(t)
+
+	// Given
+	rec := httptest.NewRecorder()
+	req := handlerCreateRequest(t, `{"title":"Go developer","skills":["java","go"]}`)
+	expected := in.CreateJobPostingCommand{Title: "Go developer", Skills: []string{"java", "go"}}
+	ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, expected).Return(&domain.JobPosting{}, nil).Once()
+
+	// When
+	ts.target.CreateJobPosting(rec, req)
+
+	// Then
+	assert.Equal(t, 201, rec.Code)
+}
+
+func TestHandler_CreateJobPosting_Returns422ForBadSkills(t *testing.T) {
+	t.Parallel()
+	ts := newHandlerTestSetup(t)
+
+	// Given
+	rec := httptest.NewRecorder()
+	req := handlerCreateRequest(t, `{"title":"Go developer","skills":["go","Java","go"]}`)
+	err := &domain.ValidationError{Fields: []validation.FieldError{
+		{Field: "skills[1]", Code: "invalid_format"},
+		{Field: "skills[2]", Code: "duplicate"},
+	}}
+	ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil, err).Once()
+
+	// When
+	ts.target.CreateJobPosting(rec, req)
+
+	// Then
+	assert.Equal(t, 422, rec.Code)
+	assert.JSONEq(t,
+		`{"errors":[{"field":"skills[1]","code":"invalid_format"},{"field":"skills[2]","code":"duplicate"}]}`,
+		rec.Body.String())
+}
+
 func TestHandler_CreateJobPosting_RejectsInvalidBody(t *testing.T) {
 	t.Parallel()
 

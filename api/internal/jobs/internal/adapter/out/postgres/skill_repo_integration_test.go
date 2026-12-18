@@ -41,7 +41,7 @@ func TestSkillRepo_GetExistingCodes_ReturnsKnownCodes(t *testing.T) {
 	// Given
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.skills (code) VALUES ('java'), ('go'), ('k8s')")
 	require.NoError(t, err)
-	expected := map[string]bool{"java": true, "go": true}
+	expected := map[string]struct{}{"java": {}, "go": {}}
 
 	// When
 	actual, err := ts.target.GetExistingCodes(t.Context(), []string{"java", "go", "nope"})
@@ -58,7 +58,7 @@ func TestSkillRepo_GetExistingCodes_ReturnsEachCodeOnceWhenAskedTwice(t *testing
 	// Given
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.skills (code) VALUES ('java'), ('go')")
 	require.NoError(t, err)
-	expected := map[string]bool{"java": true}
+	expected := map[string]struct{}{"java": {}}
 
 	// When
 	actual, err := ts.target.GetExistingCodes(t.Context(), []string{"java", "nope", "java", "nope"})
