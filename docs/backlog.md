@@ -835,7 +835,9 @@ its loader, the Polish and English names, the skill links to fields (the
 Google's `occupationalCategory`, and the removal rule. Proposed: a category
 is never deleted, and a merge keeps the old code as an alias. Create looks
 the code up before its transaction, so a removed one would fail on the
-foreign key, as entry 64 describes for skills.
+foreign key, as entry 64 describes for skills. The loader must also refuse
+to add children to a category that a posting uses, because the leaf check
+runs before the create transaction and no table rule repeats it.
 Done when: a design section says what is seeded, from where, and how it is
 loaded.
 Related: 51, 63, 64 and 67.

@@ -97,6 +97,7 @@ linters:
           allow:
             - $gostd
             - pracujta/internal/jobs/internal/domain$
+            - pracujta/internal/jobs/internal/domain/category$
             - pracujta/internal/jobs/internal/domain/location$
             - pracujta/internal/jobs/internal/domain/skill$
         layer-usecase:
@@ -109,6 +110,7 @@ linters:
             - pracujta/internal/jobs/internal/port/in$
             - pracujta/internal/jobs/internal/port/out$
             - pracujta/internal/jobs/internal/domain$
+            - pracujta/internal/jobs/internal/domain/category$
             - pracujta/internal/jobs/internal/domain/location$
             - pracujta/internal/jobs/internal/domain/skill$
         layer-adapter:

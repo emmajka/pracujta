@@ -29,10 +29,10 @@ Step 1, the domain (`domain/category`):
 - [x] `TestNew_RejectsNonLeaf`: given `it`, known and not a leaf, then
   `not_allowed` at `categories[0]`.
 Step 2, the migrations and repos (integration):
-- [ ] `TestCategoryRepo_GetLeafByCodes`: given `it` with child `backend`,
+- [x] `TestCategoryRepo_GetLeafByCodes`: given `it` with child `backend`,
   when asking `it`, `backend`, `nope`, then `it` is no leaf, `backend` is,
   and `nope` is missing.
-- [ ] `TestJobPostingCategoryRepo_Create`: given `backend`, when saved and
+- [x] `TestJobPostingCategoryRepo_Create`: given `backend`, when saved and
   read back, then position 0 holds it. A repeat of it is refused.
 Step 3, the use case, handler and docs:
 - [ ] `TestCreateJobPosting_SavesCategories`: given a known leaf, then the
@@ -57,4 +57,4 @@ repos. 3. The use case, request field and docs.
   A root or middle node gets `not_allowed`. An array: a higher limit is safe.
 - `categories` has `code` and `parent_code` only. `GetLeafByCodes` returns
   `map[string]bool`, true for a leaf, with an `EXISTS` on children.
-- Closing docs: `job-posting-fields.md`, `categories.md`, `api/CLAUDE.md`.
+- Closing docs: `job-posting-fields.md` and `categories.md`.

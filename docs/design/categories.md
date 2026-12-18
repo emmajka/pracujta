@@ -129,8 +129,14 @@ not a leaf, and the database will not stop it. The seed has its own checks
 - Employer industry (NACE), another axis (`../research/job-taxonomy.md`).
 
 ## Build state
-Nothing is built. The API takes no category, and `skills` has no links to
-fields.
+Built: `domain/category` (the code rules and the leaf check), migrations
+`00007` and `00008` (`categories` with `code` and `parent_code`, and
+`job_posting_categories` with its index), and the two repos. The tables are
+empty until the seed.
+
+Not built: the use case, the request field and the response, `category_names`,
+the sibling `position`, `skill_categories` and the seed (backlog entries 67
+to 69). The API takes no category yet.
 
 ## Related
 Decisions 0011 and 0016, `locations.md`, `job-posting-fields.md`,

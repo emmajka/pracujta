@@ -1,3 +1,4 @@
+//nolint:dupl // The same shape as JobPostingCategoryRepo, for another table.
 package postgres
 
 import (
