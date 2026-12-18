@@ -814,11 +814,12 @@ Source: owner discussion 2026-12-18, `research/job-taxonomy.md`.
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Design: `design/categories.md`
 Per 0016 a posting has one category, a leaf of the `categories` tree. Build
-the tables `categories`, `category_names` and `job_posting_categories`,
-`domain/category`, the `category` field of the create request, and the
-lookup of the code and of whether it has children. Required at submit,
-optional in a draft. The table is empty until the seed (entry 68). A spec
-comes first (per 0014), and the report names the frontend impact.
+the tables `categories` and `job_posting_categories`, `domain/category`, the
+`categories` field of the create request (an array of one), and the lookup
+of the code and of whether it has children. Names and sibling order wait for
+the seed (entry 68), and "required at submit" for entry 16. The table is
+empty until the seed. The report names the frontend impact.
+Spec: `specs/category-of-a-posting.md`
 Done when: the spec's list is ticked.
 Related: 47, 63 and 68.
 Source: owner discussion 2026-12-18.
