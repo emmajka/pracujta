@@ -850,17 +850,6 @@ fields and the parameters.
 Related: 55, 58, 63 and 68.
 Source: owner discussion 2026-12-18.
 
-### 70. Share the code format check between skills and categories (`build`)
-`domain/skill` and `domain/category` each hold the same `checkCode` and
-`isSlug`, a lowercase slug of at most 64 characters, copied on purpose so
-that `skill` stayed untouched (decision in the category spec, see git). A
-change of the format would have to be made twice. Move the check into
-`domain/validation` and use it from both groups. Do it before the next
-change to the code format, or before a third group needs it.
-Done when: one check serves both packages and their tests pass unchanged.
-Related: 47, 63 and 67.
-Source: code review of the category domain, 2026-12-18.
-
 ### 71. Build the submit rules and the submit endpoint (`decide`)
 Design: `design/job-posting-api.md`, `design/job-posting-fields.md`
 Create accepts every field as optional except the title, so a draft may be
@@ -977,6 +966,10 @@ The owner has not committed step 3 yet.
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Design: `design/job-posting-api.md` ("First visible slice")
 Related: 12, 16, 47 and 71.
+
+### 70. Share the code format check between skills and categories (`build`)
+Done on 2026-12-18: `validation.CheckCode` serves `domain/skill` and
+`domain/category`, whose tests did not change (see git).
 
 ## Dropped
 

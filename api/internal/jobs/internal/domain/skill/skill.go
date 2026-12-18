@@ -2,9 +2,6 @@ package skill
 
 import (
 	"fmt"
-	"strings"
-	"unicode"
-	"unicode/utf8"
 
 	"pracujta/internal/jobs/internal/domain/validation"
 )
@@ -12,12 +9,9 @@ import (
 // Code is the key of a skill: a lowercase slug such as "apache-spark".
 type Code string
 
-const (
-	maxCodeRunes = 64
-	// maxSkills stops a long list before any item is checked, so a large
-	// request cannot cause a huge error response.
-	maxSkills = 20
-)
+// maxSkills stops a long list before any item is checked, so a large request
+// cannot cause a huge error response.
+const maxSkills = 20
 
 // Codes returns each code that passes the code rules once, in the order
 // given. A list over the limit gives none: New rejects it.
@@ -30,7 +24,7 @@ func Codes(codes []string) []string {
 	seen := make(map[string]struct{}, len(codes))
 	for _, code := range codes {
 		_, repeated := seen[code]
-		if checkCode(code) != "" || repeated {
+		if validation.CheckCode(code) != "" || repeated {
 			continue
 		}
 		seen[code] = struct{}{}
@@ -54,7 +48,7 @@ func New(codes []string, known map[string]struct{}) ([]Code, []validation.FieldE
 	seen := make(map[string]struct{}, len(codes))
 	var problems []validation.FieldError
 	for i, code := range codes {
-		problem := checkCode(code)
+		problem := validation.CheckCode(code)
 		if problem == "" {
 			_, exists := known[code]
 			_, repeated := seen[code]
@@ -78,39 +72,4 @@ func New(codes []string, known map[string]struct{}) ([]Code, []validation.FieldE
 	}
 
 	return skills, nil
-}
-
-// checkCode returns an error code, or "" when the code may be looked up.
-func checkCode(code string) string {
-	switch {
-	case code == "":
-		return validation.CodeRequired
-	case utf8.RuneCountInString(code) > maxCodeRunes:
-		return validation.CodeTooLong
-	case !utf8.ValidString(code) || strings.ContainsFunc(code, unicode.IsControl):
-		return validation.CodeInvalidCharacters
-	case !isSlug(code):
-		return validation.CodeInvalidFormat
-	default:
-		return ""
-	}
-}
-
-// isSlug accepts lowercase ASCII letters and digits in groups that are
-// separated by single dashes.
-func isSlug(code string) bool {
-	previousDash := true // a leading dash is refused like a double one
-	for i := range len(code) {
-		c := code[i]
-		switch {
-		case c >= 'a' && c <= 'z', c >= '0' && c <= '9':
-			previousDash = false
-		case c == '-' && !previousDash:
-			previousDash = true
-		default:
-			return false
-		}
-	}
-
-	return !previousDash
 }

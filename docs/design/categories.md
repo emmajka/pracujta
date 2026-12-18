@@ -129,7 +129,8 @@ not a leaf, and the database will not stop it. The seed has its own checks
 - Employer industry (NACE), another axis (`../research/job-taxonomy.md`).
 
 ## Build state
-Built: `domain/category` (the code rules and the leaf check), migrations
+Built: `domain/category` (the leaf check, with the code rules from
+`domain/validation`), migrations
 `00007` and `00008` (`categories` with `code` and `parent_code`, and
 `job_posting_categories` with its index), the two repos, and the `categories`
 field of the create request. The use case looks the codes up through

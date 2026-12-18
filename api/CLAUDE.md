@@ -29,12 +29,12 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   its own subpackages, ports import `domain`, `usecase` imports ports and
   `domain`, adapters import ports, `domain` and `platform`.
 - `domain` has subpackages for groups that stand on their own.
-  `domain/validation` holds the field errors, their codes and the text check
-  that every group shares. `domain/pay` holds the amounts, currencies and
-  periods of a contract option's pay. `domain/location` holds the places,
-  work models, hybrid attendance and locations of a posting. `domain/skill`
-  holds the skill codes of a posting. `domain/category` holds the category
-  codes of a posting.
+  `domain/validation` holds the field errors, their codes, the text check and
+  the code check that every group shares. `domain/pay` holds the amounts,
+  currencies and periods of a contract option's pay. `domain/location` holds
+  the places, work models, hybrid attendance and locations of a posting.
+  `domain/skill` holds the skill codes of a posting. `domain/category` holds
+  the category codes of a posting.
 - A port needed by several use cases is defined once. Do not add a port
   before it is needed.
 - Errors live in `domain` by default, and adapters translate them. Return
