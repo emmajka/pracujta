@@ -43,16 +43,21 @@ Nothing yet.
 
 ## Next
 
-### 63. Model domains and categories (`decide`)
+### 63. Model fields of work and categories (`decide`)
 Skills are plain, domain-neutral codes (entry 47, slice 6). Before a second
-domain or a category field exists, decide how domains and categories are
-stored and used: separate tables (a category has one domain, a skill can
-have several), a posting stores its categories and its domain follows, a
-domain selector in the search box, how many categories a posting has,
-whether they form a tree, and who curates the lists. Needs a design
+field of work or a category field exists, decide how they are stored and
+used. Proposed (2026-12-18): one tree of categories with a parent, as the
+places have (decision 0011), where a root is a field such as IT or
+healthcare and a leaf can be an occupation, not separate domain and
+category tables. To decide: the tree against separate tables, how many
+leaves a posting has, a field selector in the search box, whether ESCO or
+ISCO gives the first tree (entry 64), who curates it, and the name: a
+`domain` entity would sit next to the `domain` layer, so use "field" or
+"root category", and `vertical` if code needs a name. Needs a design
 document and probably a decision record.
 Done when: a design document is accepted and a decision record exists.
-Source: owner discussion 2026-12-17, `ideas/skills-categories-and-domains.md`.
+Source: owner discussion 2026-12-17 and 2026-12-18,
+`ideas/skills-categories-and-domains.md`, `research/job-taxonomy.md`.
 
 ## Later
 
@@ -813,11 +818,31 @@ PostgreSQL, like the places: `skill_names(code, lang, name)` and
 differs by language, and a missing one falls back to the default language
 (per 0002). Postings keep only the code. Suggestions need the names and
 aliases (entry 58).
-Related: 47, 51, 58 and 63.
+A source to check (2026-12-18): ESCO has 13,939 skills with preferred and
+alternative terms in 28 languages, Polish included, and is free to
+download. Still open: the licence of the full dataset, the Polish labels and
+the coverage of IT skills. Downloading it needs the owner's permission
+(`research/job-taxonomy.md`).
+Related: 47, 51, 58, 63 and 65.
 Done when: the owner has decided the source, the curation and the storage of
 names and aliases, and a design section says so.
 Source: skills discussion 2026-12-17, question 9 in
 `design/job-posting-fields.md`.
+
+### 65. Credentials and conditions of a posting (`decide`)
+Boards outside IT filter on things that are not skills: a driving category,
+a forklift licence, a sanitary booklet, a medical licence (credentials, legal
+gates), and start now, no experience, shifts, weekends, students welcome,
+seasonal work (conditions of the offer). The test: a skill is something the
+candidate knows, and a condition is a term of the offer. Decide before the
+first non-IT field: whether credentials are their own kind or stay skills,
+and which conditions become posting fields (seniority, work time, contract
+and work model already are), with their filters and the Google for Jobs
+mapping.
+Related: 47, 58 and 63.
+Done when: a design section lists the credentials and conditions that are
+kept, where each is stored, and how it is filtered.
+Source: owner discussion 2026-12-18, `research/job-taxonomy.md`.
 
 ## Done
 

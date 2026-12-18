@@ -35,6 +35,34 @@ Open questions:
 - How the filter panel changes with the domain.
 - Who curates the lists (question 9 in `design/job-posting-fields.md`).
 
+## Added 2026-12-18: layers for every kind of job
+Research: `research/job-taxonomy.md`. The board will hold all kinds of jobs,
+such as a secretary, a construction worker or a veterinary doctor, so the
+layers were checked against official classifications and non-IT boards.
+- Revised proposal: one tree of categories instead of separate domain and
+  category tables. A field such as IT or healthcare is a root, a child is a
+  narrower category, and a leaf can be an occupation such as warehouse
+  worker. The depth is not fixed. This answers "whether categories form a
+  tree" below, and it follows decision 0011. The domain selector in the UI
+  shows the roots. A posting points to one leaf to start with.
+- Skills stay a separate table, as above.
+- Credentials, later: a driving category, a forklift licence, a sanitary
+  booklet, a medical licence. They are legal gates, not skills. Until they
+  have their own kind they can be skills, and splitting them out later does
+  not change postings.
+- Conditions of the offer are attributes, not a taxonomy: start now, no
+  experience, shifts, weekends, students welcome, seasonal. The test: a
+  skill is something the candidate knows, and an attribute is a term of the
+  offer. Seniority, work time, contract and work model are attributes
+  already.
+- Employer industry (NACE) is another axis, deferred.
+- Naming: a `domain` entity would sit next to the `domain` layer and give
+  `domain/domain`. Use "field" or "root category" in docs, and `vertical` if
+  code needs a name. Nothing is renamed yet: `vision.md` and
+  `design/job-posting-fields.md` still say "domain" until entry 63 decides.
+- ESCO may seed the lists (entry 64), if its licence and Polish labels pass
+  a check.
+
 Related: `other-domains-medicine-veterinary.md`,
 `search-chips-as-typed-terms.md`, and "Proposals from the 2026-12-17
 discussion" in `research/search.md`.
