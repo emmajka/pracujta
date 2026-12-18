@@ -91,6 +91,8 @@ their folder does not say it.
 - `design/locations.md`: how places are stored (cities, regions, countries
   and groups), the codes, where the data comes from, and what the database
   and the domain each check. In progress.
+- `design/categories.md`: fields of work and categories as one tree, a
+  posting's category, how skills link to fields, and the curation. Not built.
 - `design/job-posting-api.md`: the endpoints of a posting from create to
   submit, why submit is a POST, and where validation and atomicity apply. In
   progress, only create is built.

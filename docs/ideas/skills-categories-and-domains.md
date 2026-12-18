@@ -4,6 +4,10 @@
 - Date: 2026-12-17
 - Scope: global
 
+Decided on 2026-12-18: one tree of categories, one leaf per posting and
+skills linked to fields (decision 0016, `design/categories.md`). The text
+below is the history, and where it differs, the decision wins.
+
 The first version is IT, and other fields come later (`vision.md`). Search
 chips, the posting form and the filter panel need a clear answer to what a
 skill is. The owner's examples show three different things, so the idea is to

@@ -63,3 +63,4 @@ easily reversible choices.
 | [0013](0013-write-forward-only-migrations.md) | Write forward-only migrations | superseded by 0015 | api |
 | [0014](0014-hand-each-build-task-over-as-a-short-test-first-spec.md) | Hand each build task over as a short, test-first spec | accepted | global |
 | [0015](0015-edit-migrations-in-place-until-the-first-deploy.md) | Edit migrations in place until the first deploy | accepted | api |
+| [0016](0016-model-fields-of-work-and-categories-as-one-tree.md) | Model fields of work and categories as one tree | accepted | api/jobs |

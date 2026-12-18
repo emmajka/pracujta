@@ -98,7 +98,7 @@ and "days left" are computed from the dates, not entered.
 ## Option lists and translations (proposed)
 Per decision 0002, user-facing text is data. A set is code when the code
 branches on its values, and data when it can change without a release, differ
-per domain or country, or carry extra data such as a Google mapping.
+per field of work or country, or carry extra data such as a Google mapping.
 
 | Set | Where | Why |
 |-----|-------|-----|
@@ -108,7 +108,7 @@ per domain or country, or carry extra data such as a Google mapping.
 | Seniority levels | code | A fixed list that the domain checks. An exception to the rule above. (owner, 2026-12-16) |
 | Contract types | code | A fixed list that the domain checks, like seniority. The Google mapping and the default pay basis are code. (owner, 2026-12-17) |
 | Skills | table | Large and growing, with aliases and counts for search facets. |
-| Categories and domains | table | Named as data in `../vision.md`. |
+| Categories | table | One tree whose roots are fields of work (per 0016): `categories.md`. |
 | Locations | table | Countries, groups such as the EU and the world, regions and cities, with translated names. A second table holds each group's members. Sources and codes: `locations.md`. |
 
 - Not PostgreSQL enums: the PostgreSQL documentation says existing values

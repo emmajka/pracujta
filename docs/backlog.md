@@ -43,24 +43,7 @@ Nothing yet.
 
 ## Next
 
-### 63. Model fields of work and categories (`decide`)
-Skills are plain, domain-neutral codes (entry 47, slice 6). Before a second
-field of work or a category field exists, decide how they are stored and
-used. Proposed (2026-12-18): one tree of categories with a parent, as the
-places have (decision 0011), where a root is a field such as IT or
-healthcare and a leaf can be an occupation, not separate domain and
-category tables. To decide: the tree against separate tables, how many
-leaves a posting has, a field selector in the search box, whether ESCO or
-ISCO gives the first tree (entry 64), who curates it, and the name: a
-`domain` entity would sit next to the `domain` layer, so use "field" or
-"root category", and `vertical` if code needs a name. Also decide how a
-skill links to fields (proposed: many links, none means universal, used
-only to filter and rank suggestions, never to validate a posting) and
-where the links come from. Needs a design document and probably a decision
-record.
-Done when: a design document is accepted and a decision record exists.
-Source: owner discussion 2026-12-17 and 2026-12-18,
-`ideas/skills-categories-and-domains.md`, `research/job-taxonomy.md`.
+Nothing yet.
 
 ## Later
 
@@ -827,6 +810,49 @@ Done when: a design section lists the credentials and conditions that are
 kept, where each is stored, and how it is filtered.
 Source: owner discussion 2026-12-18, `research/job-taxonomy.md`.
 
+### 67. Build the category of a posting (`build`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Design: `design/categories.md`
+Per 0016 a posting has one category, a leaf of the `categories` tree. Build
+the tables `categories`, `category_names` and `job_posting_categories`,
+`domain/category`, the `category` field of the create request, and the
+lookup of the code and of whether it has children. Required at submit,
+optional in a draft. The table is empty until the seed (entry 68). A spec
+comes first (per 0014), and the report names the frontend impact.
+Done when: the spec's list is ticked.
+Related: 47, 63 and 68.
+Source: owner discussion 2026-12-18.
+
+### 68. Seed the categories and the skill links (`decide`)
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Design: `design/categories.md`
+The tree (per 0016) starts empty, like the skills and the locations. To
+decide, together with entries 51 and 64: the IT branch and its leaves (the
+No Fluff Jobs groups in `research/search.md` are a start), the seed file and
+its loader, the Polish and English names, the skill links to fields (the
+`skill_categories` table), an optional ISCO-08 code per category for
+Google's `occupationalCategory`, and the removal rule. Proposed: a category
+is never deleted, and a merge keeps the old code as an alias. Create looks
+the code up before its transaction, so a removed one would fail on the
+foreign key, as entry 64 describes for skills.
+Done when: a design section says what is seeded, from where, and how it is
+loaded.
+Related: 51, 63, 64 and 67.
+Source: owner discussion 2026-12-18.
+
+### 69. The field selector and the field filter in search (`decide`)
+Design: `design/categories.md`
+The owner wants a field selector from day one (2026-12-18), listing the
+roots with "all fields" as the default. To decide: the index fields (the
+leaf and its ancestors), the request parameter of the search service, how
+the selector scopes suggestions with the skill links (linked and universal
+skills, widen when nothing matches, "show all skills"), and what the filter
+panel shows per field.
+Done when: the search contract and `design/categories.md` name the index
+fields and the parameters.
+Related: 55, 58, 63 and 68.
+Source: owner discussion 2026-12-18.
+
 ## Done
 
 ### 1. Request fields are accepted but dropped (`decide`)
@@ -861,6 +887,12 @@ Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Designs: `design/job-posting-fields.md` and `design/job-posting-api.md`.
 Related: 1, 26, 27, 45, 50 and 60. Source: fields discussion 2026-12-12. The
 slice texts and the spec are in git history.
+
+### 63. Model fields of work and categories (`decide`)
+Done on 2026-12-18: decision 0016 and `design/categories.md`. One
+`categories` tree, one leaf per posting, skills linked to fields. Building
+it is entry 67, the seed entry 68 and the search side entry 69. The owner
+has not committed it yet.
 
 ### 66. Write lists of rows in one statement (`build`)
 Done on 2026-12-18: `JobPostingLocationRepo` and

@@ -54,9 +54,10 @@ candidates: complete pay information and alerts as soon as a job is
 published.
 
 ## Principles
-- Domain independence: the category and the fields that belong to a field
-  (for example technology for IT) are data, not code. IT is the first
-  domain. How this is modeled is a design topic.
+- Field independence: the category and the posting fields that belong to a
+  field of work (for example technology for IT) are data, not code. IT is
+  the first field of work. Categories form one tree whose roots are fields
+  of work (per 0016, `design/categories.md`).
 - Pay information on every posting: tentative yes. Decide after backlog
   entry 21 is resolved.
 - Verified employers only. At first the owner reviews each employer by hand.
@@ -75,8 +76,8 @@ published.
 - A freelance and small jobs marketplace in the first version.
 - Fees from candidates, and recruiting services such as placement or
   headhunting.
-- The medicine and veterinary domains in the first version. The design only
-  keeps them possible.
+- The medicine and veterinary fields of work in the first version. The
+  design only keeps them possible.
 - Reviews of companies. A possible later idea about the application process
   only.
 
@@ -109,4 +110,4 @@ baseline.
 - Is the pay range mandatory? Depends on entry 21.
 - How many live postings are enough to open to candidates.
 - Whether competitors really send slow alerts. Needs an account to test.
-- How domains are modeled, so medicine can be added later.
+- Which fields of work follow IT, and their seed (backlog entry 68).
