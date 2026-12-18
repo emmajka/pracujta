@@ -49,6 +49,8 @@ CREATE TABLE jobs.job_posting_categories (
     PRIMARY KEY (job_posting_id, position),
     UNIQUE (job_posting_id, category_code)
 );
+CREATE INDEX job_posting_categories_category_code_idx
+    ON jobs.job_posting_categories (category_code);
 
 CREATE TABLE jobs.skill_categories (
     skill_code    text NOT NULL REFERENCES jobs.skills (code),
@@ -108,6 +110,8 @@ not a leaf, and the database will not stop it. The seed has its own checks
 - Proposed: a category is never deleted, and a merge keeps the old code as
   an alias. Create looks codes up before its transaction, so a removed one
   would fail on the foreign key (the same gap as skills, entry 64).
+- Proposed: the seed never adds children to a category that a posting uses.
+  To split one, a migration first moves its postings to the new leaves.
 
 ## Search
 - The index document of a posting carries its leaf and the ancestors of the

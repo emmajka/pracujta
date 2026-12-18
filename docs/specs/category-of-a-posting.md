@@ -14,8 +14,8 @@ and refused with the usual validation errors. Create still needs a title only.
 ## Out of scope
 - The seed, names, sibling order, `skill_categories`, the "Other" leaf of a
   field (entry 68). The table stays empty and tests insert rows.
-- Required at submit (entry 16), a response field, edits of a live posting,
-  more than one category, the selector and the search filter (entry 69).
+- Required at submit (no entry yet), a response field, edits of a live
+  posting, more than one category, the selector, the filter (entry 69).
 
 ## Done when
 Step 1, the domain (`domain/category`):
@@ -33,7 +33,7 @@ Step 2, the migrations and repos (integration):
   when asking `it`, `backend`, `nope`, then `it` is no leaf, `backend` is,
   and `nope` is missing.
 - [ ] `TestJobPostingCategoryRepo_Create`: given `backend`, when saved and
-  read back, then position 0 holds it. A second category is refused.
+  read back, then position 0 holds it. A repeat of it is refused.
 Step 3, the use case, handler and docs:
 - [ ] `TestCreateJobPosting_SavesCategories`: given a known leaf, then the
   repo gets it, in the same transaction.
@@ -41,6 +41,8 @@ Step 3, the use case, handler and docs:
   `not_allowed` at `categories[0]` and nothing is saved.
 - [ ] `TestCreateJobPosting_CategoriesFail_RollsBack`: given a repo error,
   then no posting row remains.
+- [ ] `TestCreateJobPosting_CategoryLookupFails`: given a lookup error, then
+  it surfaces and nothing is saved.
 - [ ] `TestCreateJobPostingHandler_Categories`: given `categories` in the
   body, then 201, and a bad item answers with `categories[i]`.
 - [ ] The checks in `api/CLAUDE.md` pass.
@@ -51,10 +53,8 @@ repos. 3. The use case, request field and docs.
 
 ## Notes
 - Pattern: skills (`domain/skill`, `skill_repo.go`, migrations `00005`/`6`).
-- Owner, 2026-12-18: the request carries no field, it follows from the leaf.
-  A root or middle node gets `not_allowed`. An array of one, so a higher
-  limit later breaks no client. No response field.
+- Owner, 2026-12-18: the field follows from the leaf, so the request has none.
+  A root or middle node gets `not_allowed`. An array: a higher limit is safe.
 - `categories` has `code` and `parent_code` only. `GetLeafByCodes` returns
   `map[string]bool`, true for a leaf, with an `EXISTS` on children.
-- Closing docs: `job-posting-fields.md`, `categories.md` (built state, no
-  names or position yet), `api/CLAUDE.md` (`domain/category`), entries 47, 67.
+- Closing docs: `job-posting-fields.md`, `categories.md`, `api/CLAUDE.md`.
