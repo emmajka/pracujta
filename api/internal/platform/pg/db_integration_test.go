@@ -285,3 +285,109 @@ func TestDB_InTx_IsNotJoinedByAnotherDB(t *testing.T) {
 	assert.Zero(t, seenByOther)
 	assert.Equal(t, int64(1), otherTag.RowsAffected())
 }
+
+func TestDB_InReadTx_KeepsTheSnapshotAfterAnotherCommit(t *testing.T) {
+	t.Parallel()
+	ts := newDBTestSetup(t)
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), dbInsert, 1)
+	require.NoError(t, err)
+	var before, after int
+
+	// When
+	actual := ts.target.InReadTx(t.Context(), func(ctx context.Context) error {
+		const count = "SELECT count(*) FROM writes"
+		if err := ts.target.Executor(ctx).QueryRow(ctx, count).Scan(&before); err != nil {
+			return err
+		}
+		// Another connection commits between the two reads.
+		if _, err := ts.pool.Exec(t.Context(), dbInsert, 2); err != nil {
+			return err
+		}
+
+		return ts.target.Executor(ctx).QueryRow(ctx, count).Scan(&after)
+	})
+
+	// Then
+	require.NoError(t, actual)
+	assert.Equal(t, 1, before)
+	assert.Equal(t, 1, after)
+	assert.Equal(t, 2, dbCount(t, ts.pool))
+}
+
+func TestDB_InReadTx_RefusesWrites(t *testing.T) {
+	t.Parallel()
+	ts := newDBTestSetup(t)
+
+	// When
+	actual := ts.target.InReadTx(t.Context(), func(ctx context.Context) error {
+		_, err := ts.target.Executor(ctx).Exec(ctx, dbInsert, 1)
+
+		return err
+	})
+
+	// Then
+	pgErr, ok := errors.AsType[*pgconn.PgError](actual)
+	require.True(t, ok)
+	assert.Equal(t, "25006", pgErr.Code)
+	assert.Zero(t, dbCount(t, ts.pool))
+}
+
+func TestDB_InReadTx_ReturnsTheCallbackErrorAndReleasesTheConnection(t *testing.T) {
+	t.Parallel()
+	ts := newDBTestSetup(t)
+
+	// Given
+	errBoom := errors.New("boom")
+
+	// When
+	actual := ts.target.InReadTx(t.Context(), func(context.Context) error {
+		return errBoom
+	})
+
+	// Then
+	require.ErrorIs(t, actual, errBoom)
+	assert.Zero(t, ts.pool.Stat().AcquiredConns())
+}
+
+func TestDB_InReadTx_RejectsANestedCall(t *testing.T) {
+	t.Parallel()
+
+	type begin func(db *pg.DB, ctx context.Context, fn func(context.Context) error) error
+	tests := []struct {
+		name  string
+		outer begin
+		inner begin
+	}{
+		{name: "read in read", outer: (*pg.DB).InReadTx, inner: (*pg.DB).InReadTx},
+		{name: "write in read", outer: (*pg.DB).InReadTx, inner: (*pg.DB).InTx},
+		{name: "read in write", outer: (*pg.DB).InTx, inner: (*pg.DB).InReadTx},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newDBTestSetup(t)
+
+			// Given
+			ran := false
+			var actual error
+
+			// When
+			err := tt.outer(ts.target, t.Context(), func(ctx context.Context) error {
+				actual = tt.inner(ts.target, ctx, func(context.Context) error {
+					ran = true
+
+					return nil
+				})
+
+				return nil
+			})
+
+			// Then
+			require.NoError(t, err)
+			require.ErrorIs(t, actual, pg.ErrNestedTx)
+			assert.False(t, ran)
+		})
+	}
+}

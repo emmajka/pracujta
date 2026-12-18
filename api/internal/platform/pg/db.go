@@ -50,11 +50,21 @@ func (d *DB) Executor(ctx context.Context) Executor {
 // InTx runs fn in a transaction. It commits when fn returns nil and rolls
 // back when fn fails or panics. It returns ErrNestedTx inside a transaction.
 func (d *DB) InTx(ctx context.Context, fn func(ctx context.Context) error) error {
+	return d.inTx(ctx, pgx.TxOptions{}, fn)
+}
+
+// InReadTx is InTx for reads that must agree with each other. It runs fn in a
+// read-only REPEATABLE READ transaction, so every statement sees one snapshot.
+func (d *DB) InReadTx(ctx context.Context, fn func(ctx context.Context) error) error {
+	return d.inTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, fn)
+}
+
+func (d *DB) inTx(ctx context.Context, options pgx.TxOptions, fn func(ctx context.Context) error) error {
 	if _, ok := d.txFromCtx(ctx); ok {
 		return ErrNestedTx
 	}
 
-	tx, err := d.pool.Begin(ctx)
+	tx, err := d.pool.BeginTx(ctx, options)
 	if err != nil {
 		return WrapError(fmt.Errorf("begin transaction: %w", err))
 	}

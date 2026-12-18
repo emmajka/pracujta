@@ -194,7 +194,8 @@ can be fixed or removed. Both need authentication (entry 12), to know whose
 drafts they are. A "save draft" button needs the edit endpoint too. Its shape
 is open, see `design/job-posting-api.md`. The read of a saved posting is
 entry 72. The first writer that rewrites child rows needs that read to run in
-one `REPEATABLE READ` transaction, or one read can mix two revisions.
+one `REPEATABLE READ` transaction, or one read can mix two revisions (entry
+75).
 Source: idempotency design discussion 2026-12-08.
 
 ### 17. Test types beyond unit tests (`decide`)
@@ -874,7 +875,8 @@ and the endpoint's tests and the domain's submit rules are specified.
 First slice (owner, 2026-12-18): it also builds the status values, `rev` and
 the lifecycle log with the first transition. Submit always leads to
 `pending_review` until trust levels exist. Reading a posting for review must
-run in one `REPEATABLE READ` transaction, so the reviewer sees one revision.
+run in one `REPEATABLE READ` transaction, so the reviewer sees one revision
+(entry 75).
 Related: 12, 15, 16, 34, 47 and 67.
 Source: code review of the category build, 2026-12-18.
 
@@ -968,6 +970,13 @@ The owner has not committed step 3 yet.
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Design: `design/categories.md`
 Related: 47, 63, 68 and 70.
+
+### 75. Read a posting in one snapshot (`build`)
+Done on 2026-12-18: `pg.DB.InReadTx` and `out.TxProvider.InReadTx` run a
+`REPEATABLE READ`, read-only transaction, and `GetJobPosting` reads inside it.
+The owner has not committed it yet.
+Design: `design/transactions.md`
+Related: 16, 47, 71, 72 and 73.
 
 ## Dropped
 

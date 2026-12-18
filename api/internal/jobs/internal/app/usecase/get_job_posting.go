@@ -12,6 +12,7 @@ import (
 var _ in.GetJobPostingUseCase = (*GetJobPosting)(nil)
 
 type GetJobPosting struct {
+	txProvider                   out.TxProvider
 	jobPostingRepo               out.JobPostingRepo
 	jobPostingLocationRepo       out.JobPostingLocationRepo
 	jobPostingContractOptionRepo out.JobPostingContractOptionRepo
@@ -20,6 +21,7 @@ type GetJobPosting struct {
 }
 
 func NewGetJobPosting(
+	txProvider out.TxProvider,
 	jobPostingRepo out.JobPostingRepo,
 	jobPostingLocationRepo out.JobPostingLocationRepo,
 	jobPostingContractOptionRepo out.JobPostingContractOptionRepo,
@@ -27,6 +29,7 @@ func NewGetJobPosting(
 	jobPostingCategoryRepo out.JobPostingCategoryRepo,
 ) *GetJobPosting {
 	return &GetJobPosting{
+		txProvider:                   txProvider,
 		jobPostingRepo:               jobPostingRepo,
 		jobPostingLocationRepo:       jobPostingLocationRepo,
 		jobPostingContractOptionRepo: jobPostingContractOptionRepo,
@@ -36,6 +39,22 @@ func NewGetJobPosting(
 }
 
 func (u *GetJobPosting) Get(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error) {
+	var posting *domain.JobPosting
+	// One snapshot, so the child rows belong to the revision of the posting.
+	err := u.txProvider.InReadTx(ctx, func(ctx context.Context) error {
+		var err error
+		posting, err = u.load(ctx, publicID)
+
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return posting, nil
+}
+
+func (u *GetJobPosting) load(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error) {
 	posting, err := u.jobPostingRepo.GetByPublicID(ctx, publicID)
 	if err != nil {
 		return nil, fmt.Errorf("get job posting: %w", err)

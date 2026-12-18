@@ -14,9 +14,9 @@ likely next case is idempotency (`idempotency.md`), where the key claim and
 the posting insert must commit together.
 
 ## The design
-- The use case depends on a small port, `out.TxProvider`, with one method:
-  `InTx(ctx, fn func(ctx) error) error`. It commits when `fn` returns nil and
-  rolls back otherwise.
+- The use case depends on a small port, `out.TxProvider`, with two methods:
+  `InTx(ctx, fn func(ctx) error) error` and `InReadTx`, with the same
+  signature. `InTx` commits when `fn` returns nil and rolls back otherwise.
 - `platform/pg.DB` implements it. It holds the pool and a per-instance
   context key. `InTx` begins a transaction, puts it in the context under that
   key, and calls `fn` with the new context.
@@ -26,6 +26,13 @@ the posting insert must commit together.
 - The closure parameter must be named `ctx`, so it shadows the outer one.
   Using the outer context inside `fn` sends the repo to the pool, outside the
   transaction, with no error.
+- `InReadTx` is for reads that must agree with each other, such as a posting
+  and its child rows. It runs `fn` in a read-only `REPEATABLE READ`
+  transaction, so every statement sees one snapshot and `fn` cannot write. A
+  plain transaction is not enough: the default level, `READ COMMITTED`, takes
+  a new snapshot for each statement. It nests like `InTx`, so a call inside
+  either returns `ErrNestedTx`. A transaction owns one connection and runs one
+  statement at a time, so the reads inside it run one after another.
 - If a statement fails and `fn` still returns nil, `InTx` returns
   `pgx.ErrTxCommitRollback`, and nothing is saved.
 - A nested `InTx` on the same `DB` returns `ErrNestedTx`. Without the
@@ -74,8 +81,9 @@ events, and add that as a rule when a module first does this.
 `db_test.go` and `db_integration_test.go` in `platform/pg` cover
 commit, rollback after an error, a panic, a canceled context and an ignored
 failed statement, nested and repeated calls, a second `DB`, statements
-outside `InTx` and an unreachable database. For use case tests with a mock
-`TxProvider`, see `api/docs/testing.md`.
+outside `InTx` and an unreachable database. For `InReadTx` they show that a
+commit by another connection stays invisible and that a write is refused. For
+use case tests with a mock `TxProvider`, see `api/docs/testing.md`.
 
 ## Not verified
 - A context that ends between `fn` returning and `COMMIT` (read from the pgx

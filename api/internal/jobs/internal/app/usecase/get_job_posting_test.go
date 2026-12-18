@@ -1,6 +1,7 @@
 package usecase_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -18,6 +19,7 @@ import (
 )
 
 type getJobPostingTest struct {
+	txProviderMock                   *portoutMocks.TxProvider
 	jobPostingRepoMock               *portoutMocks.JobPostingRepo
 	jobPostingLocationRepoMock       *portoutMocks.JobPostingLocationRepo
 	jobPostingContractOptionRepoMock *portoutMocks.JobPostingContractOptionRepo
@@ -30,6 +32,7 @@ type getJobPostingTest struct {
 func newGetJobPostingTestSetup(t *testing.T) getJobPostingTest {
 	t.Helper()
 
+	txProviderMock := portoutMocks.NewTxProvider(t)
 	jobPostingRepoMock := portoutMocks.NewJobPostingRepo(t)
 	jobPostingLocationRepoMock := portoutMocks.NewJobPostingLocationRepo(t)
 	jobPostingContractOptionRepoMock := portoutMocks.NewJobPostingContractOptionRepo(t)
@@ -37,6 +40,7 @@ func newGetJobPostingTestSetup(t *testing.T) getJobPostingTest {
 	jobPostingCategoryRepoMock := portoutMocks.NewJobPostingCategoryRepo(t)
 
 	return getJobPostingTest{
+		txProviderMock:                   txProviderMock,
 		jobPostingRepoMock:               jobPostingRepoMock,
 		jobPostingLocationRepoMock:       jobPostingLocationRepoMock,
 		jobPostingContractOptionRepoMock: jobPostingContractOptionRepoMock,
@@ -44,6 +48,7 @@ func newGetJobPostingTestSetup(t *testing.T) getJobPostingTest {
 		jobPostingCategoryRepoMock:       jobPostingCategoryRepoMock,
 
 		target: usecase.NewGetJobPosting(
+			txProviderMock,
 			jobPostingRepoMock,
 			jobPostingLocationRepoMock,
 			jobPostingContractOptionRepoMock,
@@ -51,6 +56,11 @@ func newGetJobPostingTestSetup(t *testing.T) getJobPostingTest {
 			jobPostingCategoryRepoMock,
 		),
 	}
+}
+
+// getJobPostingRunInReadTx stands in for a transaction that only runs fn.
+func getJobPostingRunInReadTx(ctx context.Context, fn func(context.Context) error) error {
+	return fn(ctx)
 }
 
 func TestGetJobPosting_ReturnsPostingWithChildRows(t *testing.T) {
@@ -83,6 +93,8 @@ func TestGetJobPosting_ReturnsPostingWithChildRows(t *testing.T) {
 		Skills:          skills,
 		Categories:      categories,
 	}
+	ts.txProviderMock.EXPECT().InReadTx(mock.Anything, mock.Anything).
+		RunAndReturn(getJobPostingRunInReadTx).Once()
 	ts.jobPostingRepoMock.EXPECT().GetByPublicID(mock.Anything, domain.JobPostingPublicID("bbbbbbbbbb")).
 		Return(stored, nil).Once()
 	ts.jobPostingLocationRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(locations, nil).Once()
@@ -103,6 +115,8 @@ func TestGetJobPosting_NotFoundSkipsChildRows(t *testing.T) {
 	ts := newGetJobPostingTestSetup(t)
 
 	// Given
+	ts.txProviderMock.EXPECT().InReadTx(mock.Anything, mock.Anything).
+		RunAndReturn(getJobPostingRunInReadTx).Once()
 	ts.jobPostingRepoMock.EXPECT().GetByPublicID(mock.Anything, domain.JobPostingPublicID("zzzzzzzzzz")).
 		Return(nil, domain.ErrJobPostingNotFound).Once()
 
@@ -164,6 +178,8 @@ func TestGetJobPosting_ReturnsErrorWhenChildRepoFails(t *testing.T) {
 
 			// Given
 			stored := &domain.JobPosting{ID: id, PublicID: "bbbbbbbbbb", Title: "Go developer", Status: "draft"}
+			ts.txProviderMock.EXPECT().InReadTx(mock.Anything, mock.Anything).
+				RunAndReturn(getJobPostingRunInReadTx).Once()
 			ts.jobPostingRepoMock.EXPECT().GetByPublicID(mock.Anything, domain.JobPostingPublicID("bbbbbbbbbb")).
 				Return(stored, nil).Once()
 			tt.given(ts)
@@ -176,4 +192,20 @@ func TestGetJobPosting_ReturnsErrorWhenChildRepoFails(t *testing.T) {
 			assert.Nil(t, actual)
 		})
 	}
+}
+
+func TestGetJobPosting_ReturnsErrorWhenTransactionFails(t *testing.T) {
+	t.Parallel()
+	ts := newGetJobPostingTestSetup(t)
+
+	// Given
+	errBoom := errors.New("boom")
+	ts.txProviderMock.EXPECT().InReadTx(mock.Anything, mock.Anything).Return(errBoom).Once()
+
+	// When
+	actual, err := ts.target.Get(t.Context(), "bbbbbbbbbb")
+
+	// Then
+	require.ErrorIs(t, err, errBoom)
+	assert.Nil(t, actual)
 }
