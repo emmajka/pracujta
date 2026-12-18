@@ -26,10 +26,10 @@ Create keeps its short response.
 - [x] `GetByJobPostingID_ReturnsRowsInPositionOrder` of the location, contract
   option, skill and category repos: given rows stored (street, hybrid range,
   pay or none), then the same order and values; given none, then none.
-- [ ] `TestFormatMinorUnits`: 2000050 gives "20000.50" and 5 gives "0.05".
-- [ ] `TestGetJobPosting_ReturnsPostingWithChildRows`: given the repos return
+- [x] `TestFormatMinorUnits`: 2000050 gives "20000.50" and 5 gives "0.05".
+- [x] `TestGetJobPosting_ReturnsPostingWithChildRows`: given the repos return
   a posting and rows, then the posting carries all of them.
-- [ ] `TestGetJobPosting_NotFoundSkipsChildRows`: given an unknown ID, then
+- [x] `TestGetJobPosting_NotFoundSkipsChildRows`: given an unknown ID, then
   not found, and no child repo is called. A failing child repo gives its error.
 - [ ] `TestHandler_GetJobPosting_Returns200WithEveryField` and `..._WithNulls`:
   given a full posting, then codes and two-decimal money strings; given a
@@ -44,9 +44,9 @@ Create keeps its short response.
 One commit each.
 1. `domain.ErrJobPostingNotFound`, ports and Postgres read methods for the
    posting and its four child tables, with mocks and integration tests.
-2. Money formatting in `pay`, the inbound port, the use case and
-   `jobs.Handlers.GetJobPosting`.
-3. The response type, the handler and the route in `cmd/server/routes.go`.
+2. Money formatting in `pay`, the inbound port and the use case.
+3. The response type, the handler, `jobs.Handlers.GetJobPosting` and the route
+   in `cmd/server/routes.go`.
    Closing: update the docs, entry 72 to Done, delete this spec.
 
 ## Notes

@@ -140,3 +140,29 @@ func FuzzParseMinorUnits(f *testing.F) {
 		}
 	})
 }
+
+func FuzzFormatMinorUnits(f *testing.F) {
+	f.Add(int64(2000050), 2)
+	f.Add(int64(1), 2)
+	f.Add(int64(10000000000), 2)
+	f.Add(int64(1000000000), 2)
+	f.Add(int64(5), 3)
+	f.Add(int64(7), 0)
+
+	f.Fuzz(func(t *testing.T, minorUnits int64, decimals int) {
+		decimals = (decimals%4 + 4) % 4
+		scale := int64(1)
+		for range decimals {
+			scale *= 10
+		}
+		// Keep the amount within what the domain accepts: 1 up to the ceiling.
+		minorUnits = int64(uint64(minorUnits)%uint64(maxMajorUnits*scale)) + 1
+
+		formatted := FormatMinorUnits(minorUnits, decimals)
+
+		actual, problem := parseMinorUnits(formatted, decimals)
+		if problem != "" || actual != minorUnits {
+			t.Fatalf("%d at %d formatted as %q was read back as %d (%q)", minorUnits, decimals, formatted, actual, problem)
+		}
+	})
+}

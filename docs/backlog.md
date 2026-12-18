@@ -193,7 +193,8 @@ updates, and an orphan draft from an abandoned attempt must be visible, so it
 can be fixed or removed. Both need authentication (entry 12), to know whose
 drafts they are. A "save draft" button needs the edit endpoint too. Its shape
 is open, see `design/job-posting-api.md`. The read of a saved posting is
-entry 72.
+entry 72. The first writer that rewrites child rows needs that read to run in
+one `REPEATABLE READ` transaction, or one read can mix two revisions.
 Source: idempotency design discussion 2026-12-08.
 
 ### 17. Test types beyond unit tests (`decide`)
@@ -872,7 +873,8 @@ Done when: a design section lists each required field with its error code,
 and the endpoint's tests and the domain's submit rules are specified.
 First slice (owner, 2026-12-18): it also builds the status values, `rev` and
 the lifecycle log with the first transition. Submit always leads to
-`pending_review` until trust levels exist.
+`pending_review` until trust levels exist. Reading a posting for review must
+run in one `REPEATABLE READ` transaction, so the reviewer sees one revision.
 Related: 12, 15, 16, 34, 47 and 67.
 Source: code review of the category build, 2026-12-18.
 

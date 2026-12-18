@@ -47,6 +47,20 @@ func parseMinorUnits(text string, decimals int) (int64, string) {
 	return minorUnits, ""
 }
 
+// FormatMinorUnits writes an amount as a plain decimal, such as "20000.50". The
+// caller passes a validated amount above zero and a Currency's decimals.
+func FormatMinorUnits(minorUnits int64, decimals int) string {
+	digits := strconv.FormatInt(minorUnits, 10)
+	if decimals == 0 {
+		return digits
+	}
+	if len(digits) <= decimals {
+		digits = strings.Repeat("0", decimals-len(digits)+1) + digits
+	}
+
+	return digits[:len(digits)-decimals] + "." + digits[len(digits)-decimals:]
+}
+
 func isASCIIDigits(s string) bool {
 	if s == "" {
 		return false
