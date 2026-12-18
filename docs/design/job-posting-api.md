@@ -17,9 +17,12 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
 | Action | Request | Result |
 |--------|---------|--------|
 | Create a draft | `POST /api/v1/jobs` (built) | 201 with `id` (the public ID), `title` and `status`. Proposed: also `submitIssues`. Only the title is required. |
+| Read a posting | `GET /api/v1/jobs/{id}` (proposed, backlog entry 72) | 200 with the posting in any status: the create request's fields plus `id` and `status`. 404 for an unknown ID. See "First visible slice". |
 | Edit a draft | open | A `PUT` that replaces the draft content fits RFC 9110. It needs authentication (backlog entry 16). |
-| Submit | `POST /api/v1/jobs/{id}/submit` (proposed) | 200 with the new status. |
-| Later steps | `POST /api/v1/jobs/{id}/<verb>` (proposed) | Withdraw, approve, reject, publish and close, each its own use case. The use case checks the caller's role (epic requirement 13). An admin module is undecided (backlog entry 29). |
+| Submit | `POST /api/v1/jobs/{id}/submit` (proposed) | 200 with the new status: `pending_review` until trust levels exist (entry 71). |
+| Approve, reject | `POST /api/v1/jobs/{id}/approve` and `/reject` (proposed, entry 73) | 200 with the new status. |
+| Publish | `POST /api/v1/jobs/{id}/publish` (proposed, entry 74) | Takes a `duration` code. 200 with the status `published`. |
+| Later steps | `POST /api/v1/jobs/{id}/<verb>` (proposed) | Withdraw and close, each its own use case. The use case checks the caller's role (epic requirement 13). An admin module is undecided (backlog entry 29). |
 
 ## Create and edit
 - Create makes a draft. Only the title is required. Every other field is
@@ -100,14 +103,46 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
   idempotent submit and the idempotency key (backlog entry 2), not by
   transactions.
 
+## First visible slice (owner, 2026-12-18)
+The first postings should be visible in a UI. The steps, each its own spec:
+read a posting in any status (entry 72), submit with its rules, the status
+set, `rev` and the lifecycle log (entry 71), approve and reject (entry 73),
+and publish at price 0 (entry 74).
+- Guard: localhost only. The server binds to 127.0.0.1 by default, and create,
+  read, submit, approve and publish are open to any local caller. There is no
+  actor, so the use case cannot check the admin role yet (epic requirement
+  13). Before any deploy that opens `HTTP_HOST`, sign-in must guard them
+  (entry 12). A public ID is not a secret (`platform/publicid`), so it is
+  never the guard.
+- Each transition is one statement that checks the expected status and
+  revision, and writes its lifecycle log row in the same transaction. Submit
+  always leads to `pending_review` until trust levels exist. Automatic
+  approval, withdraw, close, expire and renew come later.
+- Publish takes a `duration` from a code list (7, 14, 30 or 60 days, as in
+  the epic's catalog) and spends nothing. Later the same call spends a
+  credit. Publish does not touch search: the reconciliation job fills the
+  index (backlog entries 27 and 40).
+- Public pages for candidates wait for the search service (entry 44). The
+  public detail page gets a path other than `GET /jobs/{id}`.
+- The read body has the create request's names and nesting, plus `id` and
+  `status`. Every key is always present: an unset value is `null` and an
+  empty list is `[]`. It carries codes, never labels, and money as a string
+  with two decimals, such as `"20000.50"`. A hybrid site with no days has
+  `hybridAttendance: null`, which means "to be agreed". Create keeps its
+  short response. (owner)
+
 ## Open questions
-1. The response shape of create and edit.
+1. The response shape of edit. Create keeps its short response (owner,
+   2026-12-18).
 2. How `rev` is exposed, and 409 or 412.
 3. The edit endpoint (backlog entry 16).
 4. The draft cap, and what happens above it (epic question 16).
 5. The idempotency key of create (backlog entries 2 and 15).
 6. Authentication, to know the caller (backlog entry 12).
+7. The path of the public detail page, since `GET /jobs/{id}` shows any
+   status.
 
 ## Related
 `../epics/job-posting-lifecycle.md`, `job-posting-fields.md`,
-`job-posting-storage.md`, backlog entries 2, 12, 15, 16, 27, 29 and 47.
+`job-posting-storage.md`, backlog entries 2, 12, 15, 16, 27, 29, 47 and 71 to
+74.

@@ -134,6 +134,10 @@ before the handler, and the use case decides whether the caller may act.
 The model is in `design/accounts-and-roles.md`. This entry stays about the
 sign-in method: build, managed provider or self-hosted provider, and sessions
 or tokens.
+Before any deploy that opens `HTTP_HOST`, it must also guard create, read,
+submit, approve and publish, and give the use case the actor so it checks the
+role. Until then these are open on localhost (owner, 2026-12-18, see
+`design/job-posting-api.md`, "First visible slice").
 
 ### 13. Duplicate requests can exhaust the pool (`build`, high impact)
 Once idempotency exists (entry 2), a request whose key is being created by
@@ -188,7 +192,8 @@ Entry 15 needs both. Edits made while a create is unresolved are applied as
 updates, and an orphan draft from an abandoned attempt must be visible, so it
 can be fixed or removed. Both need authentication (entry 12), to know whose
 drafts they are. A "save draft" button needs the edit endpoint too. Its shape
-is open, see `design/job-posting-api.md`.
+is open, see `design/job-posting-api.md`. The read of a saved posting is
+entry 72.
 Source: idempotency design discussion 2026-12-08.
 
 ### 17. Test types beyond unit tests (`decide`)
@@ -865,8 +870,45 @@ returns `submitIssues`, and who may submit (needs authentication, entry 12).
 The category is required at submit and optional in a draft, like the skills.
 Done when: a design section lists each required field with its error code,
 and the endpoint's tests and the domain's submit rules are specified.
+First slice (owner, 2026-12-18): it also builds the status values, `rev` and
+the lifecycle log with the first transition. Submit always leads to
+`pending_review` until trust levels exist.
 Related: 12, 15, 16, 34, 47 and 67.
 Source: code review of the category build, 2026-12-18.
+
+### 72. Read a posting in any status (`build`)
+`GET /api/v1/jobs/{id}` returns a saved posting with every field that create
+stores, so an editor and a reviewer can open it. It is step 1 of the first
+visible slice, and the read side of entry 16.
+Done when: the spec's list is ticked.
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Design: `design/job-posting-api.md` ("First visible slice")
+Spec: `specs/read-a-posting-in-any-status.md`
+Related: 12, 16, 47 and 71.
+Source: read-side discussion 2026-12-18.
+
+### 73. Build approve and reject (`decide`)
+Step 3 of the first visible slice, after submit (entry 71). To decide: the
+reject reason and where it is kept, the revision that the admin names (epic
+requirement 16, `design/job-posting-storage.md`), the log row, and that the
+role check waits for entry 12.
+Done when: a design section and the spec exist.
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Design: `design/job-posting-api.md` ("First visible slice")
+Related: 12, 29, 71 and 74.
+Source: first visible slice discussion 2026-12-18.
+
+### 74. Build publish at price 0 (`decide`)
+Step 4 of the first visible slice. `POST /api/v1/jobs/{id}/publish` takes a
+`duration` code and spends nothing. To decide: the duration codes, how
+`published_at` and `expires_at` are set, the `published` constraints in
+`design/job-posting-storage.md`, and how the credit spend plugs in later
+(epic requirement 7).
+Done when: a design section and the spec exist.
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Design: `design/job-posting-api.md` ("First visible slice")
+Related: 71, 73, 27 and 40.
+Source: first visible slice discussion 2026-12-18.
 
 ## Done
 
