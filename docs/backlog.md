@@ -854,6 +854,17 @@ fields and the parameters.
 Related: 55, 58, 63 and 68.
 Source: owner discussion 2026-12-18.
 
+### 70. Share the code format check between skills and categories (`build`)
+`domain/skill` and `domain/category` each hold the same `checkCode` and
+`isSlug`, a lowercase slug of at most 64 characters, copied on purpose so
+that `skill` stayed untouched (spec `specs/category-of-a-posting.md`). A
+change of the format would have to be made twice. Move the check into
+`domain/validation` and use it from both groups. Do it before the next
+change to the code format, or before a third group needs it.
+Done when: one check serves both packages and their tests pass unchanged.
+Related: 47, 63 and 67.
+Source: code review of the category domain, 2026-12-18.
+
 ## Done
 
 ### 1. Request fields are accepted but dropped (`decide`)

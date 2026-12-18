@@ -19,14 +19,14 @@ and refused with the usual validation errors. Create still needs a title only.
 
 ## Done when
 Step 1, the domain (`domain/category`):
-- [ ] `TestNew_AcceptsLeafOrNone`: given leaf `backend`, or none, then pass.
-- [ ] `TestNew_RejectsBadCode`: given `` then `required`, `Backend` then
+- [x] `TestNew_AcceptsLeafOrNone`: given leaf `backend`, or none, then pass.
+- [x] `TestNew_RejectsBadCode`: given `` then `required`, `Backend` then
   `invalid_format`, 65 characters then `too_long`, each at `categories[0]`.
-- [ ] `TestNew_RejectsTooMany`: given 2 codes, then one `too_long` at
+- [x] `TestNew_RejectsTooMany`: given 2 codes, then one `too_long` at
   `categories`.
-- [ ] `TestNew_RejectsUnknown`: given a code outside the known set, then
+- [x] `TestNew_RejectsUnknown`: given a code outside the known set, then
   `unknown_value` at `categories[0]`.
-- [ ] `TestNew_RejectsNonLeaf`: given `it`, known and not a leaf, then
+- [x] `TestNew_RejectsNonLeaf`: given `it`, known and not a leaf, then
   `not_allowed` at `categories[0]`.
 Step 2, the migrations and repos (integration):
 - [ ] `TestCategoryRepo_GetLeafByCodes`: given `it` with child `backend`,
