@@ -17,8 +17,11 @@ in `api/CLAUDE.md` and the decision is 0004.
 
 ## Files in the `rest` package
 - `handler.go` holds the one `Handler` type and its constructor.
-- Each endpoint has `<endpoint>.go`, with its method and response type, and
-  `<endpoint>_request.go`, with its request types and their mapping.
+- Each endpoint has `<endpoint>.go`, with its method, `<endpoint>_request.go`,
+  with its request types and their mapping, and `<endpoint>_response.go`, with
+  its response types and their mapping. Never use a request type in a response
+  or the other way round. Create's response type is still in
+  `create_job_posting.go`, until it moves.
 - Helpers that several endpoints share stay in `response.go`.
 
 ## Server and middleware

@@ -35,6 +35,25 @@ func TestHandlers_CreateJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
 	assert.Equal(t, 503, recorder.Code)
 }
 
+func TestHandlers_GetJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
+	require.NoError(t, err)
+	t.Cleanup(pool.Close)
+	target := jobs.NewHandlers(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator())
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/jobs/abcdefghjk", nil)
+	request.SetPathValue("id", "abcdefghjk")
+	recorder := httptest.NewRecorder()
+
+	// When
+	target.GetJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 503, recorder.Code)
+}
+
 func TestHandlers_CreateJobPosting_Returns422ForBadPay(t *testing.T) {
 	t.Parallel()
 

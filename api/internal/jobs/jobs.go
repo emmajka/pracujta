@@ -14,6 +14,7 @@ import (
 // its method and path.
 type Handlers struct {
 	CreateJobPosting http.HandlerFunc
+	GetJobPosting    http.HandlerFunc
 }
 
 func NewHandlers(db *pg.DB, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDGenerator) Handlers {
@@ -38,9 +39,18 @@ func NewHandlers(db *pg.DB, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDG
 		uuidGen,
 		publicIDGen,
 	)
-	handler := rest.NewHandler(createJobPosting)
+	getJobPosting := usecase.NewGetJobPosting(
+		db,
+		jobPostingRepo,
+		jobPostingLocationRepo,
+		jobPostingContractOptionRepo,
+		jobPostingSkillRepo,
+		jobPostingCategoryRepo,
+	)
+	handler := rest.NewHandler(createJobPosting, getJobPosting)
 
 	return Handlers{
 		CreateJobPosting: handler.CreateJobPosting,
+		GetJobPosting:    handler.GetJobPosting,
 	}
 }

@@ -456,3 +456,79 @@ func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenASkillIsUnknown
 	assert.JSONEq(t, `{"errors":[{"field":"skills[1]","code":"unknown_value"}]}`, recorder.Body.String())
 	assert.Zero(t, jobsCount(t, ts.pool))
 }
+
+func TestHandlers_GetJobPosting_ReturnsWhatCreateStored(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.locations (code, type) "+
+		"VALUES ('gn-9002', 'city'), ('PL', 'country')")
+	require.NoError(t, err)
+	_, err = ts.pool.Exec(t.Context(), "INSERT INTO jobs.skills (code) VALUES ('go'), ('java')")
+	require.NoError(t, err)
+	_, err = ts.pool.Exec(t.Context(), "INSERT INTO jobs.categories (code, parent_code) VALUES "+
+		"('it', NULL), ('backend', 'it')")
+	require.NoError(t, err)
+	const requestBody = `{
+		"title": "Go developer",
+		"companyName": "Acme",
+		"description": "First line\nł",
+		"apply": {"type": "email", "value": "jobs@example.com"},
+		"workTime": "full_time",
+		"seniority": "lead",
+		"locations": [
+			{"code": "gn-9002", "workModel": "office", "streetAddress": "ł Street 1", "hybridAttendance": null},
+			{
+				"code": "gn-9002",
+				"workModel": "hybrid",
+				"streetAddress": null,
+				"hybridAttendance": {"minDays": 1, "maxDays": 2, "period": "week"}
+			},
+			{"code": "PL", "workModel": "remote", "streetAddress": null, "hybridAttendance": null}
+		],
+		"contractOptions": [
+			{
+				"type": "employment",
+				"pay": {"min": "20000.50", "max": "25000.00", "currency": "PLN", "period": "month", "basis": "gross"}
+			},
+			{"type": "b2b", "pay": null}
+		],
+		"skills": ["java", "go"],
+		"categories": ["backend"]
+	}`
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(), requestBody))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/jobs/"+createdBody.ID, nil)
+	request.SetPathValue("id", createdBody.ID)
+	recorder := httptest.NewRecorder()
+	expected := strings.Replace(requestBody, `{`, `{"id": "`+createdBody.ID+`", "status": "draft",`, 1)
+
+	// When
+	ts.target.GetJobPosting(recorder, request)
+
+	// Then
+	require.Equal(t, 200, recorder.Code)
+	assert.JSONEq(t, expected, recorder.Body.String())
+}
+
+func TestHandlers_GetJobPosting_Returns404ForUnknownID(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/jobs/abcdefghjk", nil)
+	request.SetPathValue("id", "abcdefghjk")
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.GetJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 404, recorder.Code)
+}

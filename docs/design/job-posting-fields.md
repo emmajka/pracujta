@@ -80,11 +80,11 @@ For the frontend:
   over 5 gets one `contractOptions` error.
 - Skills are sent as `skills`, an array of up to 20 codes in the order the
   employer wants. Errors name the item, such as `skills[2]`, and a list over
-  20 gets one `skills` error. The response carries no skills yet, there are
+  20 gets one `skills` error. The read response carries codes only, there are
   no names until entry 64 and no list to pick from until entry 58.
 - The category is sent as `categories`, an array of at most one leaf code.
   Errors name the item, such as `categories[0]`, and a list over 1 gets one
-  `categories` error. The response carries no category yet.
+  `categories` error. The read response carries the code only.
 - A `mailto:` link must percent-encode the address, because `?`, `&` and `%`
   mean something else there
   (https://www.rfc-editor.org/rfc/rfc6068, read on 2026-12-14).

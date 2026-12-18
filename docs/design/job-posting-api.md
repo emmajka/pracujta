@@ -17,7 +17,7 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
 | Action | Request | Result |
 |--------|---------|--------|
 | Create a draft | `POST /api/v1/jobs` (built) | 201 with `id` (the public ID), `title` and `status`. Proposed: also `submitIssues`. Only the title is required. |
-| Read a posting | `GET /api/v1/jobs/{id}` (proposed, backlog entry 72) | 200 with the posting in any status: the create request's fields plus `id` and `status`. 404 for an unknown ID. See "First visible slice". |
+| Read a posting | `GET /api/v1/jobs/{id}` (built) | 200 with the posting in any status: the create request's fields plus `id` and `status`. 404 for an unknown ID. See "First visible slice". |
 | Edit a draft | open | A `PUT` that replaces the draft content fits RFC 9110. It needs authentication (backlog entry 16). |
 | Submit | `POST /api/v1/jobs/{id}/submit` (proposed) | 200 with the new status: `pending_review` until trust levels exist (entry 71). |
 | Approve, reject | `POST /api/v1/jobs/{id}/approve` and `/reject` (proposed, entry 73) | 200 with the new status. |

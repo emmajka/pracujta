@@ -137,7 +137,8 @@ or tokens.
 Before any deploy that opens `HTTP_HOST`, it must also guard create, read,
 submit, approve and publish, and give the use case the actor so it checks the
 role. Until then these are open on localhost (owner, 2026-12-18, see
-`design/job-posting-api.md`, "First visible slice").
+`design/job-posting-api.md`, "First visible slice"). Then the read, which
+returns a whole draft, also sets `Cache-Control: no-store` or `private`.
 
 ### 13. Duplicate requests can exhaust the pool (`build`, high impact)
 Once idempotency exists (entry 2), a request whose key is being created by
@@ -880,17 +881,6 @@ run in one `REPEATABLE READ` transaction, so the reviewer sees one revision
 Related: 12, 15, 16, 34, 47 and 67.
 Source: code review of the category build, 2026-12-18.
 
-### 72. Read a posting in any status (`build`)
-`GET /api/v1/jobs/{id}` returns a saved posting with every field that create
-stores, so an editor and a reviewer can open it. It is step 1 of the first
-visible slice, and the read side of entry 16.
-Done when: the spec's list is ticked.
-Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
-Design: `design/job-posting-api.md` ("First visible slice")
-Spec: `specs/read-a-posting-in-any-status.md`
-Related: 12, 16, 47 and 71.
-Source: read-side discussion 2026-12-18.
-
 ### 73. Build approve and reject (`decide`)
 Step 3 of the first visible slice, after submit (entry 71). To decide: the
 reject reason and where it is kept, the revision that the admin names (epic
@@ -977,6 +967,16 @@ Done on 2026-12-18: `pg.DB.InReadTx` and `out.TxProvider.InReadTx` run a
 The owner has not committed it yet.
 Design: `design/transactions.md`
 Related: 16, 47, 71, 72 and 73.
+
+### 72. Read a posting in any status (`build`)
+Done on 2026-12-18, in three steps (spec deleted, see git): the repos, the
+use case and `GET /api/v1/jobs/{id}`. The body is the create request plus
+`id` and `status`, and a role check waits for entry 12. The read of a saved
+posting runs in one snapshot (entry 75).
+The owner has not committed step 3 yet.
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Design: `design/job-posting-api.md` ("First visible slice")
+Related: 12, 16, 47 and 71.
 
 ## Dropped
 

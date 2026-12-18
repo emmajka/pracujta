@@ -12,7 +12,8 @@ The product must:
 - issue VAT invoices to business customers
 
 Status: early. The API can create a job posting as a draft
-(`POST /api/v1/jobs`). The rest of the list above is planned.
+(`POST /api/v1/jobs`) and read one back (`GET /api/v1/jobs/{id}`). The rest of
+the list above is planned.
 
 The working rules and the code structure are in `CLAUDE.md`. Decisions are in
 `../docs/decisions/`.
