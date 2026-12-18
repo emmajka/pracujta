@@ -7,6 +7,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/port/out"
 	"pracujta/internal/platform/pg"
 )
@@ -102,4 +103,62 @@ func (r *JobPostingContractOptionRepo) Create(
 	}
 
 	return nil
+}
+
+func (r *JobPostingContractOptionRepo) GetByJobPostingID(
+	ctx context.Context,
+	jobPostingID domain.JobPostingID,
+) ([]domain.ContractOption, error) {
+	const query = `
+		SELECT
+			contract_type,
+			pay_min,
+			pay_max,
+			pay_currency,
+			pay_period,
+			pay_basis
+		FROM jobs.job_posting_contract_options
+		WHERE job_posting_id = $1
+		ORDER BY position`
+
+	rows, err := r.db.Executor(ctx).Query(ctx, query, string(jobPostingID))
+	if err != nil {
+		return nil, fmt.Errorf("execute: %w", pg.WrapError(err))
+	}
+
+	options, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.ContractOption, error) {
+		var (
+			option   domain.ContractOption
+			payMin   *int64
+			payMax   *int64
+			currency *string
+			period   *string
+			basis    *string
+		)
+		scanErr := row.Scan(&option.Type, &payMin, &payMax, &currency, &period, &basis)
+		if scanErr != nil {
+			return domain.ContractOption{}, fmt.Errorf("scan row: %w", scanErr)
+		}
+		// Pay is all or nothing, so a minimum means the whole pay is there.
+		if payMin != nil {
+			payCurrency := pay.NewCurrency(pg.ZeroIfNil(currency))
+			if payCurrency.Code == "" {
+				return domain.ContractOption{}, fmt.Errorf("unsupported pay currency %q", pg.ZeroIfNil(currency))
+			}
+			option.Pay = &pay.Pay{
+				Min:      *payMin,
+				Max:      pg.ZeroIfNil(payMax),
+				Currency: payCurrency,
+				Period:   pay.Period(pg.ZeroIfNil(period)),
+				Basis:    pay.Basis(pg.ZeroIfNil(basis)),
+			}
+		}
+
+		return option, nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("read rows: %w", pg.WrapError(err))
+	}
+
+	return options, nil
 }

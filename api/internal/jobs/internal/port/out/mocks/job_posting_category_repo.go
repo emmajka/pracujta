@@ -110,3 +110,71 @@ func (_c *JobPostingCategoryRepo_Create_Call) RunAndReturn(run func(ctx context.
 	_c.Call.Return(run)
 	return _c
 }
+
+// GetByJobPostingID provides a mock function for the type JobPostingCategoryRepo
+func (_mock *JobPostingCategoryRepo) GetByJobPostingID(ctx context.Context, jobPostingID domain.JobPostingID) ([]category.Code, error) {
+	ret := _mock.Called(ctx, jobPostingID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetByJobPostingID")
+	}
+
+	var r0 []category.Code
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID) ([]category.Code, error)); ok {
+		return returnFunc(ctx, jobPostingID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID) []category.Code); ok {
+		r0 = returnFunc(ctx, jobPostingID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]category.Code)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, domain.JobPostingID) error); ok {
+		r1 = returnFunc(ctx, jobPostingID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// JobPostingCategoryRepo_GetByJobPostingID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetByJobPostingID'
+type JobPostingCategoryRepo_GetByJobPostingID_Call struct {
+	*mock.Call
+}
+
+// GetByJobPostingID is a helper method to define mock.On call
+//   - ctx context.Context
+//   - jobPostingID domain.JobPostingID
+func (_e *JobPostingCategoryRepo_Expecter) GetByJobPostingID(ctx any, jobPostingID any) *JobPostingCategoryRepo_GetByJobPostingID_Call {
+	return &JobPostingCategoryRepo_GetByJobPostingID_Call{Call: _e.mock.On("GetByJobPostingID", ctx, jobPostingID)}
+}
+
+func (_c *JobPostingCategoryRepo_GetByJobPostingID_Call) Run(run func(ctx context.Context, jobPostingID domain.JobPostingID)) *JobPostingCategoryRepo_GetByJobPostingID_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 domain.JobPostingID
+		if args[1] != nil {
+			arg1 = args[1].(domain.JobPostingID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *JobPostingCategoryRepo_GetByJobPostingID_Call) Return(codes []category.Code, err error) *JobPostingCategoryRepo_GetByJobPostingID_Call {
+	_c.Call.Return(codes, err)
+	return _c
+}
+
+func (_c *JobPostingCategoryRepo_GetByJobPostingID_Call) RunAndReturn(run func(ctx context.Context, jobPostingID domain.JobPostingID) ([]category.Code, error)) *JobPostingCategoryRepo_GetByJobPostingID_Call {
+	_c.Call.Return(run)
+	return _c
+}

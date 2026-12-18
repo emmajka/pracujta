@@ -1,10 +1,14 @@
 package domain
 
 import (
+	"errors"
 	"strings"
 
 	"pracujta/internal/jobs/internal/domain/validation"
 )
+
+// ErrJobPostingNotFound means no posting has the public ID.
+var ErrJobPostingNotFound = errors.New("job posting not found")
 
 // ValidationError lists broken rules, at most one per field. A check that
 // fails early can hide other problems.

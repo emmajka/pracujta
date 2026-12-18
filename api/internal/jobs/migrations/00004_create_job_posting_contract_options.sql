@@ -12,5 +12,7 @@ CREATE TABLE jobs.job_posting_contract_options (
     created_at     timestamptz NOT NULL DEFAULT now(),
     updated_at     timestamptz,
     PRIMARY KEY (job_posting_id, position),
-    CONSTRAINT job_posting_contract_options_type_key UNIQUE (job_posting_id, contract_type)
+    CONSTRAINT job_posting_contract_options_type_key UNIQUE (job_posting_id, contract_type),
+    CONSTRAINT job_posting_contract_options_pay_check
+        CHECK (num_nulls(pay_min, pay_max, pay_currency, pay_period, pay_basis) IN (0, 5))
 );

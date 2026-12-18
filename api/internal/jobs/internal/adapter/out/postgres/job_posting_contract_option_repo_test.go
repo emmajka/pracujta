@@ -44,3 +44,19 @@ func TestJobPostingContractOptionRepo_Create_ReturnsUnavailableWhenDatabaseIsDow
 	// Then
 	require.ErrorIs(t, actual, errs.ErrUnavailable)
 }
+
+func TestJobPostingContractOptionRepo_GetByJobPostingID_ReturnsUnavailableWhenDatabaseIsDown(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
+	require.NoError(t, err)
+	t.Cleanup(pool.Close)
+	target := postgres.NewJobPostingContractOptionRepo(pg.NewDB(pool))
+
+	// When
+	_, actual := target.GetByJobPostingID(t.Context(), "0190a000-0000-7000-8000-000000000001")
+
+	// Then
+	require.ErrorIs(t, actual, errs.ErrUnavailable)
+}

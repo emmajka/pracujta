@@ -480,3 +480,77 @@ func TestJobPostingRepo_Create_StoresNothingWhenContextEnds(t *testing.T) {
 		})
 	}
 }
+
+func TestJobPostingRepo_GetByPublicID_ReturnsStoredFields(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingRepoTestSetup(t)
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), `INSERT INTO jobs.job_postings (
+		id, public_id, title, status, company_name, description,
+		apply_type, apply_value, work_time, seniority
+	) VALUES
+		('0190a000-0000-7000-8000-000000000001', 'aaaaaaaaaa', 'Other', 'draft',
+			'Other Co', 'Other text', 'link', 'https://example.com/other', 'full_time', 'junior'),
+		('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'ł Go developer', 'draft',
+			'Acme ł', 'ł line one', 'email', 'jobs@example.com', 'part_time', 'senior')`)
+	require.NoError(t, err)
+	expected := &domain.JobPosting{
+		ID:          "0190a000-0000-7000-8000-000000000002",
+		PublicID:    "bbbbbbbbbb",
+		Title:       "ł Go developer",
+		Status:      "draft",
+		CompanyName: "Acme ł",
+		Description: "ł line one",
+		Apply:       domain.Apply{Kind: "email", Value: "jobs@example.com"},
+		WorkTime:    "part_time",
+		Seniority:   "senior",
+	}
+
+	// When
+	actual, err := ts.target.GetByPublicID(t.Context(), "bbbbbbbbbb")
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestJobPostingRepo_GetByPublicID_ReturnsZeroValuesForNulls(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingRepoTestSetup(t)
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000001', 'aaaaaaaaaa', 'Go developer', 'draft')")
+	require.NoError(t, err)
+	expected := &domain.JobPosting{
+		ID:       "0190a000-0000-7000-8000-000000000001",
+		PublicID: "aaaaaaaaaa",
+		Title:    "Go developer",
+		Status:   "draft",
+	}
+
+	// When
+	actual, err := ts.target.GetByPublicID(t.Context(), "aaaaaaaaaa")
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestJobPostingRepo_GetByPublicID_ReturnsNotFoundForUnknownID(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingRepoTestSetup(t)
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000001', 'aaaaaaaaaa', 'Go developer', 'draft')")
+	require.NoError(t, err)
+
+	// When
+	actual, err := ts.target.GetByPublicID(t.Context(), "zzzzzzzzzz")
+
+	// Then
+	require.ErrorIs(t, err, domain.ErrJobPostingNotFound)
+	assert.Nil(t, actual)
+}

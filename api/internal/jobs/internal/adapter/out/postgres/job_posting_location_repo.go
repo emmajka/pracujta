@@ -103,3 +103,59 @@ func (r *JobPostingLocationRepo) Create(
 
 	return nil
 }
+
+func (r *JobPostingLocationRepo) GetByJobPostingID(
+	ctx context.Context,
+	jobPostingID domain.JobPostingID,
+) ([]location.PostingLocation, error) {
+	const query = `
+		SELECT
+			location_code,
+			work_model,
+			street_address,
+			hybrid_min_days,
+			hybrid_max_days,
+			hybrid_period
+		FROM jobs.job_posting_locations
+		WHERE job_posting_id = $1
+		ORDER BY position`
+
+	rows, err := r.db.Executor(ctx).Query(ctx, query, string(jobPostingID))
+	if err != nil {
+		return nil, fmt.Errorf("execute: %w", pg.WrapError(err))
+	}
+
+	locations, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (location.PostingLocation, error) {
+		var (
+			postingLocation location.PostingLocation
+			streetAddress   *string
+			minDays         *int
+			maxDays         *int
+			period          *string
+		)
+		scanErr := row.Scan(
+			&postingLocation.Code,
+			&postingLocation.WorkModel,
+			&streetAddress,
+			&minDays,
+			&maxDays,
+			&period,
+		)
+		if scanErr != nil {
+			return location.PostingLocation{}, fmt.Errorf("scan row: %w", scanErr)
+		}
+		postingLocation.StreetAddress = pg.ZeroIfNil(streetAddress)
+		postingLocation.HybridAttendance = location.HybridAttendance{
+			MinDays: pg.ZeroIfNil(minDays),
+			MaxDays: pg.ZeroIfNil(maxDays),
+			Period:  location.HybridPeriod(pg.ZeroIfNil(period)),
+		}
+
+		return postingLocation, nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("read rows: %w", pg.WrapError(err))
+	}
+
+	return locations, nil
+}

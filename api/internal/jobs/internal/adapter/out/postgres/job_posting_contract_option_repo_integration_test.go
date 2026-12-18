@@ -293,3 +293,132 @@ func TestJobPostingContractOptionRepo_Create_StoresNothingWhenContextEnds(t *tes
 		})
 	}
 }
+
+func TestJobPostingContractOptionRepo_GetByJobPostingID_ReturnsOptionsInPositionOrder(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingContractOptionRepoTestSetup(t)
+
+	// Given
+	// The rows are stored out of order, so only the query can put them right.
+	_, err := ts.pool.Exec(t.Context(), `INSERT INTO jobs.job_posting_contract_options (
+		job_posting_id, position, contract_type,
+		pay_min, pay_max, pay_currency, pay_period, pay_basis
+	) VALUES
+		($1, 1, 'b2b', 2000050, 3000000, 'PLN', 'month', 'net'),
+		($1, 2, 'mandate', 500, 500, 'EUR', 'hour', 'gross'),
+		($1, 0, 'employment', NULL, NULL, NULL, NULL, NULL)`, jobPostingContractOptionRepoPostingID)
+	require.NoError(t, err)
+	expected := []domain.ContractOption{
+		{Type: "employment"},
+		{Type: "b2b", Pay: &pay.Pay{
+			Min:      2000050,
+			Max:      3000000,
+			Currency: pay.Currency{Code: "PLN", Decimals: 2},
+			Period:   "month",
+			Basis:    "net",
+		}},
+		{Type: "mandate", Pay: &pay.Pay{
+			Min:      500,
+			Max:      500,
+			Currency: pay.Currency{Code: "EUR", Decimals: 2},
+			Period:   "hour",
+			Basis:    "gross",
+		}},
+	}
+
+	// When
+	actual, err := ts.target.GetByJobPostingID(t.Context(), jobPostingContractOptionRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestJobPostingContractOptionRepo_GetByJobPostingID_ReturnsNothingForPostingWithoutRows(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingContractOptionRepoTestSetup(t)
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'Other', 'draft')")
+	require.NoError(t, err)
+	_, err = ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_posting_contract_options "+
+		"(job_posting_id, position, contract_type) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000002', 0, 'b2b')")
+	require.NoError(t, err)
+
+	// When
+	actual, err := ts.target.GetByJobPostingID(t.Context(), jobPostingContractOptionRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Empty(t, actual)
+}
+
+func TestJobPostingContractOptionRepo_SchemaRejectsHalfFilledPay(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		min      *int64
+		max      *int64
+		currency *string
+		period   *string
+		basis    *string
+	}{
+		{name: "only min", min: new(int64(100))},
+		{name: "only max", max: new(int64(200))},
+		{name: "only currency", currency: new("PLN")},
+		{name: "only period", period: new("month")},
+		{name: "only basis", basis: new("net")},
+		{name: "everything but min", max: new(int64(200)), currency: new("PLN"), period: new("month"), basis: new("net")},
+		{name: "everything but basis", min: new(int64(100)), max: new(int64(200)), currency: new("PLN"), period: new("month")},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newJobPostingContractOptionRepoTestSetup(t)
+
+			// When
+			_, err := ts.pool.Exec(t.Context(), `INSERT INTO jobs.job_posting_contract_options (
+				job_posting_id, position, contract_type,
+				pay_min, pay_max, pay_currency, pay_period, pay_basis
+			) VALUES ($1, 0, 'b2b', $2, $3, $4, $5, $6)`,
+				jobPostingContractOptionRepoPostingID, tt.min, tt.max, tt.currency, tt.period, tt.basis)
+
+			// Then
+			pgErr, ok := errors.AsType[*pgconn.PgError](err)
+			require.True(t, ok)
+			assert.Equal(t, "23514", pgErr.Code)
+			assert.Equal(t, "job_posting_contract_options_pay_check", pgErr.ConstraintName)
+			var count int
+			require.NoError(t, ts.pool.QueryRow(t.Context(),
+				"SELECT count(*) FROM jobs.job_posting_contract_options").Scan(&count))
+			assert.Equal(t, 0, count)
+		})
+	}
+}
+
+func TestJobPostingContractOptionRepo_GetByJobPostingID_RejectsUnsupportedCurrency(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingContractOptionRepoTestSetup(t)
+
+	// Given
+	// The CHECK keeps such a row out, so the test drops it to store one.
+	_, err := ts.pool.Exec(t.Context(), "ALTER TABLE jobs.job_posting_contract_options "+
+		"DROP CONSTRAINT job_posting_contract_options_pay_currency_check")
+	require.NoError(t, err)
+	_, err = ts.pool.Exec(t.Context(), `INSERT INTO jobs.job_posting_contract_options (
+		job_posting_id, position, contract_type,
+		pay_min, pay_max, pay_currency, pay_period, pay_basis
+	) VALUES ($1, 0, 'b2b', 100, 200, 'XXX', 'month', 'net')`, jobPostingContractOptionRepoPostingID)
+	require.NoError(t, err)
+
+	// When
+	actual, err := ts.target.GetByJobPostingID(t.Context(), jobPostingContractOptionRepoPostingID)
+
+	// Then
+	require.Error(t, err)
+	require.NotErrorIs(t, err, errs.ErrUnavailable)
+	assert.Nil(t, actual)
+}

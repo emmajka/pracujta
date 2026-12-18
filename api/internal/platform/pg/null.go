@@ -10,3 +10,14 @@ func NullIfZero[T comparable](v T) *T {
 
 	return &v
 }
+
+// ZeroIfNil is the reverse of NullIfZero: a NULL column gives the zero value.
+func ZeroIfNil[T any](v *T) T {
+	if v == nil {
+		var zero T
+
+		return zero
+	}
+
+	return *v
+}

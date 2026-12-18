@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
@@ -77,4 +78,63 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 	}
 
 	return nil
+}
+
+func (r *JobPostingRepo) GetByPublicID(
+	ctx context.Context,
+	publicID domain.JobPostingPublicID,
+) (*domain.JobPosting, error) {
+	const query = `
+		SELECT
+			id::text,
+			public_id,
+			title,
+			status,
+			company_name,
+			description,
+			apply_type,
+			apply_value,
+			work_time,
+			seniority
+		FROM jobs.job_postings
+		WHERE public_id = $1`
+
+	var (
+		posting     domain.JobPosting
+		companyName *string
+		description *string
+		applyType   *string
+		applyValue  *string
+		workTime    *string
+		seniority   *string
+	)
+	err := r.db.Executor(ctx).QueryRow(ctx, query, string(publicID)).Scan(
+		&posting.ID,
+		&posting.PublicID,
+		&posting.Title,
+		&posting.Status,
+		&companyName,
+		&description,
+		&applyType,
+		&applyValue,
+		&workTime,
+		&seniority,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, domain.ErrJobPostingNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("query row: %w", pg.WrapError(err))
+	}
+
+	posting.CompanyName = pg.ZeroIfNil(companyName)
+	posting.Description = pg.ZeroIfNil(description)
+	posting.Apply = domain.Apply{
+		Kind:  domain.ApplyKind(pg.ZeroIfNil(applyType)),
+		Value: pg.ZeroIfNil(applyValue),
+	}
+	posting.WorkTime = domain.WorkTime(pg.ZeroIfNil(workTime))
+	posting.Seniority = domain.Seniority(pg.ZeroIfNil(seniority))
+
+	return &posting, nil
 }

@@ -5,6 +5,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/jackc/pgx/v5"
+
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/jobs/internal/domain/category"
 	"pracujta/internal/jobs/internal/port/out"
@@ -52,4 +54,27 @@ func (r *JobPostingCategoryRepo) Create(
 	}
 
 	return nil
+}
+
+func (r *JobPostingCategoryRepo) GetByJobPostingID(
+	ctx context.Context,
+	jobPostingID domain.JobPostingID,
+) ([]category.Code, error) {
+	const query = `
+		SELECT category_code
+		FROM jobs.job_posting_categories
+		WHERE job_posting_id = $1
+		ORDER BY position`
+
+	rows, err := r.db.Executor(ctx).Query(ctx, query, string(jobPostingID))
+	if err != nil {
+		return nil, fmt.Errorf("execute: %w", pg.WrapError(err))
+	}
+
+	categories, err := pgx.CollectRows(rows, pgx.RowTo[category.Code])
+	if err != nil {
+		return nil, fmt.Errorf("read rows: %w", pg.WrapError(err))
+	}
+
+	return categories, nil
 }

@@ -18,14 +18,14 @@ Create keeps its short response.
   in the body: entry 71.
 
 ## Done when
-- [ ] `TestJobPostingRepo_GetByPublicID_StoredFields`: given a posting with
-  every scalar field, when read by public ID, then all come back.
-- [ ] `..._ZeroValuesForNulls`: given a title-only posting, then the optional
-  fields are zero values. `..._NotFoundForUnknownID`: given no such ID, then
-  `domain.ErrJobPostingNotFound`.
-- [ ] `GetByJobPostingID_InOrder` of the location, contract option, skill and
-  category repos: given rows stored (a street, a hybrid range, an option with
-  pay and one without), then the same order and values; given none, then none.
+- [x] `TestJobPostingRepo_GetByPublicID_ReturnsStoredFields`: given a posting
+  with every scalar field, when read by public ID, then all come back.
+- [x] `..._ReturnsZeroValuesForNulls`: given a title-only posting, then the
+  optional fields are zero values. `..._ReturnsNotFoundForUnknownID`: given no
+  such ID, then `domain.ErrJobPostingNotFound`.
+- [x] `GetByJobPostingID_ReturnsRowsInPositionOrder` of the location, contract
+  option, skill and category repos: given rows stored (street, hybrid range,
+  pay or none), then the same order and values; given none, then none.
 - [ ] `TestFormatMinorUnits`: 2000050 gives "20000.50" and 5 gives "0.05".
 - [ ] `TestGetJobPosting_ReturnsPostingWithChildRows`: given the repos return
   a posting and rows, then the posting carries all of them.
@@ -42,10 +42,10 @@ Create keeps its short response.
 
 ## Steps
 One commit each.
-1. Ports and Postgres read methods for the posting and its four child
-   tables, with mocks and integration tests.
-2. `domain.ErrJobPostingNotFound`, money formatting in `pay`, the inbound
-   port, the use case and `jobs.Handlers.GetJobPosting`.
+1. `domain.ErrJobPostingNotFound`, ports and Postgres read methods for the
+   posting and its four child tables, with mocks and integration tests.
+2. Money formatting in `pay`, the inbound port, the use case and
+   `jobs.Handlers.GetJobPosting`.
 3. The response type, the handler and the route in `cmd/server/routes.go`.
    Closing: update the docs, entry 72 to Done, delete this spec.
 

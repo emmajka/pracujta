@@ -290,3 +290,44 @@ func TestJobPostingCategoryRepo_SchemaIndexesCategoryCode(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, expected, actual)
 }
+
+func TestJobPostingCategoryRepo_GetByJobPostingID_ReturnsCodesInPositionOrder(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingCategoryRepoTestSetup(t)
+
+	// Given
+	// The rows are stored out of order, so only the query can put them right.
+	_, err := ts.pool.Exec(t.Context(), `INSERT INTO jobs.job_posting_categories (
+		job_posting_id, position, category_code
+	) VALUES ($1, 1, 'frontend'), ($1, 0, 'backend')`, jobPostingCategoryRepoPostingID)
+	require.NoError(t, err)
+	expected := []category.Code{"backend", "frontend"}
+
+	// When
+	actual, err := ts.target.GetByJobPostingID(t.Context(), jobPostingCategoryRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestJobPostingCategoryRepo_GetByJobPostingID_ReturnsNothingForPostingWithoutRows(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingCategoryRepoTestSetup(t)
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'Other', 'draft')")
+	require.NoError(t, err)
+	_, err = ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_posting_categories "+
+		"(job_posting_id, position, category_code) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000002', 0, 'backend')")
+	require.NoError(t, err)
+
+	// When
+	actual, err := ts.target.GetByJobPostingID(t.Context(), jobPostingCategoryRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Empty(t, actual)
+}

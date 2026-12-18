@@ -59,3 +59,55 @@ func TestNullIfZero_Int(t *testing.T) {
 		})
 	}
 }
+
+func TestZeroIfNil_String(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		value    *string
+		expected string
+	}{
+		{name: "NULL is empty string", value: nil, expected: ""},
+		{name: "text is kept", value: new("x"), expected: "x"},
+		{name: "empty string is kept", value: new(""), expected: ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual := pg.ZeroIfNil(tt.value)
+
+			// Then
+			assert.Equal(t, tt.expected, actual)
+		})
+	}
+}
+
+func TestZeroIfNil_Int(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		value    *int
+		expected int
+	}{
+		{name: "NULL is zero", value: nil, expected: 0},
+		{name: "positive is kept", value: new(3), expected: 3},
+		{name: "negative is kept", value: new(-1), expected: -1},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual := pg.ZeroIfNil(tt.value)
+
+			// Then
+			assert.Equal(t, tt.expected, actual)
+		})
+	}
+}

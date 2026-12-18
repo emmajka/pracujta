@@ -285,3 +285,44 @@ func TestJobPostingSkillRepo_Create_StoresNothingWhenContextEnds(t *testing.T) {
 		})
 	}
 }
+
+func TestJobPostingSkillRepo_GetByJobPostingID_ReturnsCodesInPositionOrder(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingSkillRepoTestSetup(t)
+
+	// Given
+	// The rows are stored out of order, so only the query can put them right.
+	_, err := ts.pool.Exec(t.Context(), `INSERT INTO jobs.job_posting_skills (
+		job_posting_id, position, skill_code
+	) VALUES ($1, 2, 'k8s'), ($1, 0, 'java'), ($1, 1, 'go')`, jobPostingSkillRepoPostingID)
+	require.NoError(t, err)
+	expected := []skill.Code{"java", "go", "k8s"}
+
+	// When
+	actual, err := ts.target.GetByJobPostingID(t.Context(), jobPostingSkillRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestJobPostingSkillRepo_GetByJobPostingID_ReturnsNothingForPostingWithoutRows(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingSkillRepoTestSetup(t)
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'Other', 'draft')")
+	require.NoError(t, err)
+	_, err = ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_posting_skills "+
+		"(job_posting_id, position, skill_code) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000002', 0, 'go')")
+	require.NoError(t, err)
+
+	// When
+	actual, err := ts.target.GetByJobPostingID(t.Context(), jobPostingSkillRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Empty(t, actual)
+}

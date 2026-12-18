@@ -13,4 +13,7 @@ var ErrPublicIDTaken = errors.New("public id taken")
 
 type JobPostingRepo interface {
 	Create(ctx context.Context, posting *domain.JobPosting) error
+	// GetByPublicID returns the posting without its child rows, or
+	// domain.ErrJobPostingNotFound.
+	GetByPublicID(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error)
 }

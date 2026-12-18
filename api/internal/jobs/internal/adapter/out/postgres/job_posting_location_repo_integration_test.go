@@ -353,3 +353,66 @@ func TestJobPostingLocationRepo_Create_StoresNothingWhenContextEnds(t *testing.T
 		})
 	}
 }
+
+func TestJobPostingLocationRepo_GetByJobPostingID_ReturnsRowsInPositionOrder(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLocationRepoTestSetup(t)
+
+	// Given
+	// The rows are stored out of order, so only the query can put them right.
+	_, err := ts.pool.Exec(t.Context(), `INSERT INTO jobs.job_posting_locations (
+		job_posting_id, position, location_code, work_model, street_address,
+		hybrid_min_days, hybrid_max_days, hybrid_period
+	) VALUES
+		($1, 3, 'PL', 'remote', NULL, NULL, NULL, NULL),
+		($1, 1, 'gn-9002', 'hybrid', 'B Street 2', 1, 2, 'week'),
+		($1, 4, 'gn-9004', 'hybrid', NULL, NULL, NULL, NULL),
+		($1, 0, 'gn-9002', 'office', 'ł Street 1', NULL, NULL, NULL),
+		($1, 2, 'gn-9004', 'hybrid', 'C Street 3', 8, NULL, 'month')`, jobPostingLocationRepoPostingID)
+	require.NoError(t, err)
+	expected := []location.PostingLocation{
+		{Code: "gn-9002", WorkModel: "office", StreetAddress: "ł Street 1"},
+		{
+			Code:             "gn-9002",
+			WorkModel:        "hybrid",
+			StreetAddress:    "B Street 2",
+			HybridAttendance: location.HybridAttendance{MinDays: 1, MaxDays: 2, Period: "week"},
+		},
+		{
+			Code:             "gn-9004",
+			WorkModel:        "hybrid",
+			StreetAddress:    "C Street 3",
+			HybridAttendance: location.HybridAttendance{MinDays: 8, Period: "month"},
+		},
+		{Code: "PL", WorkModel: "remote"},
+		{Code: "gn-9004", WorkModel: "hybrid"},
+	}
+
+	// When
+	actual, err := ts.target.GetByJobPostingID(t.Context(), jobPostingLocationRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestJobPostingLocationRepo_GetByJobPostingID_ReturnsNothingForPostingWithoutRows(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLocationRepoTestSetup(t)
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'Other', 'draft')")
+	require.NoError(t, err)
+	_, err = ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_posting_locations "+
+		"(job_posting_id, position, location_code, work_model) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000002', 0, 'PL', 'remote')")
+	require.NoError(t, err)
+
+	// When
+	actual, err := ts.target.GetByJobPostingID(t.Context(), jobPostingLocationRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Empty(t, actual)
+}
