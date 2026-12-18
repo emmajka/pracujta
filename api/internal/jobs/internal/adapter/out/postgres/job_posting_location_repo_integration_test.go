@@ -5,6 +5,7 @@ package postgres_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -188,6 +189,53 @@ func TestJobPostingLocationRepo_Create_Rejects(t *testing.T) {
 			assert.Zero(t, count)
 		})
 	}
+}
+
+func TestJobPostingLocationRepo_Create_StoresNothingWhenOneRowIsRejected(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLocationRepoTestSetup(t)
+
+	// Given
+	locations := []location.PostingLocation{
+		{Code: "PL", WorkModel: "remote"},
+		{Code: "gn-9002", WorkModel: "office"},
+		{Code: "gn-9999", WorkModel: "office"},
+	}
+
+	// When
+	actual := ts.target.Create(t.Context(), jobPostingLocationRepoPostingID, locations)
+
+	// Then
+	require.Error(t, actual)
+	var count int
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT count(*) FROM jobs.job_posting_locations").Scan(&count))
+	assert.Zero(t, count)
+}
+
+func TestJobPostingLocationRepo_Create_StoresEightyRowsInOrder(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLocationRepoTestSetup(t)
+
+	// Given
+	locations := make([]location.PostingLocation, 80)
+	expected := make([]string, 80)
+	for i := range locations {
+		expected[i] = fmt.Sprintf("Street %d", i)
+		locations[i] = location.PostingLocation{Code: "gn-9002", WorkModel: "office", StreetAddress: expected[i]}
+	}
+
+	// When
+	err := ts.target.Create(t.Context(), jobPostingLocationRepoPostingID, locations)
+
+	// Then
+	require.NoError(t, err)
+	rows, err := ts.pool.Query(t.Context(),
+		"SELECT street_address FROM jobs.job_posting_locations ORDER BY position")
+	require.NoError(t, err)
+	actual, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
 }
 
 func TestJobPostingLocationRepo_Create_RejectsTakenPosition(t *testing.T) {

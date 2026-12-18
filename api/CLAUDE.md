@@ -226,3 +226,8 @@ integration tests.
   first line. A list that fits stays on one line. No linter checks this.
 - There, a query with more than 5 parameters uses `@name` placeholders and
   `pgx.StrictNamedArgs`, not `$1`.
+- There, prefer one statement to write or delete a list of rows over one
+  statement per row (owner). A single row, or a case that needs a result
+  per row, may use a plain statement. Use `INSERT ... SELECT ... FROM
+  unnest($2::type[], ...)` and build the positions in Go, so the SQL holds
+  no logic. The one statement is also all-or-nothing outside a transaction.

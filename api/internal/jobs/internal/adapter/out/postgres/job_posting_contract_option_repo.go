@@ -26,6 +26,10 @@ func (r *JobPostingContractOptionRepo) Create(
 	jobPostingID domain.JobPostingID,
 	options []domain.ContractOption,
 ) error {
+	if len(options) == 0 {
+		return nil
+	}
+
 	const query = `
 		INSERT INTO jobs.job_posting_contract_options (
 			job_posting_id,
@@ -37,38 +41,64 @@ func (r *JobPostingContractOptionRepo) Create(
 			pay_period,
 			pay_basis
 		)
-		VALUES (
+		SELECT
 			@job_posting_id,
-			@position,
-			@contract_type,
-			@pay_min,
-			@pay_max,
-			@pay_currency,
-			@pay_period,
-			@pay_basis
+			t.position,
+			t.contract_type,
+			t.pay_min,
+			t.pay_max,
+			t.pay_currency,
+			t.pay_period,
+			t.pay_basis
+		FROM unnest(
+			@positions::smallint[],
+			@contract_types::text[],
+			@pay_mins::bigint[],
+			@pay_maxes::bigint[],
+			@pay_currencies::text[],
+			@pay_periods::text[],
+			@pay_bases::text[]
+		) AS t (
+			position,
+			contract_type,
+			pay_min,
+			pay_max,
+			pay_currency,
+			pay_period,
+			pay_basis
 		)`
 
+	positions := make([]int, len(options))
+	contractTypes := make([]string, len(options))
+	payMins := make([]*int64, len(options))
+	payMaxes := make([]*int64, len(options))
+	payCurrencies := make([]*string, len(options))
+	payPeriods := make([]*string, len(options))
+	payBases := make([]*string, len(options))
 	for position, option := range options {
-		args := pgx.StrictNamedArgs{
-			"job_posting_id": string(jobPostingID),
-			"position":       position,
-			"contract_type":  string(option.Type),
-			"pay_min":        nil,
-			"pay_max":        nil,
-			"pay_currency":   nil,
-			"pay_period":     nil,
-			"pay_basis":      nil,
-		}
+		positions[position] = position
+		contractTypes[position] = string(option.Type)
 		if pay := option.Pay; pay != nil {
-			args["pay_min"] = pay.Min
-			args["pay_max"] = pay.Max
-			args["pay_currency"] = pay.Currency.Code
-			args["pay_period"] = string(pay.Period)
-			args["pay_basis"] = string(pay.Basis)
+			payMins[position] = &pay.Min
+			payMaxes[position] = &pay.Max
+			payCurrencies[position] = &pay.Currency.Code
+			payPeriods[position] = new(string(pay.Period))
+			payBases[position] = new(string(pay.Basis))
 		}
-		if _, err := r.db.Executor(ctx).Exec(ctx, query, args); err != nil {
-			return fmt.Errorf("execute: %w", pg.WrapError(err))
-		}
+	}
+
+	_, err := r.db.Executor(ctx).Exec(ctx, query, pgx.StrictNamedArgs{
+		"job_posting_id": string(jobPostingID),
+		"positions":      positions,
+		"contract_types": contractTypes,
+		"pay_mins":       payMins,
+		"pay_maxes":      payMaxes,
+		"pay_currencies": payCurrencies,
+		"pay_periods":    payPeriods,
+		"pay_bases":      payBases,
+	})
+	if err != nil {
+		return fmt.Errorf("execute: %w", pg.WrapError(err))
 	}
 
 	return nil

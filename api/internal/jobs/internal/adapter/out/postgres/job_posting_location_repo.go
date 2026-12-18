@@ -27,6 +27,10 @@ func (r *JobPostingLocationRepo) Create(
 	jobPostingID domain.JobPostingID,
 	locations []location.PostingLocation,
 ) error {
+	if len(locations) == 0 {
+		return nil
+	}
+
 	const query = `
 		INSERT INTO jobs.job_posting_locations (
 			job_posting_id,
@@ -38,32 +42,63 @@ func (r *JobPostingLocationRepo) Create(
 			hybrid_max_days,
 			hybrid_period
 		)
-		VALUES (
+		SELECT
 			@job_posting_id,
-			@position,
-			@location_code,
-			@work_model,
-			@street_address,
-			@hybrid_min_days,
-			@hybrid_max_days,
-			@hybrid_period
+			t.position,
+			t.location_code,
+			t.work_model,
+			t.street_address,
+			t.hybrid_min_days,
+			t.hybrid_max_days,
+			t.hybrid_period
+		FROM unnest(
+			@positions::smallint[],
+			@location_codes::text[],
+			@work_models::text[],
+			@street_addresses::text[],
+			@hybrid_min_days::smallint[],
+			@hybrid_max_days::smallint[],
+			@hybrid_periods::text[]
+		) AS t (
+			position,
+			location_code,
+			work_model,
+			street_address,
+			hybrid_min_days,
+			hybrid_max_days,
+			hybrid_period
 		)`
 
+	positions := make([]int, len(locations))
+	locationCodes := make([]string, len(locations))
+	workModels := make([]string, len(locations))
+	streetAddresses := make([]*string, len(locations))
+	hybridMinDays := make([]*int, len(locations))
+	hybridMaxDays := make([]*int, len(locations))
+	hybridPeriods := make([]*string, len(locations))
 	for position, postingLocation := range locations {
 		attendance := postingLocation.HybridAttendance
-		_, err := r.db.Executor(ctx).Exec(ctx, query, pgx.StrictNamedArgs{
-			"job_posting_id":  string(jobPostingID),
-			"position":        position,
-			"location_code":   string(postingLocation.Code),
-			"work_model":      string(postingLocation.WorkModel),
-			"street_address":  pg.NullIfZero(postingLocation.StreetAddress),
-			"hybrid_min_days": pg.NullIfZero(attendance.MinDays),
-			"hybrid_max_days": pg.NullIfZero(attendance.MaxDays),
-			"hybrid_period":   pg.NullIfZero(string(attendance.Period)),
-		})
-		if err != nil {
-			return fmt.Errorf("execute: %w", pg.WrapError(err))
-		}
+		positions[position] = position
+		locationCodes[position] = string(postingLocation.Code)
+		workModels[position] = string(postingLocation.WorkModel)
+		streetAddresses[position] = pg.NullIfZero(postingLocation.StreetAddress)
+		hybridMinDays[position] = pg.NullIfZero(attendance.MinDays)
+		hybridMaxDays[position] = pg.NullIfZero(attendance.MaxDays)
+		hybridPeriods[position] = pg.NullIfZero(string(attendance.Period))
+	}
+
+	_, err := r.db.Executor(ctx).Exec(ctx, query, pgx.StrictNamedArgs{
+		"job_posting_id":   string(jobPostingID),
+		"positions":        positions,
+		"location_codes":   locationCodes,
+		"work_models":      workModels,
+		"street_addresses": streetAddresses,
+		"hybrid_min_days":  hybridMinDays,
+		"hybrid_max_days":  hybridMaxDays,
+		"hybrid_periods":   hybridPeriods,
+	})
+	if err != nil {
+		return fmt.Errorf("execute: %w", pg.WrapError(err))
 	}
 
 	return nil

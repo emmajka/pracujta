@@ -5,6 +5,7 @@ package postgres_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -131,6 +132,48 @@ func TestJobPostingSkillRepo_Create_Rejects(t *testing.T) {
 			assert.Zero(t, count)
 		})
 	}
+}
+
+func TestJobPostingSkillRepo_Create_StoresNothingWhenOneRowIsRejected(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingSkillRepoTestSetup(t)
+
+	// When
+	actual := ts.target.Create(t.Context(), jobPostingSkillRepoPostingID, []skill.Code{"go", "java", "nope"})
+
+	// Then
+	require.Error(t, actual)
+	var count int
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT count(*) FROM jobs.job_posting_skills").Scan(&count))
+	assert.Zero(t, count)
+}
+
+func TestJobPostingSkillRepo_Create_StoresTwentySkillsInOrder(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingSkillRepoTestSetup(t)
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(),
+		"INSERT INTO jobs.skills (code) SELECT 'skill-' || n FROM generate_series(0, 19) AS n")
+	require.NoError(t, err)
+	skills := make([]skill.Code, 20)
+	expected := make([]string, 20)
+	for i := range skills {
+		expected[i] = fmt.Sprintf("skill-%d", i)
+		skills[i] = skill.Code(expected[i])
+	}
+
+	// When
+	err = ts.target.Create(t.Context(), jobPostingSkillRepoPostingID, skills)
+
+	// Then
+	require.NoError(t, err)
+	rows, err := ts.pool.Query(t.Context(), "SELECT skill_code FROM jobs.job_posting_skills ORDER BY position")
+	require.NoError(t, err)
+	actual, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
 }
 
 func TestJobPostingSkillRepo_Create_RejectsTakenPosition(t *testing.T) {

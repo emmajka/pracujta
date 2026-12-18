@@ -30,10 +30,10 @@ Step 1, the domain (`domain/skill`):
 - [x] `TestCodes`: given repeats and malformed codes, when listed, then each
   good code comes once, in order. Over 20 gives none.
 Step 2, the migrations and repos (integration):
-- [ ] `TestSkillRepo_GetExistingCodes`: given row `java`, when asking `java`
-  and `nope`, then only `java` returns.
-- [ ] `TestJobPostingSkillRepo_Create`: given `go`, `java`, when saved and
-  read back, then positions 0, 1 hold them in order. A repeat is refused.
+- [x] `TestSkillRepo_GetExistingCodes_ReturnsKnownCodes`: given row `java`,
+  when asking `java` and `nope`, then only `java` returns.
+- [x] `TestJobPostingSkillRepo_Create_StoresRowsInOrder`: given `go`, `java`,
+  when read back, then positions 0, 1 hold them. `_Rejects`: a repeat fails.
 Step 3, the use case, handler and docs:
 - [ ] `TestCreateJobPosting_SavesSkills`: given known `go`, `java`, then the
   repo gets them in order, in the same transaction.

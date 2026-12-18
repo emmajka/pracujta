@@ -53,8 +53,11 @@ category tables. To decide: the tree against separate tables, how many
 leaves a posting has, a field selector in the search box, whether ESCO or
 ISCO gives the first tree (entry 64), who curates it, and the name: a
 `domain` entity would sit next to the `domain` layer, so use "field" or
-"root category", and `vertical` if code needs a name. Needs a design
-document and probably a decision record.
+"root category", and `vertical` if code needs a name. Also decide how a
+skill links to fields (proposed: many links, none means universal, used
+only to filter and rank suggestions, never to validate a posting) and
+where the links come from. Needs a design document and probably a decision
+record.
 Done when: a design document is accepted and a decision record exists.
 Source: owner discussion 2026-12-17 and 2026-12-18,
 `ideas/skills-categories-and-domains.md`, `research/job-taxonomy.md`.
@@ -756,6 +759,12 @@ To decide:
   measured in the entry 38 benchmark.
 - Whether the form and the candidate box share one endpoint.
 - Which kinds exist at launch (entry 54).
+- Whether a skill suggestion takes the selected field and filters or ranks
+  by it, so "jav" in medicine does not offer `java`. Proposed: a skill
+  document carries the fields it links to, a skill with none is universal,
+  the list widens when nothing matches, and the link is never a validation
+  rule. The links and their source are in entry 63
+  (`ideas/skills-categories-and-domains.md`).
 Posting validation should not read this index: the use case checks in
 PostgreSQL that a place code exists. Related: 38, 40, 45, 51, 52, 54, 55 and
 64.
@@ -867,6 +876,12 @@ server. `pg.NewPool` needs a real database and waits for entry 17.
 Done on 2026-12-14 (per 0010): `TxProvider` and `pg.DB` are back, and
 nothing uses them yet. The commit uses the request context. Design:
 `design/transactions.md`.
+
+### 66. Write lists of rows in one statement (`build`)
+Done on 2026-12-18: `JobPostingLocationRepo` and
+`JobPostingContractOptionRepo` write with one `INSERT ... SELECT ... FROM
+unnest(...)`, like `JobPostingSkillRepo`. The tests were not changed. The
+owner has not committed it yet.
 
 ## Dropped
 

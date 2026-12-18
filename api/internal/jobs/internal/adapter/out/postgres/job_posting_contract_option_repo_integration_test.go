@@ -199,6 +199,24 @@ func TestJobPostingContractOptionRepo_Create_Rejects(t *testing.T) {
 	}
 }
 
+func TestJobPostingContractOptionRepo_Create_StoresNothingWhenOneRowIsRejected(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingContractOptionRepoTestSetup(t)
+
+	// Given
+	options := []domain.ContractOption{{Type: "employment"}, {Type: "b2b"}, {Type: "freelance"}}
+
+	// When
+	actual := ts.target.Create(t.Context(), jobPostingContractOptionRepoPostingID, options)
+
+	// Then
+	require.Error(t, actual)
+	var count int
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT count(*) FROM jobs.job_posting_contract_options").Scan(&count))
+	assert.Zero(t, count)
+}
+
 func TestJobPostingContractOptionRepo_Create_RejectsTakenPosition(t *testing.T) {
 	t.Parallel()
 	ts := newJobPostingContractOptionRepoTestSetup(t)

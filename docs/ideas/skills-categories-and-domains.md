@@ -30,7 +30,8 @@ these three are not.
 Open questions:
 - How many categories a posting may have. One to start?
 - Whether categories form a tree, such as medicine, surgery, cardiac surgery.
-- Whether a skill with no domain link means all domains.
+- Whether a skill with no domain link means all domains. Proposed: yes (see
+  the 2026-12-18 block).
 - Which role words are categories and which are skills, such as architect.
 - How the filter panel changes with the domain.
 - Who curates the lists (question 9 in `design/job-posting-fields.md`).
@@ -62,6 +63,24 @@ layers were checked against official classifications and non-IT boards.
   `design/job-posting-fields.md` still say "domain" until entry 63 decides.
 - ESCO may seed the lists (entry 64), if its licence and Polish labels pass
   a check.
+- Skills and fields, proposed: with a field selected, a candidate or an
+  employer typing "jav" in medicine should not be offered `java`. A skill
+  can link to several fields (a join table such as `skill_categories`,
+  later, which changes no posting), and a skill with no link is universal,
+  such as Excel, English or a driving licence. This answers "whether a skill
+  with no domain link means all domains" below.
+  - Suggestions show the linked and the universal skills, widen on their own
+    when nothing matches, and offer "show all skills". A hospital may need
+    a Java developer.
+  - The link is not a validation rule: create never refuses a skill because
+    of the posting's field. It lives in the suggestion read model, as a
+    field on the skill document (entry 58).
+  - Where links come from, to decide: curated (entry 64), learned from use
+    by ranking a skill by how often postings of the field carry it (needs
+    postings), or derived from ESCO's skill to occupation links, whose
+    coverage and essential or optional marking are unverified. Start with
+    ranking by use plus curated links for the obvious cases, and add a hard
+    filter only if the ranking is too noisy.
 
 Related: `other-domains-medicine-veterinary.md`,
 `search-chips-as-typed-terms.md`, and "Proposals from the 2026-12-17
