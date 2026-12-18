@@ -389,6 +389,41 @@ func TestHandler_CreateJobPosting_Returns422ForBadSkills(t *testing.T) {
 		rec.Body.String())
 }
 
+func TestHandler_CreateJobPosting_MapsCategoriesToCommand(t *testing.T) {
+	t.Parallel()
+	ts := newHandlerTestSetup(t)
+
+	// Given
+	rec := httptest.NewRecorder()
+	req := handlerCreateRequest(t, `{"title":"Go developer","categories":["backend"]}`)
+	expected := in.CreateJobPostingCommand{Title: "Go developer", Categories: []string{"backend"}}
+	ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, expected).Return(&domain.JobPosting{}, nil).Once()
+
+	// When
+	ts.target.CreateJobPosting(rec, req)
+
+	// Then
+	assert.Equal(t, 201, rec.Code)
+}
+
+func TestHandler_CreateJobPosting_Returns422ForBadCategories(t *testing.T) {
+	t.Parallel()
+	ts := newHandlerTestSetup(t)
+
+	// Given
+	rec := httptest.NewRecorder()
+	req := handlerCreateRequest(t, `{"title":"Go developer","categories":["it"]}`)
+	err := &domain.ValidationError{Fields: []validation.FieldError{{Field: "categories[0]", Code: "not_allowed"}}}
+	ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil, err).Once()
+
+	// When
+	ts.target.CreateJobPosting(rec, req)
+
+	// Then
+	assert.Equal(t, 422, rec.Code)
+	assert.JSONEq(t, `{"errors":[{"field":"categories[0]","code":"not_allowed"}]}`, rec.Body.String())
+}
+
 func TestHandler_CreateJobPosting_RejectsInvalidBody(t *testing.T) {
 	t.Parallel()
 

@@ -367,6 +367,77 @@ func TestHandlers_CreateJobPosting_StoresNothingWhenASkillFails(t *testing.T) {
 	assert.Zero(t, count)
 }
 
+func TestHandlers_CreateJobPosting_Returns201AndStoresCategory(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.categories (code, parent_code) VALUES "+
+		"('it', NULL), ('backend', 'it'), ('frontend', 'it')")
+	require.NoError(t, err)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","categories":["backend"]}`)
+	recorder := httptest.NewRecorder()
+	expected := []string{"backend"}
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	require.Equal(t, 201, recorder.Code)
+	rows, err := ts.pool.Query(t.Context(), "SELECT category_code FROM jobs.job_posting_categories ORDER BY position")
+	require.NoError(t, err)
+	actual, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenACategoryIsNotALeaf(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.categories (code, parent_code) VALUES "+
+		"('it', NULL), ('backend', 'it')")
+	require.NoError(t, err)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","categories":["it"]}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 422, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"field":"categories[0]","code":"not_allowed"}]}`, recorder.Body.String())
+	assert.Zero(t, jobsCount(t, ts.pool))
+}
+
+func TestHandlers_CreateJobPosting_StoresNothingWhenACategoryFails(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.categories (code, parent_code) VALUES "+
+		"('it', NULL), ('backend', 'it')")
+	require.NoError(t, err)
+	// Only a constraint added here can fail a row that the domain accepts.
+	_, err = ts.pool.Exec(t.Context(), "ALTER TABLE jobs.job_posting_categories "+
+		"ADD CONSTRAINT refuse_every_row CHECK (position < 0)")
+	require.NoError(t, err)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","categories":["backend"]}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 500, recorder.Code)
+	assert.Zero(t, jobsCount(t, ts.pool))
+	var count int
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT count(*) FROM jobs.job_posting_categories").Scan(&count))
+	assert.Zero(t, count)
+}
+
 func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenASkillIsUnknown(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())

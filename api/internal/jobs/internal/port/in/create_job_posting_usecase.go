@@ -18,6 +18,7 @@ type CreateJobPostingCommand struct {
 	Locations       []location.Input
 	ContractOptions []domain.ContractOptionInput
 	Skills          []string
+	Categories      []string
 }
 
 // CreateJobPostingUseCase creates a new job posting as a draft.

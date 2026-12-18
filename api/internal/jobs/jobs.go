@@ -23,14 +23,18 @@ func NewHandlers(db *pg.DB, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDG
 	jobPostingSkillRepo := postgres.NewJobPostingSkillRepo(db)
 	locationRepo := postgres.NewLocationRepo(db)
 	skillRepo := postgres.NewSkillRepo(db)
+	jobPostingCategoryRepo := postgres.NewJobPostingCategoryRepo(db)
+	categoryRepo := postgres.NewCategoryRepo(db)
 	createJobPosting := usecase.NewCreateJobPosting(
 		db,
 		jobPostingRepo,
 		jobPostingLocationRepo,
 		jobPostingContractOptionRepo,
 		jobPostingSkillRepo,
+		jobPostingCategoryRepo,
 		locationRepo,
 		skillRepo,
+		categoryRepo,
 		uuidGen,
 		publicIDGen,
 	)

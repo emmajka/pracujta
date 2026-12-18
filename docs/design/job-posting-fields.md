@@ -8,7 +8,7 @@ Which fields a job posting has, and how they reach Google. Part of the epic
 `../epics/job-posting-lifecycle.md`. The domain checks some of these fields
 (see "Checked by the domain"), but the API stores only the title, company
 name, description, how to apply, work time, seniority, locations, contract
-options with pay and skills. Each item is marked `owner` (decided or agreed by the owner,
+options with pay, skills and one category. Each item is marked `owner` (decided or agreed by the owner,
 on 2026-12-11 unless another date is given), `proposed` (a recommendation,
 not confirmed) or `open`. The search service reads these fields
 (`search-service-contract.md`), so a change here is a change there.
@@ -35,6 +35,7 @@ not confirmed) or `open`. The search service reads these fields
 | Seniority | Exactly one of six levels, required at submit: intern, junior, mid, senior, lead or manager. Lead and manager are separate levels. A posting is for one role at one level, and an employer who hires at several levels posts separately. This keeps search and filters clear and stops merged "junior to principal" postings that would reduce the number of postings. justjoin.it also stores one level per offer, and pracuj.pl allows several (`../research/market.md`). (owner. owner, 2026-12-16: six levels, with lead and manager apart) |
 | Work time | One of full time or part time, required at submit. The form pre-selects full time. A posting has one, because pay is set per contract option, so with both, a monthly figure would not say which it is for. An employer who offers both posts twice. Allowing both would suit hourly rates, and Google's markup allows it. (owner, 2026-12-14: one value. proposed: the rest) |
 | Skills | At least one is required at submit, up to 20, picked from a normalized list, so that "golang" and "go" are one tag. They keep the order the employer gave. (owner: the order idea, and the limit of 20, 2026-12-17. proposed: the minimum of one and the list) |
+| Category | One is required at submit: a leaf of the category tree, picked from a list. The field of work, such as IT, follows from it, so the request carries no field. Tree and rules: `categories.md`. (owner, 2026-12-18) |
 | Description | Required at submit, plain text for now. The page shows it as paragraphs, and the markup carries it as `<p>` elements. For a remote job it must say so and say where applicants may live, as Google asks. (owner: required, plain text for now. proposed: the `<p>` markup) |
 | How to apply | Where the Apply button leads: an `https` page, such as the employer's own form, or an email address. The candidate applies outside our site and we receive no application, so this is not a quick apply. Required at submit, because Google rejects a job with no way to apply. (proposed) |
 
@@ -45,8 +46,9 @@ rejects a posting without a complete description.
 ## Checked by the domain
 `domain.NewDraft` applies these rules. The API passes the title, company name,
 description, how to apply, work time, seniority, locations, contract options
-and skills to it. For locations it also takes the type of each place code, and
-for skills the set of codes that exist.
+skills and categories to it. For locations it also takes the type of each place
+code, for skills the set of codes that exist, and for categories whether each
+code is a leaf.
 
 | Field | Rule |
 |-------|------|
@@ -59,6 +61,7 @@ for skills the set of codes that exist.
 | Locations | At most 80 rows, of which at most 10 sites (a city and a street) and 50 remote rows. A row has a code (at most 32 characters, no control characters), a work model (`office`, `hybrid`, `remote` or `office_access`), an optional street of at most 200 characters on one line, and for `hybrid` an optional attendance: minimum days, optional maximum days above it, and `week` or `month`, within 1 to 4 days a week or 1 to 16 a month. No attendance means "to be agreed". A city is needed for office, hybrid and office access, and a country or a group for remote. Refused: a repeated row, the world with another remote row, and office access without a remote row. Details: `locations.md`. |
 | Contract options | At most 5, one per type, in the order sent. A type is `b2b`, `employment`, `mandate`, `specific_task` or `internship`. Pay is optional, and when given it needs a min, a max, a currency (`PLN`, `EUR`, `USD`, `GBP` or `CHF`), a period (`hour`, `day`, `week`, `month` or `year`) and a basis (`gross` or `net`). Amounts are plain decimals with at most two places, above 0 and up to 100,000,000.00 (a guess), and the max is not below the min. The domain holds them as `int64` minor units. |
 | Skills | At most 20 codes, in the order sent, each code once. A code is a lowercase slug: ASCII letters and digits in groups joined by single dashes, at most 64 characters, such as `dotnet` or `apache-spark`. Each item is judged on its own: `required` (empty), `too_long` (over 64 characters), `invalid_characters` (a control character or invalid UTF-8), `invalid_format` (not a slug, such as `Java`), `unknown_value` (not in the skills list) or `duplicate` (a repeat). A list over 20 gets one `too_long` on `skills`. Display names such as `.NET` are names, not codes (backlog entry 64). |
+| Categories | At most 1 code, a lowercase slug of at most 64 characters, such as `backend`. Errors at `categories[0]`: `required` (empty), `too_long` (over 64 characters), `invalid_characters`, `invalid_format` (not a slug), `unknown_value` (not in the tree) or `not_allowed` (it exists but is not a leaf, such as `it`). A list over 1 gets one `too_long` on `categories`. |
 
 A host name has at least two labels made of letters, digits and hyphens. No
 label starts or ends with a hyphen, and the last one has a letter. So IP
@@ -79,6 +82,9 @@ For the frontend:
   employer wants. Errors name the item, such as `skills[2]`, and a list over
   20 gets one `skills` error. The response carries no skills yet, there are
   no names until entry 64 and no list to pick from until entry 58.
+- The category is sent as `categories`, an array of at most one leaf code.
+  Errors name the item, such as `categories[0]`, and a list over 1 gets one
+  `categories` error. The response carries no category yet.
 - A `mailto:` link must percent-encode the address, because `?`, `&` and `%`
   mean something else there
   (https://www.rfc-editor.org/rfc/rfc6068, read on 2026-12-14).

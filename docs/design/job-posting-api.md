@@ -7,9 +7,9 @@
 How a posting moves through the HTTP API: create, edit, submit and the later
 transitions. Part of the epic `../epics/job-posting-lifecycle.md`. Only create
 exists, and it stores a title, company name, description, how to apply,
-work time, seniority, locations, contract options with pay and skills. Each
-item is marked `owner` (decided by the owner), `proposed` (a recommendation, not
-confirmed) or `open`.
+work time, seniority, locations, contract options with pay, skills and one
+category. Each item is marked `owner` (decided by the owner), `proposed` (a
+recommendation, not confirmed) or `open`.
 
 ## Endpoints
 All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
@@ -27,8 +27,8 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
   reported at submit, not at create (epic requirement 1,
   `job-posting-fields.md`). (owner)
 - The create request takes `title`, `companyName`, `description`, `apply`
-  (`type`, `value`), `workTime`, `seniority`, `locations`, `contractOptions`
-  and `skills` (`job-posting-fields.md`).
+  (`type`, `value`), `workTime`, `seniority`, `locations`, `contractOptions`,
+  `skills` and `categories` (`job-posting-fields.md`).
   The names match the field paths in validation errors, such as `apply.type`.
   (owner)
 - The response carries `submitIssues`: the list of `{field, code}` that a
@@ -92,8 +92,8 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
 - Not between save and submit. They are two calls, the ID comes from the
   first, and a refused submit is no reason to undo the save.
 - Inside create: the posting, its location rows and its contract option rows
-  commit together, so a posting never exists without its pay. Skills must join
-  them when they exist.
+  commit together, so a posting never exists without its pay. Its skill rows
+  and its category row commit with them.
 - Inside submit: the status change and its log row commit together
   (`job-posting-storage.md`, `transactions.md`).
 - Concurrent edits are handled by the `rev` check, and retries by the

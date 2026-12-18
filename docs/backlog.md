@@ -810,20 +810,6 @@ Done when: a design section lists the credentials and conditions that are
 kept, where each is stored, and how it is filtered.
 Source: owner discussion 2026-12-18, `research/job-taxonomy.md`.
 
-### 67. Build the category of a posting (`build`)
-Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
-Design: `design/categories.md`
-Per 0016 a posting has one category, a leaf of the `categories` tree. Build
-the tables `categories` and `job_posting_categories`, `domain/category`, the
-`categories` field of the create request (an array of one), and the lookup
-of the code and of whether it has children. Names and sibling order wait for
-the seed (entry 68), and "required at submit" for a later entry (none yet).
-The table is empty until the seed. The report names the frontend impact.
-Spec: `specs/category-of-a-posting.md`
-Done when: the spec's list is ticked.
-Related: 47, 63 and 68.
-Source: owner discussion 2026-12-18.
-
 ### 68. Seed the categories and the skill links (`decide`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Design: `design/categories.md`
@@ -859,7 +845,7 @@ Source: owner discussion 2026-12-18.
 ### 70. Share the code format check between skills and categories (`build`)
 `domain/skill` and `domain/category` each hold the same `checkCode` and
 `isSlug`, a lowercase slug of at most 64 characters, copied on purpose so
-that `skill` stayed untouched (spec `specs/category-of-a-posting.md`). A
+that `skill` stayed untouched (decision in the category spec, see git). A
 change of the format would have to be made twice. Move the check into
 `domain/validation` and use it from both groups. Do it before the next
 change to the code format, or before a third group needs it.
@@ -913,6 +899,16 @@ Done on 2026-12-18: `JobPostingLocationRepo` and
 `JobPostingContractOptionRepo` write with one `INSERT ... SELECT ... FROM
 unnest(...)`, like `JobPostingSkillRepo`. The tests were not changed. The
 owner has not committed it yet.
+
+### 67. Build the category of a posting (`build`)
+Done on 2026-12-18, in three steps: `domain/category`, migrations `00007` and
+`00008` with both repos, and the use case with the `categories` request field
+(spec deleted, see git). Still open: a category is not required at submit
+yet, because no entry holds the submit rules, and the response carries none.
+The owner has not committed step 3 yet.
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Design: `design/categories.md`
+Related: 47, 63, 68 and 70.
 
 ## Dropped
 

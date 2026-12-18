@@ -7,6 +7,7 @@ import (
 	"log/slog"
 
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/category"
 	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/domain/skill"
 	"pracujta/internal/jobs/internal/port/in"
@@ -23,8 +24,10 @@ type CreateJobPosting struct {
 	jobPostingLocationRepo       out.JobPostingLocationRepo
 	jobPostingContractOptionRepo out.JobPostingContractOptionRepo
 	jobPostingSkillRepo          out.JobPostingSkillRepo
+	jobPostingCategoryRepo       out.JobPostingCategoryRepo
 	locationRepo                 out.LocationRepo
 	skillRepo                    out.SkillRepo
+	categoryRepo                 out.CategoryRepo
 	uuidGen                      out.UUIDGenerator
 	publicIDGen                  out.PublicIDGenerator
 }
@@ -35,8 +38,10 @@ func NewCreateJobPosting(
 	jobPostingLocationRepo out.JobPostingLocationRepo,
 	jobPostingContractOptionRepo out.JobPostingContractOptionRepo,
 	jobPostingSkillRepo out.JobPostingSkillRepo,
+	jobPostingCategoryRepo out.JobPostingCategoryRepo,
 	locationRepo out.LocationRepo,
 	skillRepo out.SkillRepo,
+	categoryRepo out.CategoryRepo,
 	uuidGen out.UUIDGenerator,
 	publicIDGen out.PublicIDGenerator,
 ) *CreateJobPosting {
@@ -46,8 +51,10 @@ func NewCreateJobPosting(
 		jobPostingLocationRepo:       jobPostingLocationRepo,
 		jobPostingContractOptionRepo: jobPostingContractOptionRepo,
 		jobPostingSkillRepo:          jobPostingSkillRepo,
+		jobPostingCategoryRepo:       jobPostingCategoryRepo,
 		locationRepo:                 locationRepo,
 		skillRepo:                    skillRepo,
+		categoryRepo:                 categoryRepo,
 		uuidGen:                      uuidGen,
 		publicIDGen:                  publicIDGen,
 	}
@@ -64,8 +71,13 @@ func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCo
 		return nil, err
 	}
 
+	leafByCode, err := u.lookUpCategories(ctx, cmd.Categories)
+	if err != nil {
+		return nil, err
+	}
+
 	for attempt := 1; ; attempt++ {
-		draft, err := u.newDraft(cmd, placeTypeByCode, knownSkills)
+		draft, err := u.newDraft(cmd, placeTypeByCode, knownSkills, leafByCode)
 		if err != nil {
 			return nil, err
 		}
@@ -118,6 +130,20 @@ func (u *CreateJobPosting) lookUpSkills(ctx context.Context, skills []string) (m
 	return knownSkills, nil
 }
 
+func (u *CreateJobPosting) lookUpCategories(ctx context.Context, categories []string) (map[string]bool, error) {
+	codes := category.Codes(categories)
+	if len(codes) == 0 {
+		return nil, nil
+	}
+
+	leafByCode, err := u.categoryRepo.GetLeafByCodes(ctx, codes)
+	if err != nil {
+		return nil, fmt.Errorf("get category leaves by codes: %w", err)
+	}
+
+	return leafByCode, nil
+}
+
 func (u *CreateJobPosting) saveDraft(ctx context.Context, draft *domain.JobPosting) error {
 	if err := u.jobPostingRepo.Create(ctx, draft); err != nil {
 		return fmt.Errorf("create job posting: %w", err)
@@ -131,6 +157,9 @@ func (u *CreateJobPosting) saveDraft(ctx context.Context, draft *domain.JobPosti
 	if err := u.jobPostingSkillRepo.Create(ctx, draft.ID, draft.Skills); err != nil {
 		return fmt.Errorf("create job posting skills: %w", err)
 	}
+	if err := u.jobPostingCategoryRepo.Create(ctx, draft.ID, draft.Categories); err != nil {
+		return fmt.Errorf("create job posting categories: %w", err)
+	}
 
 	return nil
 }
@@ -140,6 +169,7 @@ func (u *CreateJobPosting) newDraft(
 	cmd in.CreateJobPostingCommand,
 	placeTypeByCode map[string]location.PlaceType,
 	knownSkills map[string]struct{},
+	leafByCode map[string]bool,
 ) (*domain.JobPosting, error) {
 	id, err := u.uuidGen.NewUUID()
 	if err != nil {
@@ -162,6 +192,8 @@ func (u *CreateJobPosting) newDraft(
 		cmd.ContractOptions,
 		cmd.Skills,
 		knownSkills,
+		cmd.Categories,
+		leafByCode,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("new job posting draft: %w", err)

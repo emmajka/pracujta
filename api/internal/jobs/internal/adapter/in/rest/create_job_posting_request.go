@@ -17,6 +17,7 @@ type createJobPostingRequest struct {
 	Locations       []locationRequest       `json:"locations"`
 	ContractOptions []contractOptionRequest `json:"contractOptions"`
 	Skills          []string                `json:"skills"`
+	Categories      []string                `json:"categories"`
 }
 
 type applyRequest struct {
@@ -58,6 +59,7 @@ func (req createJobPostingRequest) command() in.CreateJobPostingCommand {
 		WorkTime:    req.WorkTime,
 		Seniority:   req.Seniority,
 		Skills:      req.Skills,
+		Categories:  req.Categories,
 	}
 	if req.Apply != nil {
 		cmd.Apply = &domain.ApplyInput{Type: req.Apply.Type, Value: req.Apply.Value}

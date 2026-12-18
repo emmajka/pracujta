@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"pracujta/internal/jobs/internal/domain/category"
 	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/domain/skill"
 	"pracujta/internal/jobs/internal/domain/validation"
@@ -36,11 +37,13 @@ type JobPosting struct {
 	Locations       []location.PostingLocation
 	ContractOptions []ContractOption
 	Skills          []skill.Code
+	Categories      []category.Code
 }
 
 // NewDraft returns a *ValidationError when a field breaks a rule. A nil pointer
 // means the field was not sent. placeTypeByCode has each known code's type, and
-// knownSkills holds each skill code that exists.
+// knownSkills holds each skill code that exists, and leafByCode maps each
+// category code that exists to whether it is a leaf.
 func NewDraft(
 	id JobPostingID,
 	publicID JobPostingPublicID,
@@ -53,6 +56,8 @@ func NewDraft(
 	contractOptions []ContractOptionInput,
 	skills []string,
 	knownSkills map[string]struct{},
+	categories []string,
+	leafByCode map[string]bool,
 ) (*JobPosting, error) {
 	posting := &JobPosting{
 		ID:       id,
@@ -82,6 +87,8 @@ func NewDraft(
 	posting.ContractOptions, problems = newContractOptions(contractOptions)
 	errs = append(errs, problems...)
 	posting.Skills, problems = skill.New(skills, knownSkills)
+	errs = append(errs, problems...)
+	posting.Categories, problems = category.New(categories, leafByCode)
 	errs = append(errs, problems...)
 
 	if len(errs) > 0 {

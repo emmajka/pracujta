@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/jobs/internal/domain/category"
 	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/domain/pay"
 	"pracujta/internal/jobs/internal/domain/skill"
@@ -30,6 +31,8 @@ type newDraftArgs struct {
 	contractOptions []domain.ContractOptionInput
 	skills          []string
 	knownSkills     map[string]struct{}
+	categories      []string
+	leafByCode      map[string]bool
 }
 
 func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, error) {
@@ -38,7 +41,7 @@ func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, erro
 	return domain.NewDraft(
 		"job-1", "abcdefghjk", args.title, args.companyName, args.description,
 		args.apply, args.workTime, args.seniority, args.locations, args.placeTypeByCode,
-		args.contractOptions, args.skills, args.knownSkills,
+		args.contractOptions, args.skills, args.knownSkills, args.categories, args.leafByCode,
 	)
 }
 
@@ -705,6 +708,83 @@ func TestNewDraft_ReportsSkillErrorsAfterContractOptions(t *testing.T) {
 	expected := []validation.FieldError{
 		{Field: "contractOptions[0].type", Code: "unknown_value"},
 		{Field: "skills[0]", Code: "unknown_value"},
+	}
+
+	// When
+	_, err := newDraftFromArgs(t, input)
+
+	// Then
+	var invalid *domain.ValidationError
+	require.ErrorAs(t, err, &invalid)
+	assert.Equal(t, expected, invalid.Fields)
+}
+
+func TestNewDraft_KeepsCategory(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	input := newDraftArgs{
+		title:      "Go developer",
+		categories: []string{"backend"},
+		leafByCode: map[string]bool{"backend": true},
+	}
+	expected := []category.Code{"backend"}
+
+	// When
+	actual, err := newDraftFromArgs(t, input)
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual.Categories)
+}
+
+func TestNewDraft_RejectsBadCategories(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name       string
+		categories []string
+		expected   []validation.FieldError
+	}{
+		{name: "a root", categories: []string{"it"}, expected: []validation.FieldError{{Field: "categories[0]", Code: "not_allowed"}}},
+		{name: "an unknown code", categories: []string{"nope"}, expected: []validation.FieldError{{Field: "categories[0]", Code: "unknown_value"}}},
+		{name: "two categories", categories: []string{"backend", "frontend"}, expected: []validation.FieldError{{Field: "categories", Code: "too_long"}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Given
+			input := newDraftArgs{
+				title:      "Go developer",
+				categories: tt.categories,
+				leafByCode: map[string]bool{"it": false, "backend": true, "frontend": true},
+			}
+
+			// When
+			actual, err := newDraftFromArgs(t, input)
+
+			// Then
+			var invalid *domain.ValidationError
+			require.ErrorAs(t, err, &invalid)
+			assert.Equal(t, tt.expected, invalid.Fields)
+			assert.Nil(t, actual)
+		})
+	}
+}
+
+func TestNewDraft_ReportsCategoryErrorsAfterSkills(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	input := newDraftArgs{
+		title:      "Go developer",
+		skills:     []string{"nope"},
+		categories: []string{"nope"},
+	}
+	expected := []validation.FieldError{
+		{Field: "skills[0]", Code: "unknown_value"},
+		{Field: "categories[0]", Code: "unknown_value"},
 	}
 
 	// When
