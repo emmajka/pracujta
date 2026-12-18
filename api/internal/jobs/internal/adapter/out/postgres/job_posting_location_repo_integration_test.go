@@ -213,6 +213,27 @@ func TestJobPostingLocationRepo_Create_RejectsTakenPosition(t *testing.T) {
 	assert.Equal(t, 1, count)
 }
 
+func TestJobPostingLocationRepo_Create_RejectsUnknownPosting(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLocationRepoTestSetup(t)
+
+	// Given
+	locations := []location.PostingLocation{{Code: "PL", WorkModel: "remote"}}
+
+	// When
+	actual := ts.target.Create(t.Context(), "0190a000-0000-7000-8000-0000000000ff", locations)
+
+	// Then
+	pgErr, ok := errors.AsType[*pgconn.PgError](actual)
+	require.True(t, ok)
+	assert.Equal(t, "23503", pgErr.Code)
+	assert.Equal(t, "job_posting_locations_job_posting_id_fkey", pgErr.ConstraintName)
+	var count int
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT count(*) FROM jobs.job_posting_locations").Scan(&count))
+	assert.Zero(t, count)
+}
+
 func TestJobPostingLocationRepo_Create_StoresSameOptionForAnotherPosting(t *testing.T) {
 	t.Parallel()
 	ts := newJobPostingLocationRepoTestSetup(t)
