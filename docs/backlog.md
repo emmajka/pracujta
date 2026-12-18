@@ -853,6 +853,21 @@ Done when: one check serves both packages and their tests pass unchanged.
 Related: 47, 63 and 67.
 Source: code review of the category domain, 2026-12-18.
 
+### 71. Build the submit rules and the submit endpoint (`decide`)
+Design: `design/job-posting-api.md`, `design/job-posting-fields.md`
+Create accepts every field as optional except the title, so a draft may be
+incomplete. The rows marked "required at submit" in the fields design (such
+as locations, contract options, skills and the category, per 0016) are not
+checked anywhere yet, and `POST /api/v1/jobs/{id}/submit` does not exist.
+To decide: which fields are required at submit, the codes of the errors
+(the 422 with a `{field, code}` per missing field), whether create also
+returns `submitIssues`, and who may submit (needs authentication, entry 12).
+The category is required at submit and optional in a draft, like the skills.
+Done when: a design section lists each required field with its error code,
+and the endpoint's tests and the domain's submit rules are specified.
+Related: 12, 15, 16, 34, 47 and 67.
+Source: code review of the category build, 2026-12-18.
+
 ## Done
 
 ### 1. Request fields are accepted but dropped (`decide`)
@@ -904,7 +919,7 @@ owner has not committed it yet.
 Done on 2026-12-18, in three steps: `domain/category`, migrations `00007` and
 `00008` with both repos, and the use case with the `categories` request field
 (spec deleted, see git). Still open: a category is not required at submit
-yet, because no entry holds the submit rules, and the response carries none.
+yet, which is entry 71, and the response carries none.
 The owner has not committed step 3 yet.
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Design: `design/categories.md`
