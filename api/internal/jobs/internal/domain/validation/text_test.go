@@ -27,6 +27,11 @@ func TestOptionalText(t *testing.T) {
 		{name: "tabs and line breaks only is absent", in: new("\t\r\n\n"), maxRunes: 10, expected: ""},
 		{name: "Unicode spaces only is absent", in: new("\u00a0\u2003\u3000"), maxRunes: 10, expected: ""},
 		{name: "blank longer than the limit is absent", in: new(strings.Repeat(" ", 50)), maxRunes: 10, expected: ""},
+		{name: "zero width space only is absent", in: new("\u200b"), maxRunes: 10, expected: ""},
+		{name: "byte order mark only is absent", in: new("\ufeff"), maxRunes: 10, expected: ""},
+		{name: "invisible characters mixed with spaces only is absent", in: new("\u200b \u200d\t\ufeff"), maxRunes: 10, expected: ""},
+		{name: "invisible longer than the limit is absent", in: new(strings.Repeat("\u200b", 50)), maxRunes: 10, expected: ""},
+		{name: "a direction control alone is absent, nothing is stored", in: new("\u202e"), maxRunes: 10, expected: ""},
 		{name: "plain text", in: new("Acme"), maxRunes: 10, expected: "Acme"},
 		{name: "surrounding whitespace is trimmed", in: new(" \t\r\nAcme \t\r\n"), maxRunes: 10, expected: "Acme"},
 		{name: "surrounding Unicode spaces are trimmed", in: new("\u00a0\u2003Acme\u3000"), maxRunes: 10, expected: "Acme"},
@@ -41,6 +46,13 @@ func TestOptionalText(t *testing.T) {
 			maxRunes: 10,
 			expected: "\U0001F469\u200d\U0001F4BB",
 		},
+		{name: "zero width space inside is kept", in: new("a\u200bb"), maxRunes: 10, expected: "a\u200bb"},
+		{name: "zero width non-joiner inside is kept", in: new("a\u200cb"), maxRunes: 10, expected: "a\u200cb"},
+		{name: "soft hyphen inside is kept", in: new("a\u00adb"), maxRunes: 10, expected: "a\u00adb"},
+		{name: "emoji variation selector is kept", in: new("\u2764\ufe0f"), maxRunes: 10, expected: "\u2764\ufe0f"},
+		{name: "variation selector supplement is kept", in: new("a\U000E0100"), maxRunes: 10, expected: "a\U000E0100"},
+		{name: "invisible character at the edge is kept as sent", in: new("\u200bAcme"), maxRunes: 10, expected: "\u200bAcme"},
+		{name: "line separator at the edge is trimmed", in: new("a\u2028"), maxRunes: 10, expected: "a"},
 		{name: "text at the limit", in: new("abcde"), maxRunes: 5, expected: "abcde"},
 		{name: "two byte runes at the limit", in: new("łłłłł"), maxRunes: 5, expected: "łłłłł"},
 		{name: "four byte runes at the limit", in: new(strings.Repeat("🙂", 5)), maxRunes: 5, expected: strings.Repeat("🙂", 5)},
@@ -104,6 +116,23 @@ func TestOptionalText_Rejects(t *testing.T) {
 		{name: "encoded surrogate", in: "a\xed\xa0\x80", maxRunes: 10, expected: invalid},
 		{name: "overlong encoding", in: "a\xc0\xaf", maxRunes: 10, expected: invalid},
 		{name: "invalid UTF-8 where line breaks are allowed", in: "a\n\xff", maxRunes: 10, allowLineBreaks: true, expected: invalid},
+		{name: "left-to-right embedding", in: "a\u202ab", maxRunes: 10, expected: invalid},
+		{name: "right-to-left override", in: "a\u202eb", maxRunes: 10, expected: invalid},
+		{name: "right-to-left override where line breaks are allowed", in: "a\u202eb", maxRunes: 10, allowLineBreaks: true, expected: invalid},
+		{name: "left-to-right isolate", in: "a\u2066b", maxRunes: 10, expected: invalid},
+		{name: "pop directional isolate", in: "a\u2069b", maxRunes: 10, expected: invalid},
+		{name: "left-to-right mark", in: "a\u200eb", maxRunes: 10, expected: invalid},
+		{name: "right-to-left mark", in: "a\u200fb", maxRunes: 10, expected: invalid},
+		{name: "Arabic letter mark", in: "a\u061cb", maxRunes: 10, expected: invalid},
+		{name: "direction control at the end", in: "ab\u202e", maxRunes: 10, expected: invalid},
+		{name: "language tag", in: "a\U000E0001b", maxRunes: 10, expected: invalid},
+		{name: "tag letter", in: "a\U000E0041b", maxRunes: 10, expected: invalid},
+		{name: "cancel tag", in: "a\U000E007Fb", maxRunes: 10, expected: invalid},
+		{name: "visible text hiding a sentence in tag characters", in: "Go\U000E0048\U000E0069", maxRunes: 10, allowLineBreaks: true, expected: invalid},
+		{name: "line separator in a one line field", in: "a\u2028b", maxRunes: 10, expected: invalid},
+		{name: "paragraph separator in a one line field", in: "a\u2029b", maxRunes: 10, expected: invalid},
+		{name: "line separator where line breaks are allowed", in: "a\u2028b", maxRunes: 10, allowLineBreaks: true, expected: invalid},
+		{name: "paragraph separator where line breaks are allowed", in: "a\u2029b", maxRunes: 10, allowLineBreaks: true, expected: invalid},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -119,6 +148,63 @@ func TestOptionalText_Rejects(t *testing.T) {
 	}
 }
 
+func TestHasFormatCharacter(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		in   string
+	}{
+		{name: "empty", in: ""},
+		{name: "plain text", in: "abc"},
+		{name: "a letter outside ASCII", in: "ł"},
+		{name: "emoji", in: "\U0001F469"},
+		{name: "space", in: "a b"},
+		{name: "emoji variation selector", in: "\u2764\ufe0f"},
+		{name: "invalid UTF-8", in: "a\xff"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual := validation.HasFormatCharacter(tt.in)
+
+			// Then
+			assert.False(t, actual, "HasFormatCharacter(%q)", tt.in)
+		})
+	}
+}
+
+func TestHasFormatCharacter_Finds(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		in   string
+	}{
+		{name: "zero width space", in: "a\u200bb"},
+		{name: "zero width joiner", in: "a\u200db"},
+		{name: "byte order mark", in: "\ufeffa"},
+		{name: "soft hyphen", in: "a\u00adb"},
+		{name: "right-to-left override", in: "a\u202e"},
+		{name: "left-to-right isolate", in: "a\u2066b"},
+		{name: "Arabic letter mark", in: "a\u061cb"},
+		{name: "tag letter", in: "a\U000E0041"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual := validation.HasFormatCharacter(tt.in)
+
+			// Then
+			assert.True(t, actual, "HasFormatCharacter(%q)", tt.in)
+		})
+	}
+}
+
 func FuzzOptionalText(f *testing.F) {
 	f.Add("Acme", false)
 	f.Add("  a\r\nb\tc  ", true)
@@ -128,6 +214,11 @@ func FuzzOptionalText(f *testing.F) {
 	f.Add("\u00a0ł\u3000", false)
 	f.Add("a\xff", true)
 	f.Add(strings.Repeat("ł", 21), false)
+	f.Add("\u202e", false)
+	f.Add("\u200b", true)
+	f.Add("a\u2028b", true)
+	f.Add("\U000E0041", false)
+	f.Add("a\u200db", false)
 
 	f.Fuzz(func(t *testing.T, in string, allowLineBreaks bool) {
 		actual, problems := validation.OptionalText("field", &in, 20, allowLineBreaks)
@@ -135,6 +226,15 @@ func FuzzOptionalText(f *testing.F) {
 		if len(problems) > 0 {
 			if actual != "" || len(problems) != 1 {
 				t.Fatalf("a refused %q gave %q and %v", in, actual, problems)
+			}
+
+			return
+		}
+		if actual == "" {
+			if strings.ContainsFunc(strings.TrimSpace(in), func(r rune) bool {
+				return !unicode.IsSpace(r) && !unicode.Is(unicode.Cf, r)
+			}) {
+				t.Fatalf("text %q with a visible character became empty", in)
 			}
 
 			return
@@ -150,6 +250,20 @@ func FuzzOptionalText(f *testing.F) {
 			if unicode.IsControl(r) && (!allowLineBreaks || !lineBreak) {
 				t.Fatalf("accepted text has a control character: %q", actual)
 			}
+			if isHiddenOrSeparator(r) {
+				t.Fatalf("accepted text has a direction control, a tag or a separator: %q", actual)
+			}
+		}
+		if !strings.ContainsFunc(actual, func(r rune) bool {
+			return !unicode.IsSpace(r) && !unicode.Is(unicode.Cf, r)
+		}) {
+			t.Fatalf("accepted text has nothing visible: %q", actual)
 		}
 	})
+}
+
+func isHiddenOrSeparator(r rune) bool {
+	return r == '\u061c' || r == '\u200e' || r == '\u200f' ||
+		(r >= '\u202a' && r <= '\u202e') || (r >= '\u2066' && r <= '\u2069') ||
+		r == '\u2028' || r == '\u2029' || (r >= 0xE0000 && r <= 0xE007F)
 }

@@ -54,12 +54,6 @@ designed and tested, then postponed for the development phase. The design
 is in `design/idempotency.md`. Build it before production.
 Source: code review 2026-12-08.
 
-### 4. Title validation gaps (`build`)
-`domain.NewDraft` accepts bidirectional override characters and a title made
-only of zero-width characters. When this is built, extend `FuzzNewDraft`: an
-accepted title never contains a bidirectional override.
-Source: code review 2026-12-08.
-
 ### 5. The database enforces only the status rule (`build`)
 `jobs.job_postings` has a `CHECK` on `status` only. Title length and
 non-empty are checked in code but not in the database.
@@ -527,22 +521,6 @@ a stored summary is needed (`design/job-posting-fields.md` says not now), and
 apply as data on the posting. Related: 26, 39 and 40.
 Source: expand card discussion 2026-12-12.
 
-### 48. Invisible characters that the posting rules accept (`decide`)
-Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
-`domain.NewDraft` accepts these, and probably should not:
-- a company name or street address that is only a zero-width space (U+200B)
-  or a byte order mark (U+FEFF);
-- a line or paragraph separator (U+2028, U+2029) in a company name or street
-  address;
-- a right-to-left override (U+202E) in a company name, description, street
-  address, apply link or apply email;
-- a zero-width space in the path of an apply link, or before the `@` of an
-  apply email.
-Decide which to refuse before a posting can be published. The title has its
-own gaps (entry 4).
-Source: a probe of the domain rules, 2026-12-14, and of the street address,
-2026-12-16.
-
 ### 49. The company name is typed by the client (`build`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 `companyName` is a stand-in, so postings can be tried before employer accounts
@@ -970,6 +948,20 @@ Related: 12, 16, 47 and 71.
 ### 70. Share the code format check between skills and categories (`build`)
 Done on 2026-12-18: `validation.CheckCode` serves `domain/skill` and
 `domain/category`, whose tests did not change (see git).
+
+### 4. Title validation gaps (`build`)
+Done on 2026-12-18, with entry 48: a title of only invisible characters is
+`required`, and `FuzzNewDraft` checks that an accepted title has no
+direction control.
+
+### 48. Invisible characters that the posting rules accept (`decide`)
+Done on 2026-12-18 (owner decision). Free text refuses direction controls,
+tag characters, U+2028 and U+2029, and text with nothing visible counts as
+empty. The apply link and email refuse every format character. Rules:
+`design/job-posting-fields.md`. Kept on purpose: joiners and other format
+characters inside text. Not covered: letters that render blank (U+3164,
+U+2800) and invisible characters at the edge of a text, which is not
+trimmed.
 
 ## Dropped
 

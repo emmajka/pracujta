@@ -52,16 +52,27 @@ code is a leaf.
 
 | Field | Rule |
 |-------|------|
-| Title | Required, at most 200, one line, no control characters. Backlog entry 4 lists the gaps. |
-| Company name | At most 200, one line, no control characters. |
-| Description | At most 20,000. Line breaks and tabs are the only control characters allowed. |
-| How to apply | The type is `link` or `email`. A link is `https`, at most 2,048, with a host name, a port from 1 to 65535 if any, and no spaces, `"`, `<`, `>` or user info. An email is one plain address with a host name, at most 254. |
+| Title | Required, at most 200, one line. The text rules below apply. |
+| Company name | At most 200, one line. The text rules below apply. |
+| Description | At most 20,000. Line feeds, carriage returns and tabs are the only control characters allowed. The text rules below apply. |
+| How to apply | The type is `link` or `email`. A link is `https`, at most 2,048, with a host name, a port from 1 to 65535 if any, and no spaces, `"`, `<`, `>` or user info. An email is one plain address with a host name, at most 254. Neither may hold a format character, such as U+200B or U+202E (`invalid_characters`). |
 | Work time | `full_time` or `part_time`. |
 | Seniority | `intern`, `junior`, `mid`, `senior`, `lead` or `manager`. |
-| Locations | At most 80 rows, of which at most 10 sites (a city and a street) and 50 remote rows. A row has a code (at most 32 characters, no control characters), a work model (`office`, `hybrid`, `remote` or `office_access`), an optional street of at most 200 characters on one line, and for `hybrid` an optional attendance: minimum days, optional maximum days above it, and `week` or `month`, within 1 to 4 days a week or 1 to 16 a month. No attendance means "to be agreed". A city is needed for office, hybrid and office access, and a country or a group for remote. Refused: a repeated row, the world with another remote row, and office access without a remote row. Details: `locations.md`. |
+| Locations | At most 80 rows, of which at most 10 sites (a city and a street) and 50 remote rows. A row has a code (at most 32 characters, no control characters), a work model (`office`, `hybrid`, `remote` or `office_access`), an optional street of at most 200 characters on one line (the text rules below apply), and for `hybrid` an optional attendance: minimum days, optional maximum days above it, and `week` or `month`, within 1 to 4 days a week or 1 to 16 a month. No attendance means "to be agreed". A city is needed for office, hybrid and office access, and a country or a group for remote. Refused: a repeated row, the world with another remote row, and office access without a remote row. Details: `locations.md`. |
 | Contract options | At most 5, one per type, in the order sent. A type is `b2b`, `employment`, `mandate`, `specific_task` or `internship`. Pay is optional, and when given it needs a min, a max, a currency (`PLN`, `EUR`, `USD`, `GBP` or `CHF`), a period (`hour`, `day`, `week`, `month` or `year`) and a basis (`gross` or `net`). Amounts are plain decimals with at most two places, above 0 and up to 100,000,000.00 (a guess), and the max is not below the min. The domain holds them as `int64` minor units. |
 | Skills | At most 20 codes, in the order sent, each code once. A code is a lowercase slug: ASCII letters and digits in groups joined by single dashes, at most 64 characters, such as `dotnet` or `apache-spark`. Each item is judged on its own: `required` (empty), `too_long` (over 64 characters), `invalid_characters` (a control character or invalid UTF-8), `invalid_format` (not a slug, such as `Java`), `unknown_value` (not in the skills list) or `duplicate` (a repeat). A list over 20 gets one `too_long` on `skills`. Display names such as `.NET` are names, not codes (backlog entry 64). |
 | Categories | At most 1 code, a lowercase slug of at most 64 characters, such as `backend`. Errors at `categories[0]`: `required` (empty), `too_long` (over 64 characters), `invalid_characters`, `invalid_format` (not a slug), `unknown_value` (not in the tree) or `not_allowed` (it exists but is not a leaf, such as `it`). A list over 1 gets one `too_long` on `categories`. |
+
+Text rules, for the title, company name, description and street address.
+Text is trimmed first. Text with nothing visible, only spaces and format
+characters such as U+200B or U+FEFF, counts as empty: `required` for the
+title, absent for the others. These get `invalid_characters`: control
+characters (the description allows line feeds, carriage returns and tabs),
+invalid UTF-8, U+2028 and U+2029, direction controls (U+061C, U+200E, U+200F,
+U+202A to U+202E and U+2066 to U+2069) and tag characters (U+E0000 to
+U+E007F). Other format characters, such as the zero-width joiner, are kept,
+because emoji and some scripts need them. Letters that render blank, such as
+U+3164 and U+2800, are not refused.
 
 A host name has at least two labels made of letters, digits and hyphens. No
 label starts or ends with a hyphen, and the last one has a letter. So IP
@@ -71,6 +82,10 @@ For the frontend:
 - Lengths count Unicode code points, after trimming. JavaScript's `length`
   counts UTF-16 units, so the two differ for most emoji.
 - Text is kept as sent, apart from trimming, so a page must escape it.
+- `invalid_characters` is also returned for direction controls, tag
+  characters and U+2028 or U+2029 in the title, company name, description and
+  street address, and now for `apply.value`, which never returned it before.
+  A title of only invisible characters gets `required`.
 - Errors on locations name the row, such as `locations[0].code` and
   `locations[0].hybridAttendance.minDays`. A list that is too long gets one
   `locations` error.

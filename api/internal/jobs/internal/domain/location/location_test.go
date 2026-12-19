@@ -216,6 +216,11 @@ func TestNewLocations(t *testing.T) {
 			expected: []location.PostingLocation{office("gn-1")},
 		},
 		{
+			name:     "street of zero width spaces only counts as none",
+			in:       []location.Input{{Code: "gn-1", WorkModel: "office", StreetAddress: new("\u200b\u200b")}},
+			expected: []location.PostingLocation{office("gn-1")},
+		},
+		{
 			name:     "street of 200 runes is the limit",
 			in:       []location.Input{{Code: "gn-1", WorkModel: "office", StreetAddress: new(strings.Repeat("ł", 200))}},
 			expected: []location.PostingLocation{officeAt("gn-1", strings.Repeat("ł", 200))},
@@ -359,6 +364,7 @@ func TestNewLocations_Rejects(t *testing.T) {
 		{name: "street of 201 runes", in: []location.Input{{Code: "gn-1", WorkModel: "office", StreetAddress: new(strings.Repeat("ł", 201))}}, expected: []validation.FieldError{field("locations[0].streetAddress", "too_long")}},
 		{name: "street with a line break", in: []location.Input{{Code: "gn-1", WorkModel: "office", StreetAddress: new("A Street\n1")}}, expected: []validation.FieldError{field("locations[0].streetAddress", "invalid_characters")}},
 		{name: "street with a NUL byte", in: []location.Input{{Code: "gn-1", WorkModel: "office", StreetAddress: new("A\x00Street")}}, expected: []validation.FieldError{field("locations[0].streetAddress", "invalid_characters")}},
+		{name: "street with a right-to-left override", in: []location.Input{{Code: "gn-1", WorkModel: "office", StreetAddress: new("A\u202eStreet")}}, expected: []validation.FieldError{field("locations[0].streetAddress", "invalid_characters")}},
 		{name: "street on a remote row", in: []location.Input{{Code: "PL", WorkModel: "remote", StreetAddress: new("A Street 1")}}, expected: []validation.FieldError{field("locations[0].streetAddress", "not_allowed")}},
 
 		// Hybrid attendance.

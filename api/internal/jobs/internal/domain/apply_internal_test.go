@@ -75,6 +75,7 @@ func TestNewApply_Rejects(t *testing.T) {
 	valueRequired := validation.FieldError{Field: "apply.value", Code: "required"}
 	badFormat := []validation.FieldError{{Field: "apply.value", Code: "invalid_format"}}
 	tooLong := []validation.FieldError{{Field: "apply.value", Code: "too_long"}}
+	badCharacters := []validation.FieldError{{Field: "apply.value", Code: "invalid_characters"}}
 	link := func(value string) ApplyInput { return ApplyInput{Type: "link", Value: value} }
 	email := func(value string) ApplyInput { return ApplyInput{Type: "email", Value: value} }
 	tests := []struct {
@@ -179,6 +180,15 @@ func TestNewApply_Rejects(t *testing.T) {
 		{name: "email with a domain that starts with a hyphen", in: email("a@-example.com"), expected: badFormat},
 		{name: "email of 255 runes", in: email(strings.Repeat("a", 243) + "@example.com"), expected: tooLong},
 		{name: "email of 255 multibyte runes", in: email(strings.Repeat("ł", 243) + "@example.com"), expected: tooLong},
+		{name: "link with a zero width space in the path", in: link("https://example.com/a\u200bb"), expected: badCharacters},
+		{name: "link with a right-to-left override in the query", in: link("https://example.com/?a=\u202eb"), expected: badCharacters},
+		{name: "link with a byte order mark at the start", in: link("\ufeffhttps://example.com"), expected: badCharacters},
+		{name: "link with a tag character", in: link("https://example.com/\U000E0041"), expected: badCharacters},
+		{name: "link with a zero width joiner in the host", in: link("https://exa\u200dmple.com"), expected: badCharacters},
+		{name: "link that is only a zero width space", in: link("\u200b"), expected: badCharacters},
+		{name: "email with a zero width space before the at sign", in: email("jobs\u200b@example.com"), expected: badCharacters},
+		{name: "email with a right-to-left override in the local part", in: email("jo\u202ebs@example.com"), expected: badCharacters},
+		{name: "email with a zero width joiner in the domain", in: email("jobs@exa\u200dmple.com"), expected: badCharacters},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -208,6 +218,8 @@ func FuzzNewApply(f *testing.F) {
 	f.Add("link", "https://localhost")
 	f.Add("email", "a@b")
 	f.Add("phone", "123")
+	f.Add("link", "https://example.com/a\u200bb")
+	f.Add("email", "jobs@\u202eexample.com")
 
 	f.Fuzz(func(t *testing.T, applyType, applyValue string) {
 		actual, problems := newApply(&ApplyInput{Type: applyType, Value: applyValue})
@@ -228,6 +240,9 @@ func FuzzNewApply(f *testing.F) {
 		}
 		if strings.ContainsAny(value, `"<>`) {
 			t.Fatalf("accepted value can break out of markup: %q", value)
+		}
+		if strings.ContainsFunc(value, func(r rune) bool { return unicode.Is(unicode.Cf, r) }) {
+			t.Fatalf("accepted value has a format character: %q", value)
 		}
 		switch actual.Kind {
 		case "link":

@@ -84,6 +84,9 @@ func checkApplyLink(value string) string {
 	if utf8.RuneCountInString(value) > maxApplyLinkRunes {
 		return validation.CodeTooLong
 	}
+	if validation.HasFormatCharacter(value) {
+		return validation.CodeInvalidCharacters
+	}
 	if hasSpaceOrControl(value) || strings.ContainsAny(value, `"<>`) {
 		return validation.CodeInvalidFormat
 	}
@@ -102,6 +105,9 @@ func checkApplyLink(value string) string {
 func checkApplyEmail(value string) string {
 	if utf8.RuneCountInString(value) > maxApplyEmailRunes {
 		return validation.CodeTooLong
+	}
+	if validation.HasFormatCharacter(value) {
+		return validation.CodeInvalidCharacters
 	}
 	if hasSpaceOrControl(value) {
 		return validation.CodeInvalidFormat

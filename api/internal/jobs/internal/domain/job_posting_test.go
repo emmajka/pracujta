@@ -104,6 +104,10 @@ func TestNewDraft_Rejects(t *testing.T) {
 		{name: "NUL", title: "Go\x00developer", expected: invalidCharacters},
 		{name: "delete character", title: "Go\x7fdeveloper", expected: invalidCharacters},
 		{name: "invalid UTF-8", title: "Go\xffdeveloper", expected: invalidCharacters},
+		{name: "zero width space only is required", title: "\u200b", expected: required},
+		{name: "byte order mark and spaces only is required", title: "\ufeff \u200b", expected: required},
+		{name: "right-to-left override inside", title: "Go\u202edeveloper", expected: invalidCharacters},
+		{name: "line separator inside", title: "Go\u2028developer", expected: invalidCharacters},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -130,6 +134,7 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 		expected domain.JobPosting
 	}{
 		{name: "optional fields absent", input: newDraftArgs{}, expected: domain.JobPosting{}},
+		{name: "company name of zero width spaces only is absent", input: newDraftArgs{companyName: new("\u200b\u200b")}, expected: domain.JobPosting{}},
 		{
 			name: "all fields",
 			input: newDraftArgs{
@@ -237,6 +242,16 @@ func TestNewDraft_RejectsOptionalFields(t *testing.T) {
 			name:     "company name with a tab",
 			input:    newDraftArgs{companyName: new("Acme\tLtd")},
 			expected: []validation.FieldError{{Field: "companyName", Code: "invalid_characters"}},
+		},
+		{
+			name:     "company name with a right-to-left override",
+			input:    newDraftArgs{companyName: new("Acme\u202eLtd")},
+			expected: []validation.FieldError{{Field: "companyName", Code: "invalid_characters"}},
+		},
+		{
+			name:     "description with a line separator",
+			input:    newDraftArgs{description: new("a\u2028b")},
+			expected: []validation.FieldError{{Field: "description", Code: "invalid_characters"}},
 		},
 		{
 			name:     "description of 20001 runes is too long",
@@ -804,6 +819,10 @@ func FuzzNewDraft(f *testing.F) {
 	f.Add("Go\xffdeveloper")
 	f.Add("")
 	f.Add(strings.Repeat("a", 201))
+	f.Add("Go\u202edeveloper")
+	f.Add("\u200b")
+	f.Add("Go\u2028developer")
+	f.Add("Go\U000E0041")
 
 	f.Fuzz(func(t *testing.T, title string) {
 		actual, err := newDraftFromArgs(t, newDraftArgs{title: title})
@@ -824,6 +843,13 @@ func FuzzNewDraft(f *testing.F) {
 		}
 		if strings.ContainsFunc(actual.Title, unicode.IsControl) {
 			t.Fatalf("accepted title has a control character: %q", actual.Title)
+		}
+		if strings.ContainsFunc(actual.Title, func(r rune) bool {
+			return r == '\u061c' || r == '\u200e' || r == '\u200f' ||
+				(r >= '\u202a' && r <= '\u202e') || (r >= '\u2066' && r <= '\u2069') ||
+				r == '\u2028' || r == '\u2029' || (r >= 0xE0000 && r <= 0xE007F)
+		}) {
+			t.Fatalf("accepted title has a direction control, a tag or a separator: %q", actual.Title)
 		}
 	})
 }
