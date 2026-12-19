@@ -60,6 +60,8 @@ extractability (0001).
 M1 has only the role `owner` and no invitations. The table still exists,
 because agencies and several users per employer are expected, and moving from
 an owner column later means rewriting every check. This is a judgment call.
+The first slice of `employers` has only the employer row and is built before
+sign-in. The members table comes with entry 12 (`employers.md`, entry 77).
 
 ## Sign-in security (proposed)
 - Verify the email before any use of the account.

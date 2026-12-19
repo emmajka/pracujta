@@ -51,7 +51,8 @@ Nothing yet.
 Every request generates a new ID, so a client retry after a timeout or a
 504 creates a second posting. The fix is an `Idempotency-Key` header. It was
 designed and tested, then postponed for the development phase. The design
-is in `design/idempotency.md`. Build it before production.
+is in `design/idempotency.md`. Build it before production. Registering an
+employer (entry 76) has the same problem.
 Source: code review 2026-12-08.
 
 ### 5. The database enforces only the status rule (`build`)
@@ -129,8 +130,9 @@ The model is in `design/accounts-and-roles.md`. This entry stays about the
 sign-in method: build, managed provider or self-hosted provider, and sessions
 or tokens.
 Before any deploy that opens `HTTP_HOST`, it must also guard create, read,
-submit, approve and publish, and give the use case the actor so it checks the
-role. Until then these are open on localhost (owner, 2026-12-18, see
+submit, approve, publish and the registration of an employer (which then
+creates the owner membership, entry 77), and give the use case the actor so it
+checks the role. Until then these are open on localhost (owner, 2026-12-18, see
 `design/job-posting-api.md`, "First visible slice"). Then the read, which
 returns a whole draft, also sets `Cache-Control: no-store` or `private`.
 
@@ -521,23 +523,21 @@ a stored summary is needed (`design/job-posting-fields.md` says not now), and
 apply as data on the posting. Related: 26, 39 and 40.
 Source: expand card discussion 2026-12-12.
 
-### 49. The company name is typed by the client (`build`)
+### 49. Post under an employer, not a typed company name (`build`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
-`companyName` is a stand-in, so postings can be tried before employer accounts
-exist (owner, 2026-12-14). The domain takes it as typed text, and step 3 of
-entry 47 adds it to the request. Nothing checks who types it, so a caller
-could post under any company's name. Do this with employer accounts, and
-before an invited employer can post:
-- take the employer from the signed-in member, and drop `companyName` from the
-  request and the command (breaking for the frontend);
-- a member of several employers picks one, and the backend checks the
-  membership (`design/accounts-and-roles.md`);
-- decide whether `jobs` copies the employer's name onto the posting or looks it
-  up through a port, since it cannot read another module's tables. If it is
-  not copied, drop the `company_name` column in a later release.
-Agencies that post for client companies may need a typed name again
-(`ideas/agency-accounts.md`).
-Source: discussion 2026-12-14.
+`companyName` was a stand-in, so postings could be tried before employers
+existed (owner, 2026-12-14). Nothing checks who types it. Decided on
+2026-12-19: a posting holds an employer registered in the `employers` module
+(entry 76). Create takes its public ID as a required `employerId`, the read
+returns `employer {id, name}`, `jobs` stores the UUID and looks the name up
+through a port (decision 0017), and `company_name` is dropped. This breaks
+the frontend: `companyName` goes, `employerId` comes. Taking the employer from
+the signed-in member is entry 77. Agencies: entry 78.
+Done when: the spec's list is ticked.
+Design: `design/employers.md`
+Spec: `specs/post-under-an-employer.md`
+Related: 12, 71, 76, 77 and 78.
+Source: discussion 2026-12-14 and 2026-12-19.
 
 ### 50. Working hours on a posting (`decide`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
@@ -838,6 +838,9 @@ To decide: which fields are required at submit, the codes of the errors
 (the 422 with a `{field, code}` per missing field), whether create also
 returns `submitIssues`, and who may submit (needs authentication, entry 12).
 The category is required at submit and optional in a draft, like the skills.
+The employer is required at create (entry 49), so submit has no rule for it.
+The fields design lists the company name as required at submit, and that row
+changes when entry 49 is built.
 Done when: a design section lists each required field with its error code,
 and the endpoint's tests and the domain's submit rules are specified.
 First slice (owner, 2026-12-18): it also builds the status values, `rev` and
@@ -870,6 +873,72 @@ Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Design: `design/job-posting-api.md` ("First visible slice")
 Related: 71, 73, 27 and 40.
 Source: first visible slice discussion 2026-12-18.
+
+### 76. Build the employers module and register an employer (`build`)
+A module of its own that holds a company that posts jobs: a row with a public
+ID and a name, and `POST /api/v1/employers`, open on localhost until sign-in
+(entry 12). Other modules read an employer by public ID or UUID through its
+public face. The first step moves the text check to `internal/shared/validation`
+(approved by the owner, 2026-12-19). One pool serves all modules, with one
+`pg.NewDB` for each.
+Done when: the spec's list is ticked.
+Design: `design/employers.md`
+Spec: `specs/register-an-employer.md`
+Related: 12, 49, 77 and 79; decision 0017.
+Source: employers discussion 2026-12-19.
+
+### 77. Take the employer from the signed-in member (`build`)
+Waits for sign-in (entry 12). Add `employers.members` with the employer, the
+user's ID from `identity` (no foreign key, per 0017) and a role, `owner` first.
+Registering an employer creates the owner membership in the same transaction.
+Drop `employerId` from the create request (breaking for the frontend): the
+employer comes from the signed-in member, and a member of several employers
+picks one. The use case asks `employers` through a port whether the user may
+post for it (`design/accounts-and-roles.md`).
+Done when: a test shows that a member of employer A cannot create a posting
+for employer B, and a spec exists and its list is ticked.
+Design: `design/employers.md`
+Related: 12, 49, 76 and 80.
+Source: split from entry 49, 2026-12-19.
+
+### 78. Agency postings: an "on behalf of" client (`decide`)
+Today a posting belongs to the employer that posts and pays (owner,
+2026-12-19). An agency is an employer of its own, and its client appears only
+in the description. `research/verification.md` says Google may need the real
+client as the hiring organization. This was not checked against Google's
+current text. To decide: whether the posting gets an optional second
+reference to the client, who may name a client, how an agency proves it may
+post for one, and what the invoice shows (entry 24). The open questions are
+in `ideas/agency-accounts.md`.
+Done when: a design section says what is built and the owner has decided.
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Design: `design/employers.md` ("Agencies")
+Related: 24, 35 and 49.
+Source: employers discussion 2026-12-19 (owner: "document it, add an entry").
+
+### 79. Rename, retire and delete an employer (`decide`)
+The first slice only registers. To decide: who may rename, what retiring
+means for its postings and for new ones (a `retired` state and the code that
+create answers), and deleting an employer under GDPR and the invoice rules
+(entry 21). A rename shows on every posting at once, because `jobs` looks the
+name up (entry 49). Until this is decided nothing deletes an employer, so a
+stored employer that is missing on read is a 500.
+Done when: a design section lists the operations and their rules.
+Design: `design/employers.md`
+Related: 21, 35, 49 and 80.
+Source: employers discussion 2026-12-19.
+
+### 80. Keep data right between modules without foreign keys (`decide`)
+Per 0017 a module stores another module's UUID, and the database cannot check
+it. To research, with sources (`research/README.md`): what goes wrong (a
+reference to a deleted or retired row, a write that succeeds in one module
+and fails in the next, a stale copy) and the usual answers (a check on write,
+soft delete only, events through an outbox, a periodic check for dangling
+references, a saga). Then decide which we need now, and when.
+Done when: a file in `docs/research/` holds the findings with sources, and
+the owner has decided what to build.
+Related: 49, 77 and 79; decision 0017.
+Source: employers discussion 2026-12-19 (owner).
 
 ## Done
 
