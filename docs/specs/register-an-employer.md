@@ -1,6 +1,6 @@
 # Spec: Register an employer
 
-- Status: draft
+- Status: approved
 - Scope: api/employers
 - Backlog: entry 76
 - Serves: roadmap "Employer account and verification" (first slice); J1 step 1

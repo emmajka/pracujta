@@ -1,6 +1,6 @@
 # Spec: Post under an employer
 
-- Status: draft
+- Status: approved
 - Scope: api/jobs
 - Backlog: entry 49
 - Serves: J1 step 1; epic requirement 1
