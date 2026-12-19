@@ -3,7 +3,7 @@ package pay
 import (
 	"slices"
 
-	"pracujta/internal/jobs/internal/domain/validation"
+	"pracujta/internal/shared/validation"
 )
 
 type Period string

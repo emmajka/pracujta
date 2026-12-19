@@ -4,7 +4,7 @@ import (
 	"pracujta/internal/jobs/internal/domain/category"
 	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/domain/skill"
-	"pracujta/internal/jobs/internal/domain/validation"
+	"pracujta/internal/shared/validation"
 )
 
 // JobPostingID is the internal UUID. It never leaves the backend.

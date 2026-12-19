@@ -87,6 +87,7 @@ linters:
             - "!$test"
           allow:
             - $gostd
+            - pracujta/internal/shared/validation$
             - pracujta/internal/jobs/internal/domain/
         layer-port:
           list-mode: strict
@@ -107,6 +108,7 @@ linters:
             - "!$test"
           allow:
             - $gostd
+            - pracujta/internal/shared/validation$
             - pracujta/internal/jobs/internal/port/in$
             - pracujta/internal/jobs/internal/port/out$
             - pracujta/internal/jobs/internal/domain$
@@ -131,6 +133,13 @@ linters:
           deny:
             - pkg: pracujta/
               desc: platform never imports a module or cmd
+        shared:
+          list-mode: strict
+          files:
+            - "**/internal/shared/**"
+            - "!$test"
+          allow:
+            - $gostd
   exclusions:
     rules:
       - path: _test\.go

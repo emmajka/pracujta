@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"pracujta/internal/jobs/internal/domain/category"
-	"pracujta/internal/jobs/internal/domain/validation"
+	"pracujta/internal/shared/validation"
 )
 
 func TestNew_AcceptsLeafOrNone(t *testing.T) {

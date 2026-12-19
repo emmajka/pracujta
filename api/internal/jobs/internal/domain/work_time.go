@@ -3,7 +3,7 @@ package domain
 import (
 	"slices"
 
-	"pracujta/internal/jobs/internal/domain/validation"
+	"pracujta/internal/shared/validation"
 )
 
 // WorkTime is how many hours the position takes. It says nothing about the

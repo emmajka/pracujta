@@ -15,7 +15,7 @@ read one through the module's public face. `jobs` changes in entry 49.
 
 ## Done when
 Step 1
-- [ ] The `validation` tests pass unchanged in `internal/shared/validation`
+- [x] The `validation` tests pass unchanged in `internal/shared/validation`
   and `jobs` imports it. A scratch import of `platform` there fails the lint.
 Step 2
 - [ ] `TestNewEmployer_RejectsName` (table): given a missing or blank name,

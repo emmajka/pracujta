@@ -3,7 +3,7 @@ package skill
 import (
 	"fmt"
 
-	"pracujta/internal/jobs/internal/domain/validation"
+	"pracujta/internal/shared/validation"
 )
 
 // Code is the key of a skill: a lowercase slug such as "apache-spark".

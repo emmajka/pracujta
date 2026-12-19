@@ -1,6 +1,6 @@
 package category
 
-import "pracujta/internal/jobs/internal/domain/validation"
+import "pracujta/internal/shared/validation"
 
 // Code is the key of a category: a lowercase slug such as "backend".
 type Code string

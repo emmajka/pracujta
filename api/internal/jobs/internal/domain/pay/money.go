@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"pracujta/internal/jobs/internal/domain/validation"
+	"pracujta/internal/shared/validation"
 )
 
 // maxMajorUnits is the ceiling of an amount. It is a guess.

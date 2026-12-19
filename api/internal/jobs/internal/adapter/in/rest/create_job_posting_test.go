@@ -16,10 +16,10 @@ import (
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/domain/pay"
-	"pracujta/internal/jobs/internal/domain/validation"
 	"pracujta/internal/jobs/internal/port/in"
 	portinMocks "pracujta/internal/jobs/internal/port/in/mocks"
 	"pracujta/internal/platform/errs"
+	"pracujta/internal/shared/validation"
 )
 
 const (

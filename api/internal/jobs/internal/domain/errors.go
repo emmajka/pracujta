@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"pracujta/internal/jobs/internal/domain/validation"
+	"pracujta/internal/shared/validation"
 )
 
 // ErrJobPostingNotFound means no posting has the public ID.

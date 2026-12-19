@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"pracujta/internal/jobs/internal/domain/skill"
-	"pracujta/internal/jobs/internal/domain/validation"
+	"pracujta/internal/shared/validation"
 )
 
 func knownCodes(codes ...string) map[string]struct{} {

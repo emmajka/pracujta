@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"pracujta/internal/jobs/internal/domain/pay"
-	"pracujta/internal/jobs/internal/domain/validation"
+	"pracujta/internal/shared/validation"
 )
 
 // payTestInput is a complete pay input, so a case sets only what it varies.

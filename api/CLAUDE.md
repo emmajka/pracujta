@@ -25,16 +25,15 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   `usecase` (use case implementations).
 - Adapters either implement an outbound port (database, email, another
   module) or call an inbound port (HTTP). An adapter never imports `app`.
-- Dependencies point inward: `domain` imports only the standard library and
-  its own subpackages, ports import `domain`, `usecase` imports ports and
-  `domain`, adapters import ports, `domain` and `platform`.
+- Dependencies point inward: `domain` imports only the standard library,
+  `shared` and its own subpackages, ports import `domain` and `shared`,
+  `usecase` imports ports, `domain` and `shared`, adapters import ports,
+  `domain`, `shared` and `platform`.
 - `domain` has subpackages for groups that stand on their own.
-  `domain/validation` holds the field errors, their codes, the text check and
-  the code check that every group shares. `domain/pay` holds the amounts,
-  currencies and periods of a contract option's pay. `domain/location` holds
-  the places, work models, hybrid attendance and locations of a posting.
-  `domain/skill` holds the skill codes of a posting. `domain/category` holds
-  the category codes of a posting.
+  `domain/pay` holds the amounts, currencies and periods of a contract
+  option's pay. `domain/location` holds the places, work models, hybrid
+  attendance and locations of a posting. `domain/skill` holds the skill codes
+  of a posting. `domain/category` holds the category codes of a posting.
 - A port needed by several use cases is defined once. Do not add a port
   before it is needed.
 - Errors live in `domain` by default, and adapters translate them. Return
@@ -85,8 +84,11 @@ Before writing or changing a handler, a route or middleware, read
 - `internal/platform/<function>`: technical infrastructure only, such as the
   database, logging and the HTTP server. No business rules. Name packages by
   what they do, never `util`, `common` or `helpers`.
-- Shared domain values: none until a second module truly needs the same one.
-  Creating one needs the owner's approval. Keep it tiny and free of I/O.
+- `internal/shared/<function>`: domain values that more than one module uses,
+  such as the field errors, codes and text checks in `shared/validation`.
+  Standard library only (depguard). Add one only when a second module truly
+  needs the same value, with the owner's approval. Keep it tiny and free of
+  I/O.
 
 ## Design
 - Keep it simple.

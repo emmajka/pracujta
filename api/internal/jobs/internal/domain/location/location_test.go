@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"pracujta/internal/jobs/internal/domain/location"
-	"pracujta/internal/jobs/internal/domain/validation"
+	"pracujta/internal/shared/validation"
 )
 
 func TestLocationCodes(t *testing.T) {

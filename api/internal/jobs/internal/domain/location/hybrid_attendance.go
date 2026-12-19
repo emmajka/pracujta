@@ -1,6 +1,6 @@
 package location
 
-import "pracujta/internal/jobs/internal/domain/validation"
+import "pracujta/internal/shared/validation"
 
 // Five office days a week is office work, not hybrid work.
 const (
