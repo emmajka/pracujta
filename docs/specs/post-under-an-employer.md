@@ -8,7 +8,7 @@
 
 ## Goal
 A posting holds an employer, not a typed company name. Create takes the
-employer's public ID and the read returns `employer {id, name}`. Built after
+employer's public ID, and the read returns `employer {id, name}`. Built after
 `specs/register-an-employer.md` (entry 76).
 
 ## Out of scope
@@ -16,33 +16,35 @@ employer's public ID and the read returns `employer {id, name}`. Built after
 
 ## Done when
 Step 1
-- [ ] `TestNewDraft_RejectsEmployerID` (table): given a missing, blank,
-  65-rune or control-character value, then `required`, `required`, `too_long`
-  and `invalid_characters`. Given no employer found, `unknown_value`.
-- [ ] `TestCreateJobPosting_StoresEmployerUUID`: given a reader that returns an
-  employer, then the saved posting holds its UUID, and the reader got the ID.
-- [ ] `TestCreateJobPosting_UnknownEmployer`: given `ErrEmployerNotFound`, then
-  a 422 `unknown_value` and nothing saved. Any other reader error is returned.
-- [ ] `TestCreateJobPosting_SkipsLookupForInvalidEmployerID`: then no reader
-  call, so a control character never reaches the database.
-- [ ] `TestCreateJobPosting_LooksUpEmployerOutsideTransaction`: a fake
-  transaction provider fails the reader call made while a transaction is open.
-- [ ] `TestEmployerReader_*` (adapter, unit): found, `ErrNotFound` mapped to
-  the port's error, other errors wrapped.
-- [ ] `TestJobPostingRepo_Create_StoresEmployerID` (integration): the row has
-  `employer_id` and the table has no `company_name`.
+- [ ] `TestNewDraft_RejectsEmployerID` (table): given a missing or blank value,
+  when built, then `required`. 65 runes: `too_long`. A line break or control
+  character: `invalid_characters`. No employer found: `unknown_value`.
+- [ ] `TestCreateJobPosting_StoresEmployerUUID`: given a reader that finds the
+  employer, when created, then the posting holds its UUID and the reader got
+  the trimmed public ID.
+- [ ] `TestCreateJobPosting_UnknownEmployer`: given `ErrEmployerNotFound`, when
+  created, then 422 `unknown_value`, nothing saved. Other reader errors return.
+- [ ] `TestCreateJobPosting_SkipsLookupForInvalidEmployerID`: given a control
+  character in `employerId`, when created, then 422 and no reader call.
+- [ ] `TestCreateJobPosting_LooksUpEmployerOutsideTransaction`: given a fake
+  transaction provider that fails a reader call made inside a transaction,
+  when created, then it passes.
+- [ ] `TestEmployerReader_*` (adapter, unit): given found, `ErrNotFound` or
+  another error from `employers`, then the employer, the port's error, a wrap.
+- [ ] `TestJobPostingRepo_Create_StoresEmployerID` (integration): given a
+  draft, when saved, then the row has `employer_id` and no `company_name`.
 - [ ] `TestCreateJobPosting_Returns422ForEmployerID` and
   `_Returns400ForCompanyName` (rest): the old field is unknown.
-- [ ] `TestJobs_CreateWithEmployerOverHTTP` (integration): register, create,
-  201. An unknown `employerId` gives 422.
+- [ ] `TestJobs_CreateWithEmployerOverHTTP` (integration; `pgtest.Run` takes
+  both migration dirs): given an employer, a draft gives 201, unknown gives 422.
 Step 2
-- [ ] `TestGetJobPosting_ReturnsEmployer`: given a stored posting, then the
-  reader gets its UUID after the read transaction ended, and the posting
+- [ ] `TestGetJobPosting_ReturnsEmployer`: given a stored posting, when read,
+  then the reader gets its UUID after the transaction ended, and the posting
   holds `{PublicID, Name}`. A reader `ErrNotFound` gives an error (500).
 - [ ] `TestGetJobPosting_Returns200WithEmployer` (rest): `employer {id, name}`
   with the public ID, no UUID and no `companyName` key.
-- [ ] `TestJobs_ReadWithEmployerOverHTTP` (integration): create, read, then the
-  name registered.
+- [ ] `TestJobs_ReadWithEmployerOverHTTP` (integration): given a created
+  draft, when read, then the registered name.
 - [ ] Closing: the designs and the epic say what is built, `platform/publicid`
   is re-read (`jobs.job_postings` is touched), entry 49 moves to Done.
 - [ ] The checks in `api/CLAUDE.md` pass (`make check`, integration tests).
@@ -50,11 +52,9 @@ Step 2
 ## Steps
 One commit each.
 1. Create: `employerId` replaces `companyName` (domain, use case, port,
-   adapter, request, migration edited in place per 0015, wiring).
+   adapter, request, migration edited in place per 0015, `pgtest`, wiring).
 2. Read: `employer {id, name}`, then the closing of the spec.
 
 ## Notes
-- Tests naming `companyName` change: `job_posting_test`, the use case and rest
-  `create_job_posting_test`, `get_job_posting_test`, the repo and `jobs`
-  integration tests.
-- Frontend: `companyName` removed, `employerId` added, new endpoint.
+- A domain function checks `employerId` (like `skill.Codes`), before the lookup
+  and in `NewDraft`. Tests naming `companyName` change (`jobs` and repo tests).

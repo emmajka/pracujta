@@ -94,8 +94,9 @@ truth for the exact SQL.
 A posting belongs to the employer that posts it and pays. An agency is an
 employer of its own, and a client company appears only in the description,
 such as "we are looking for candidates for company B". A member can only act
-for employers they belong to (entries 12 and 77), so nobody posts as another
-company.
+for employers they belong to (entries 12 and 77), so nobody posts under an
+employer they do not belong to. Copying a real company's name stays possible
+until verification (entry 35).
 - Google may want the real client as the hiring organization for such
   postings (`../research/verification.md`, `../research/seo.md`). This was not
   checked against Google's current text.
