@@ -8,7 +8,7 @@ const (
 	CodeTooLong           = "too_long" // too many runes or list items
 	CodeUnknownValue      = "unknown_value"
 	CodeInvalidFormat     = "invalid_format"
-	CodeInvalidCharacters = "invalid_characters" // free text: controls, bad UTF-8
+	CodeInvalidCharacters = "invalid_characters" // free text: controls, bad UTF-8, U+FFFD
 	CodeOutOfRange        = "out_of_range"
 	CodeNotAllowed        = "not_allowed" // contradicts another field
 	CodeDuplicate         = "duplicate"

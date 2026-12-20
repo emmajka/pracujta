@@ -55,7 +55,7 @@ code is a leaf.
 | Title | Required, at most 200, one line. The text rules below apply. |
 | Company name | At most 200, one line. The text rules below apply. |
 | Description | At most 20,000. Line feeds, carriage returns and tabs are the only control characters allowed. The text rules below apply. |
-| How to apply | The type is `link` or `email`. A link is `https`, at most 2,048, with a host name, a port from 1 to 65535 if any, and no spaces, `"`, `<`, `>` or user info. An email is one plain address with a host name, at most 254. Neither may hold a format character, such as U+200B or U+202E (`invalid_characters`). |
+| How to apply | The type is `link` or `email`. A link is `https`, at most 2,048, with a host name, a port from 1 to 65535 if any, and no spaces, `"`, `<`, `>` or user info. An email is one plain address with a host name, at most 254. Neither may hold a format character, such as U+200B or U+202E, or U+FFFD (`invalid_characters`). |
 | Work time | `full_time` or `part_time`. |
 | Seniority | `intern`, `junior`, `mid`, `senior`, `lead` or `manager`. |
 | Locations | At most 80 rows, of which at most 10 sites (a city and a street) and 50 remote rows. A row has a code (at most 32 characters, no control characters), a work model (`office`, `hybrid`, `remote` or `office_access`), an optional street of at most 200 characters on one line (the text rules below apply), and for `hybrid` an optional attendance: minimum days, optional maximum days above it, and `week` or `month`, within 1 to 4 days a week or 1 to 16 a month. No attendance means "to be agreed". A city is needed for office, hybrid and office access, and a country or a group for remote. Refused: a repeated row, the world with another remote row, and office access without a remote row. Details: `locations.md`. |
@@ -68,7 +68,8 @@ Text is trimmed first. Text with nothing visible, only spaces and format
 characters such as U+200B or U+FEFF, counts as empty: `required` for the
 title, absent for the others. These get `invalid_characters`: control
 characters (the description allows line feeds, carriage returns and tabs),
-invalid UTF-8, U+2028 and U+2029, direction controls (U+061C, U+200E, U+200F,
+invalid UTF-8, U+FFFD (which JSON decoding writes for bytes that were not
+valid UTF-8), U+2028 and U+2029, direction controls (U+061C, U+200E, U+200F,
 U+202A to U+202E and U+2066 to U+2069) and tag characters (U+E0000 to
 U+E007F). Other format characters, such as the zero-width joiner, are kept,
 because emoji and some scripts need them. Letters that render blank, such as

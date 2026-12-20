@@ -189,6 +189,10 @@ func TestNewApply_Rejects(t *testing.T) {
 		{name: "email with a zero width space before the at sign", in: email("jobs\u200b@example.com"), expected: badCharacters},
 		{name: "email with a right-to-left override in the local part", in: email("jo\u202ebs@example.com"), expected: badCharacters},
 		{name: "email with a zero width joiner in the domain", in: email("jobs@exa\u200dmple.com"), expected: badCharacters},
+		{name: "link with a replacement character in the path", in: link("https://example.com/a\uFFFDb"), expected: badCharacters},
+		{name: "link with a replacement character in the host", in: link("https://exa\uFFFDmple.com"), expected: badCharacters},
+		{name: "email with a replacement character in the local part", in: email("jo\uFFFDbs@example.com"), expected: badCharacters},
+		{name: "email with a replacement character in the domain", in: email("jobs@exa\uFFFDmple.com"), expected: badCharacters},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -74,3 +74,23 @@ func TestHandlers_CreateJobPosting_Returns422ForBadPay(t *testing.T) {
 	assert.Equal(t, 422, recorder.Code)
 	assert.JSONEq(t, `{"errors":[{"field":"contractOptions[0].pay.min","code":"out_of_range"}]}`, recorder.Body.String())
 }
+
+func TestHandlers_CreateJobPosting_Returns422ForInvalidUTF8(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
+	require.NoError(t, err)
+	t.Cleanup(pool.Close)
+	target := jobs.NewHandlers(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator())
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs",
+		strings.NewReader("{\"title\":\"a\xffb\"}"))
+	recorder := httptest.NewRecorder()
+
+	// When
+	target.CreateJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 422, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"field":"title","code":"invalid_characters"}]}`, recorder.Body.String())
+}

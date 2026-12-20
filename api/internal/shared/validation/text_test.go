@@ -133,6 +133,9 @@ func TestOptionalText_Rejects(t *testing.T) {
 		{name: "paragraph separator in a one line field", in: "a\u2029b", maxRunes: 10, expected: invalid},
 		{name: "line separator where line breaks are allowed", in: "a\u2028b", maxRunes: 10, allowLineBreaks: true, expected: invalid},
 		{name: "paragraph separator where line breaks are allowed", in: "a\u2029b", maxRunes: 10, allowLineBreaks: true, expected: invalid},
+		{name: "replacement character inside text", in: "a\uFFFDb", maxRunes: 10, expected: invalid},
+		{name: "only a replacement character", in: "\uFFFD", maxRunes: 10, expected: invalid},
+		{name: "replacement character where line breaks are allowed", in: "a\n\uFFFD", maxRunes: 10, allowLineBreaks: true, expected: invalid},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -219,6 +222,7 @@ func FuzzOptionalText(f *testing.F) {
 	f.Add("a\u2028b", true)
 	f.Add("\U000E0041", false)
 	f.Add("a\u200db", false)
+	f.Add("a\uFFFDb", false)
 
 	f.Fuzz(func(t *testing.T, in string, allowLineBreaks bool) {
 		actual, problems := validation.OptionalText("field", &in, 20, allowLineBreaks)
@@ -253,6 +257,9 @@ func FuzzOptionalText(f *testing.F) {
 			if isHiddenOrSeparator(r) {
 				t.Fatalf("accepted text has a direction control, a tag or a separator: %q", actual)
 			}
+			if r == '\uFFFD' {
+				t.Fatalf("accepted text has a replacement character: %q", actual)
+			}
 		}
 		if !strings.ContainsFunc(actual, func(r rune) bool {
 			return !unicode.IsSpace(r) && !unicode.Is(unicode.Cf, r)
@@ -266,4 +273,57 @@ func isHiddenOrSeparator(r rune) bool {
 	return r == '\u061c' || r == '\u200e' || r == '\u200f' ||
 		(r >= '\u202a' && r <= '\u202e') || (r >= '\u2066' && r <= '\u2069') ||
 		r == '\u2028' || r == '\u2029' || (r >= 0xE0000 && r <= 0xE007F)
+}
+
+func TestHasReplacementCharacter(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		in   string
+	}{
+		{name: "empty", in: ""},
+		{name: "plain text", in: "abc"},
+		{name: "a letter outside ASCII", in: "ł"},
+		{name: "emoji", in: "\U0001F469"},
+		{name: "byte that is not UTF-8 is not the character", in: "a\xff"},
+		{name: "zero width space", in: "a\u200bb"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual := validation.HasReplacementCharacter(tt.in)
+
+			// Then
+			assert.False(t, actual, "HasReplacementCharacter(%q)", tt.in)
+		})
+	}
+}
+
+func TestHasReplacementCharacter_Finds(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		in   string
+	}{
+		{name: "only the character", in: "\uFFFD"},
+		{name: "inside text", in: "a\uFFFDb"},
+		{name: "at the start", in: "\uFFFDab"},
+		{name: "at the end", in: "ab\uFFFD"},
+		{name: "after a four byte rune", in: "\U0001F469\uFFFD"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual := validation.HasReplacementCharacter(tt.in)
+
+			// Then
+			assert.True(t, actual, "HasReplacementCharacter(%q)", tt.in)
+		})
+	}
 }
