@@ -17,6 +17,13 @@ type Employer struct {
 	Name     string
 }
 
+// EmployerSummary is what a posting shows of its employer. It has no ID, so
+// the UUID cannot be read from a posting's employer by mistake.
+type EmployerSummary struct {
+	PublicID EmployerPublicID
+	Name     string
+}
+
 // NewEmployerPublicID returns the ID trimmed, or the problems with the field
 // employerId.
 func NewEmployerPublicID(raw string) (EmployerPublicID, []validation.FieldError) {

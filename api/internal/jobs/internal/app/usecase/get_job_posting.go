@@ -58,9 +58,9 @@ func (u *GetJobPosting) Get(ctx context.Context, publicID domain.JobPostingPubli
 	// snapshot ends.
 	employer, err := u.employerClient.GetByID(ctx, posting.EmployerID)
 	if err != nil {
-		return nil, fmt.Errorf("get employer by id: %w", err)
+		return nil, fmt.Errorf("get employer: %w", err)
 	}
-	posting.Employer = domain.Employer{PublicID: employer.PublicID, Name: employer.Name}
+	posting.Employer = domain.EmployerSummary{PublicID: employer.PublicID, Name: employer.Name}
 
 	return posting, nil
 }

@@ -42,7 +42,7 @@ func TestHandler_GetJobPosting_Returns200WithEveryField(t *testing.T) {
 		Title:       "Go developer",
 		Status:      "draft",
 		EmployerID:  "0190a000-0000-7000-8000-00000000e001",
-		Employer:    domain.Employer{PublicID: "cccccccccc", Name: "Acme ł"},
+		Employer:    domain.EmployerSummary{PublicID: "cccccccccc", Name: "Acme ł"},
 		Description: "First line\nł",
 		Apply:       domain.Apply{Kind: domain.ApplyKindLink, Value: "https://example.com/apply"},
 		WorkTime:    domain.WorkTimeFull,
@@ -122,7 +122,7 @@ func TestHandler_GetJobPosting_Returns200WithNulls(t *testing.T) {
 		PublicID: "abcdefghjk",
 		Title:    "Go developer",
 		Status:   "draft",
-		Employer: domain.Employer{PublicID: "cccccccccc", Name: "Acme ł"},
+		Employer: domain.EmployerSummary{PublicID: "cccccccccc", Name: "Acme ł"},
 	}
 	ts.getJobPostingUseCaseMock.EXPECT().Get(mock.Anything, mock.Anything).Return(stored, nil).Once()
 
@@ -173,7 +173,7 @@ func TestHandler_GetJobPosting_WritesHybridAttendanceAsSent(t *testing.T) {
 				PublicID: "abcdefghjk",
 				Title:    "Go developer",
 				Status:   "draft",
-				Employer: domain.Employer{PublicID: "cccccccccc", Name: "Acme ł"},
+				Employer: domain.EmployerSummary{PublicID: "cccccccccc", Name: "Acme ł"},
 				Locations: []location.PostingLocation{
 					{Code: "wroclaw", WorkModel: location.WorkModelHybrid, HybridAttendance: tt.attendance},
 				},
@@ -387,11 +387,7 @@ func TestHandler_GetJobPosting_Returns200WithEmployer(t *testing.T) {
 		Title:      "Go developer",
 		Status:     "draft",
 		EmployerID: "0190a000-0000-7000-8000-00000000e001",
-		Employer: domain.Employer{
-			ID:       "0190a000-0000-7000-8000-00000000e001",
-			PublicID: "cccccccccc",
-			Name:     "Acme ł",
-		},
+		Employer:   domain.EmployerSummary{PublicID: "cccccccccc", Name: "Acme ł"},
 	}
 	ts.getJobPostingUseCaseMock.EXPECT().Get(mock.Anything, mock.Anything).Return(stored, nil).Once()
 

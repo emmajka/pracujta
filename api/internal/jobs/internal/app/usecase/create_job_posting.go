@@ -120,7 +120,7 @@ func (u *CreateJobPosting) lookUpEmployer(ctx context.Context, rawPublicID strin
 		return nil, nil //nolint:nilnil // see the doc comment
 	}
 	if err != nil {
-		return nil, fmt.Errorf("get employer by public id: %w", err)
+		return nil, fmt.Errorf("get employer: %w", err)
 	}
 
 	return &employer, nil

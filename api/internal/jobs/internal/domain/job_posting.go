@@ -29,7 +29,7 @@ type JobPosting struct {
 	Title           string
 	Status          Status
 	EmployerID      EmployerID
-	Employer        Employer // filled by the read only: PublicID and Name
+	Employer        EmployerSummary // set by GetJobPosting, not stored
 	Description     string
 	Apply           Apply
 	WorkTime        WorkTime

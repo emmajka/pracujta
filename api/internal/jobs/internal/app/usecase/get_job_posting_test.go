@@ -99,7 +99,7 @@ func TestGetJobPosting_ReturnsPostingWithChildRows(t *testing.T) {
 		Title:           "Go developer",
 		Status:          "draft",
 		EmployerID:      "0190a000-0000-7000-8000-00000000e001",
-		Employer:        domain.Employer{PublicID: "cccccccccc", Name: "Acme ł"},
+		Employer:        domain.EmployerSummary{PublicID: "cccccccccc", Name: "Acme ł"},
 		Locations:       locations,
 		ContractOptions: options,
 		Skills:          skills,
@@ -144,7 +144,7 @@ func TestGetJobPosting_ReturnsEmployer(t *testing.T) {
 		Title:      "Go developer",
 		Status:     "draft",
 		EmployerID: employerID,
-		Employer:   domain.Employer{PublicID: "cccccccccc", Name: "Acme ł"},
+		Employer:   domain.EmployerSummary{PublicID: "cccccccccc", Name: "Acme ł"},
 	}
 	outsideTx := mock.MatchedBy(func(ctx context.Context) bool {
 		return ctx.Value(getJobPostingTxKey{}) == nil
