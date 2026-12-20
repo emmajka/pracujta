@@ -501,6 +501,21 @@ func TestHandler_CreateJobPosting_BodySizeLimit(t *testing.T) {
 	}
 }
 
+func TestHandler_CreateJobPosting_BodySizeLimitCountsTrailingData(t *testing.T) {
+	t.Parallel()
+	ts := newHandlerTestSetup(t)
+
+	// Given
+	rec := httptest.NewRecorder()
+	req := handlerCreateRequest(t, handlerValidBody+strings.Repeat(" ", 1048576))
+
+	// When
+	ts.target.CreateJobPosting(rec, req)
+
+	// Then
+	assert.Equal(t, 413, rec.Code)
+}
+
 func TestHandler_CreateJobPosting_Returns422WithFieldErrors(t *testing.T) {
 	t.Parallel()
 

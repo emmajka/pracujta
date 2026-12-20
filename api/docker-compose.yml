@@ -54,5 +54,18 @@ services:
       - ./internal/jobs/migrations:/migrations:ro
     command: ["-table=goose_jobs_version", "up"]
 
+  migrate-employers:
+    image: ghcr.io/pressly/goose:v3.30.2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: postgres://pracujta:pracujta@postgres:5432/pracujta?sslmode=disable
+      GOOSE_MIGRATION_DIR: /migrations
+    volumes:
+      - ./internal/employers/migrations:/migrations:ro
+    command: ["-table=goose_employers_version", "up"]
+
 volumes:
   pgdata:

@@ -18,17 +18,12 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 
 	var req createJobPostingRequest
 	if err := dec.Decode(&req); err != nil {
-		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
-			http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
-
-			return
-		}
-		http.Error(w, "invalid request body", http.StatusBadRequest)
+		writeBodyError(w, err)
 
 		return
 	}
 	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-		http.Error(w, "invalid request body", http.StatusBadRequest)
+		writeBodyError(w, err)
 
 		return
 	}

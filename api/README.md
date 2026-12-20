@@ -12,8 +12,8 @@ The product must:
 - issue VAT invoices to business customers
 
 Status: early. The API can create a job posting as a draft
-(`POST /api/v1/jobs`) and read one back (`GET /api/v1/jobs/{id}`). The rest of
-the list above is planned.
+(`POST /api/v1/jobs`), read one back (`GET /api/v1/jobs/{id}`) and register an
+employer (`POST /api/v1/employers`). The rest of the list above is planned.
 
 The working rules and the code structure are in `CLAUDE.md`. Decisions are in
 `../docs/decisions/`.
@@ -103,6 +103,7 @@ are stored in `public.goose_<module>_version`.
 healthy. To apply later ones:
 ```bash
 docker compose run --rm migrate-jobs
+docker compose run --rm migrate-employers
 ```
 
 ### Add a migration
@@ -152,14 +153,15 @@ Run the steps from `api/`. The rules for modules and layers are in
 3. Copy the `migrate-jobs` service in `docker-compose.yml` as
    `migrate-<module>`. Change the migrations volume, and change the `-table`
    value to `goose_<module>_version`.
-4. In `cmd/server`, build the module's pool with `pg.NewPool`, wrap it with
-   `pg.NewDB`, pass that to the module's public face, and register its handlers
-   in `routes.go` under a top-level path segment of its own.
+4. In `cmd/server`, give the module its own `pg.NewDB` on the one shared pool
+   (built once with `pg.NewPool`), pass that to the module's public face, and
+   register its handlers in `routes.go` under a top-level path segment of its
+   own.
 5. Add the module's `port` package to `.mockery.yml`, like the `jobs` entry,
    and run `make mocks`.
 6. In the depguard rules of `.golangci.yml`, add the module's `domain` to
-   `layer-port`, its `port/in`, `port/out` and `domain` to `layer-usecase`,
-   and its `app/` to the deny list of `layer-adapter`.
+   `layer-domain` and `layer-port`, its `port/in`, `port/out` and `domain` to
+   `layer-usecase`, and its `app/` to the deny list of `layer-adapter`.
 7. A package with database tests calls `pgtest.Run` from its `TestMain`, with
    the module's migrations directory.
 8. Run `make check`.

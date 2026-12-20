@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"syscall"
 
+	"pracujta/internal/employers"
 	"pracujta/internal/jobs"
 	"pracujta/internal/platform/httpserver"
 	"pracujta/internal/platform/logger"
@@ -46,12 +47,16 @@ func run() error {
 	}
 	defer pool.Close()
 
-	db := pg.NewDB(pool)
 	uuidGen := uuid.NewGenerator()
 	publicIDGen := publicid.NewGenerator()
 
+	// One pool serves every module. Each module gets its own pg.NewDB, because
+	// the transaction in a context belongs to the DB that started it.
+	jobsHandlers := jobs.NewHandlers(pg.NewDB(pool), uuidGen, publicIDGen)
+	employersHandlers := employers.NewHandlers(pg.NewDB(pool), uuidGen, publicIDGen)
+
 	httpAddr := net.JoinHostPort(cfg.HTTPHost, strconv.Itoa(int(cfg.HTTPPort)))
-	srv := httpserver.New(httpAddr, routes(jobs.NewHandlers(db, uuidGen, publicIDGen)))
+	srv := httpserver.New(httpAddr, routes(jobsHandlers, employersHandlers))
 
 	return httpserver.Run(ctx, srv)
 }

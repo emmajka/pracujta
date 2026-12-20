@@ -6,9 +6,9 @@
 
 The `employers` module: a company that posts jobs, how it is registered, and
 how a posting refers to it. The model of users, members and roles is in
-`accounts-and-roles.md`. Built so far (backlog entry 76, steps 1 and 2): the
-table, the domain and the `RegisterEmployer` use case. The endpoint, the
-public face and the posting side (entry 49) are a plan. The rule for
+`accounts-and-roles.md`. Built so far (backlog entry 76, steps 1 to 3): the
+table, the domain, the `RegisterEmployer` use case and `POST /api/v1/employers`.
+The public face and the posting side (entry 49) are a plan. The rule for
 references between modules is decision 0017. Each item is marked `owner`
 (decided by the owner) or `proposed`.
 

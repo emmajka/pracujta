@@ -42,9 +42,9 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   error, read `api/docs/errors.md`.
 - An error message names only the step at its own level, such as `execute` or
   `read rows`. The caller adds what it was doing.
-- `cmd/server` builds each module's database pool with `pg.NewPool`, wraps it
-  with `pg.NewDB` and passes that to the module's public face. A module never
-  builds infrastructure itself.
+- `cmd/server` builds one database pool with `pg.NewPool`, wraps it with
+  `pg.NewDB` once for each module and passes that to the module's public
+  face. A module never builds infrastructure itself.
 - Several writes that must succeed or fail together run in
   `out.TxProvider.InTx` (per 0010). Read `docs/design/transactions.md` first.
 - SQL statements carry as little logic as possible (owner): no `NULLIF`,

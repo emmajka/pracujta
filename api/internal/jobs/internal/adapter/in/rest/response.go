@@ -3,6 +3,7 @@ package rest
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 
@@ -32,4 +33,13 @@ func writeValidationError(ctx context.Context, w http.ResponseWriter, e *validat
 		body.Errors[i] = fieldErrorResponse{Field: f.Field, Code: f.Code}
 	}
 	writeJSON(ctx, w, http.StatusUnprocessableEntity, body)
+}
+
+func writeBodyError(w http.ResponseWriter, err error) {
+	if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
+		http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+
+		return
+	}
+	http.Error(w, "invalid request body", http.StatusBadRequest)
 }

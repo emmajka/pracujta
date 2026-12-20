@@ -33,15 +33,15 @@ Step 2
 - [x] The doc comment of `platform/publicid` names both constraints and both
   retry loops. Re-read it and report what was checked.
 Step 3
-- [ ] `TestRegisterEmployer_Returns201`: given a valid body, when posted, then
-  201 with `id` and `name`, never the UUID.
-- [ ] `TestRegisterEmployer_Returns422PerRule` (table): the codes of step 2.
-- [ ] `TestRegisterEmployer_Returns400`: bad JSON, unknown field, empty body.
-- [ ] `TestRegisterEmployer_MapsErrors`: given unavailable, deadline or other
-  use case errors, then 503, 504 and 500.
-- [ ] `TestEmployers_RegisterOverHTTP` (integration): given the real handler and
-  database, when posted, then 201 and one row in `employers.employers`.
-- [ ] `cmd/server` builds one pool and one `pg.NewDB` per module. Compose has
+- [x] `TestHandler_RegisterEmployer_Returns201WithPublicIDAndName`: given a
+  valid body, when posted, then 201 with `id` and `name`, never the UUID.
+- [x] `TestHandler_RegisterEmployer_Returns422PerRule` (table): step 2 codes.
+- [x] `TestHandler_RegisterEmployer_Returns400`: bad JSON, unknown field, empty.
+- [x] `TestHandler_RegisterEmployer_MapsErrors`: given unavailable, deadline or
+  other use case errors, then 503, 504 and 500.
+- [x] `TestHandlers_RegisterEmployer_Returns201AndStoresEmployer` (integration):
+  given the real handler and database, when posted: 201, one `employers` row.
+- [x] `cmd/server` builds one pool and one `pg.NewDB` per module. Compose has
   `migrate-employers`. `README.md` "Add a module" and `api/CLAUDE.md` say so.
 Step 4
 - [ ] `TestReader_GetByPublicID` and `_GetByID` (integration): given a
