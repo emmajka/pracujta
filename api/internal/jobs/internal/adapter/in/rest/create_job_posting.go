@@ -8,8 +8,8 @@ import (
 	"log/slog"
 	"net/http"
 
-	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/platform/errs"
+	"pracujta/internal/shared/validation"
 )
 
 func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
@@ -35,7 +35,7 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 
 	posting, err := h.createJobPostingUseCase.Create(r.Context(), req.command())
 	if err != nil {
-		if invalid, ok := errors.AsType[*domain.ValidationError](err); ok {
+		if invalid, ok := errors.AsType[*validation.Error](err); ok {
 			writeValidationError(r.Context(), w, invalid)
 
 			return

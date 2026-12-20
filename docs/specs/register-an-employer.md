@@ -52,7 +52,7 @@ Step 4
 One commit each.
 1. Move `domain/validation` to `internal/shared/validation`: imports, depguard
    (stdlib only), the rules in `api/CLAUDE.md` and the path in `categories.md`.
-2. Domain (own 422 type), ports, use case, migration, repo, mocks, depguard.
+2. Domain, ports, use case, migration, repo, mocks, depguard.
 3. The endpoint (own 422 writer), `NewHandlers`, wiring, compose, pool rule.
 4. `employers.NewReader`: the public face for other modules.
 

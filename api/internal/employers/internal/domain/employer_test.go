@@ -91,7 +91,7 @@ func TestNewEmployer_RejectsName(t *testing.T) {
 			actual, err := domain.NewEmployer("employer-1", "abcdefghjk", tt.input)
 
 			// Then
-			var invalid *domain.ValidationError
+			var invalid *validation.Error
 			require.ErrorAs(t, err, &invalid)
 			assert.Equal(t, tt.expected, invalid.Fields, "NewEmployer(%q)", tt.input)
 			assert.Nil(t, actual)

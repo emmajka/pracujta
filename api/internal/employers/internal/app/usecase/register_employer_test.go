@@ -172,7 +172,7 @@ func TestRegisterEmployer_DoesNotSaveInvalidName(t *testing.T) {
 	actual, err := ts.target.Register(t.Context(), in.RegisterEmployerCommand{Name: "   "})
 
 	// Then
-	var invalid *domain.ValidationError
+	var invalid *validation.Error
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, expected, invalid.Fields)
 	assert.Nil(t, actual)

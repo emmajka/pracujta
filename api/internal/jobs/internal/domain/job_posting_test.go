@@ -117,7 +117,7 @@ func TestNewDraft_Rejects(t *testing.T) {
 			actual, err := newDraftFromArgs(t, newDraftArgs{title: tt.title})
 
 			// Then
-			var invalid *domain.ValidationError
+			var invalid *validation.Error
 			require.ErrorAs(t, err, &invalid)
 			assert.Equal(t, tt.expected, invalid.Fields)
 			assert.Nil(t, actual)
@@ -271,7 +271,7 @@ func TestNewDraft_RejectsOptionalFields(t *testing.T) {
 			actual, err := newDraftFromArgs(t, input)
 
 			// Then
-			var invalid *domain.ValidationError
+			var invalid *validation.Error
 			require.ErrorAs(t, err, &invalid)
 			assert.Equal(t, tt.expected, invalid.Fields)
 			assert.Nil(t, actual)
@@ -308,7 +308,7 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 	_, err := newDraftFromArgs(t, input)
 
 	// Then
-	var invalid *domain.ValidationError
+	var invalid *validation.Error
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, expected, invalid.Fields)
 }
@@ -490,7 +490,7 @@ func TestNewDraft_RejectsIncompletePay(t *testing.T) {
 			actual, err := newDraftFromArgs(t, newDraftArgs{title: "Go developer", contractOptions: tt.input})
 
 			// Then
-			var invalid *domain.ValidationError
+			var invalid *validation.Error
 			require.ErrorAs(t, err, &invalid)
 			assert.Equal(t, tt.expected, invalid.Fields)
 			assert.Nil(t, actual)
@@ -551,7 +551,7 @@ func TestNewDraft_RejectsBadAmounts(t *testing.T) {
 			})
 
 			// Then
-			var invalid *domain.ValidationError
+			var invalid *validation.Error
 			require.ErrorAs(t, err, &invalid)
 			assert.Equal(t, tt.expected, invalid.Fields)
 			assert.Nil(t, actual)
@@ -663,7 +663,7 @@ func TestNewDraft_RejectsBadOptions(t *testing.T) {
 			actual, err := newDraftFromArgs(t, newDraftArgs{title: "Go developer", contractOptions: tt.input})
 
 			// Then
-			var invalid *domain.ValidationError
+			var invalid *validation.Error
 			require.ErrorAs(t, err, &invalid)
 			assert.Equal(t, tt.expected, invalid.Fields)
 			assert.Nil(t, actual)
@@ -705,7 +705,7 @@ func TestNewDraft_RejectsBadSkills(t *testing.T) {
 	actual, err := newDraftFromArgs(t, input)
 
 	// Then
-	var invalid *domain.ValidationError
+	var invalid *validation.Error
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, expected, invalid.Fields)
 	assert.Nil(t, actual)
@@ -729,7 +729,7 @@ func TestNewDraft_ReportsSkillErrorsAfterContractOptions(t *testing.T) {
 	_, err := newDraftFromArgs(t, input)
 
 	// Then
-	var invalid *domain.ValidationError
+	var invalid *validation.Error
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, expected, invalid.Fields)
 }
@@ -780,7 +780,7 @@ func TestNewDraft_RejectsBadCategories(t *testing.T) {
 			actual, err := newDraftFromArgs(t, input)
 
 			// Then
-			var invalid *domain.ValidationError
+			var invalid *validation.Error
 			require.ErrorAs(t, err, &invalid)
 			assert.Equal(t, tt.expected, invalid.Fields)
 			assert.Nil(t, actual)
@@ -806,7 +806,7 @@ func TestNewDraft_ReportsCategoryErrorsAfterSkills(t *testing.T) {
 	_, err := newDraftFromArgs(t, input)
 
 	// Then
-	var invalid *domain.ValidationError
+	var invalid *validation.Error
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, expected, invalid.Fields)
 }
@@ -828,7 +828,7 @@ func FuzzNewDraft(f *testing.F) {
 		actual, err := newDraftFromArgs(t, newDraftArgs{title: title})
 
 		if err != nil {
-			invalid, ok := errors.AsType[*domain.ValidationError](err)
+			invalid, ok := errors.AsType[*validation.Error](err)
 			if !ok || actual != nil || len(invalid.Fields) != 1 || invalid.Fields[0].Field != "title" {
 				t.Fatalf("a refused %q gave %v and %v", title, actual, err)
 			}

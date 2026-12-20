@@ -85,10 +85,10 @@ Before writing or changing a handler, a route or middleware, read
   database, logging and the HTTP server. No business rules. Name packages by
   what they do, never `util`, `common` or `helpers`.
 - `internal/shared/<function>`: domain values that more than one module uses,
-  such as the field errors, codes and text checks in `shared/validation`.
-  Standard library only (depguard). Add one only when a second module truly
-  needs the same value, with the owner's approval. Keep it tiny and free of
-  I/O.
+  such as the field error, the validation error, the codes and the text
+  checks in `shared/validation`. Standard library only (depguard). Add one
+  only when a second module truly needs the same value, with the owner's
+  approval. Keep it tiny and free of I/O.
 
 ## Design
 - Keep it simple.

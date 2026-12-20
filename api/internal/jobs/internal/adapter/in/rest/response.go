@@ -5,8 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
-
-	"pracujta/internal/jobs/internal/domain"
+	"pracujta/internal/shared/validation"
 )
 
 type validationErrorResponse struct {
@@ -26,7 +25,7 @@ func writeJSON(ctx context.Context, w http.ResponseWriter, status int, body any)
 	}
 }
 
-func writeValidationError(ctx context.Context, w http.ResponseWriter, e *domain.ValidationError) {
+func writeValidationError(ctx context.Context, w http.ResponseWriter, e *validation.Error) {
 	body := validationErrorResponse{Errors: make([]fieldErrorResponse, len(e.Fields))}
 	for i, f := range e.Fields {
 		body.Errors[i] = fieldErrorResponse{Field: f.Field, Code: f.Code}

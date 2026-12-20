@@ -40,7 +40,7 @@ type JobPosting struct {
 	Categories      []category.Code
 }
 
-// NewDraft returns a *ValidationError when a field breaks a rule. A nil pointer
+// NewDraft returns a *validation.Error when a field breaks a rule. A nil pointer
 // means the field was not sent. placeTypeByCode has each known code's type, and
 // knownSkills holds each skill code that exists, and leafByCode maps each
 // category code that exists to whether it is a leaf.
@@ -92,7 +92,7 @@ func NewDraft(
 	errs = append(errs, problems...)
 
 	if len(errs) > 0 {
-		return nil, &ValidationError{Fields: errs}
+		return nil, &validation.Error{Fields: errs}
 	}
 
 	return posting, nil

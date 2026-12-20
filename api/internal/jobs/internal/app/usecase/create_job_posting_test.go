@@ -306,7 +306,7 @@ func TestCreateJobPosting_RejectsInvalidTitleWithoutSaving(t *testing.T) {
 	_, err := ts.target.Create(t.Context(), in.CreateJobPostingCommand{Title: "   "})
 
 	// Then
-	var invalid *domain.ValidationError
+	var invalid *validation.Error
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, []validation.FieldError{{Field: "title", Code: "required"}}, invalid.Fields)
 }
@@ -329,7 +329,7 @@ func TestCreateJobPosting_RejectsUnknownLocationWithoutSaving(t *testing.T) {
 	_, err := ts.target.Create(t.Context(), cmd)
 
 	// Then
-	var invalid *domain.ValidationError
+	var invalid *validation.Error
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, []validation.FieldError{{Field: "locations[0].code", Code: "unknown_value"}}, invalid.Fields)
 }
@@ -630,7 +630,7 @@ func TestCreateJobPosting_UnknownSkill(t *testing.T) {
 	actual, err := ts.target.Create(t.Context(), cmd)
 
 	// Then
-	var invalid *domain.ValidationError
+	var invalid *validation.Error
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, []validation.FieldError{{Field: "skills[0]", Code: "unknown_value"}}, invalid.Fields)
 	assert.Nil(t, actual)
@@ -773,7 +773,7 @@ func TestCreateJobPosting_NonLeafCategory(t *testing.T) {
 	actual, err := ts.target.Create(t.Context(), cmd)
 
 	// Then
-	var invalid *domain.ValidationError
+	var invalid *validation.Error
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, []validation.FieldError{{Field: "categories[0]", Code: "not_allowed"}}, invalid.Fields)
 	assert.Nil(t, actual)
@@ -794,7 +794,7 @@ func TestCreateJobPosting_UnknownCategory(t *testing.T) {
 	actual, err := ts.target.Create(t.Context(), cmd)
 
 	// Then
-	var invalid *domain.ValidationError
+	var invalid *validation.Error
 	require.ErrorAs(t, err, &invalid)
 	assert.Equal(t, []validation.FieldError{{Field: "categories[0]", Code: "unknown_value"}}, invalid.Fields)
 	assert.Nil(t, actual)

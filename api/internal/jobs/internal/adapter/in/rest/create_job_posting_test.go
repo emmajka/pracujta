@@ -376,7 +376,7 @@ func TestHandler_CreateJobPosting_Returns422ForBadSkills(t *testing.T) {
 	// Given
 	rec := httptest.NewRecorder()
 	req := handlerCreateRequest(t, `{"title":"Go developer","skills":["go","Java","go"]}`)
-	err := &domain.ValidationError{Fields: []validation.FieldError{
+	err := &validation.Error{Fields: []validation.FieldError{
 		{Field: "skills[1]", Code: "invalid_format"},
 		{Field: "skills[2]", Code: "duplicate"},
 	}}
@@ -416,7 +416,7 @@ func TestHandler_CreateJobPosting_Returns422ForBadCategories(t *testing.T) {
 	// Given
 	rec := httptest.NewRecorder()
 	req := handlerCreateRequest(t, `{"title":"Go developer","categories":["it"]}`)
-	err := &domain.ValidationError{Fields: []validation.FieldError{{Field: "categories[0]", Code: "not_allowed"}}}
+	err := &validation.Error{Fields: []validation.FieldError{{Field: "categories[0]", Code: "not_allowed"}}}
 	ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil, err).Once()
 
 	// When
@@ -504,7 +504,7 @@ func TestHandler_CreateJobPosting_BodySizeLimit(t *testing.T) {
 func TestHandler_CreateJobPosting_Returns422WithFieldErrors(t *testing.T) {
 	t.Parallel()
 
-	one := &domain.ValidationError{Fields: []validation.FieldError{{Field: "title", Code: "required"}}}
+	one := &validation.Error{Fields: []validation.FieldError{{Field: "title", Code: "required"}}}
 	tests := []struct {
 		name     string
 		err      error
@@ -517,7 +517,7 @@ func TestHandler_CreateJobPosting_Returns422WithFieldErrors(t *testing.T) {
 		},
 		{
 			name: "several fields keep their order",
-			err: &domain.ValidationError{Fields: []validation.FieldError{
+			err: &validation.Error{Fields: []validation.FieldError{
 				{Field: "title", Code: "too_long"},
 				{Field: "companyName", Code: "required"},
 			}},

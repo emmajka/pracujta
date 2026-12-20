@@ -11,7 +11,7 @@ type Employer struct {
 	Name     string
 }
 
-// NewEmployer returns a *ValidationError when the name breaks a rule.
+// NewEmployer returns a *validation.Error when the name breaks a rule.
 func NewEmployer(id EmployerID, publicID EmployerPublicID, name string) (*Employer, error) {
 	return nil, nil
 }

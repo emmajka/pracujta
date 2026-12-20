@@ -1,15 +1,14 @@
-package domain_test
+package validation_test
 
 import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 
-	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/shared/validation"
 )
 
-func TestValidationError_FormatsFieldsInMessage(t *testing.T) {
+func TestError_FormatsFieldsInMessage(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -33,7 +32,7 @@ func TestValidationError_FormatsFieldsInMessage(t *testing.T) {
 			t.Parallel()
 
 			// When
-			actual := (&domain.ValidationError{Fields: tt.fields}).Error()
+			actual := (&validation.Error{Fields: tt.fields}).Error()
 
 			// Then
 			assert.Equal(t, tt.expected, actual)
