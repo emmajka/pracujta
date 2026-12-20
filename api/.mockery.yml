@@ -12,3 +12,6 @@ packages:
   pracujta/internal/jobs/internal/port:
     config:
       recursive: true
+  pracujta/internal/employers/internal/port:
+    config:
+      recursive: true

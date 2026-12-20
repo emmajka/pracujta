@@ -89,6 +89,7 @@ linters:
             - $gostd
             - pracujta/internal/shared/validation$
             - pracujta/internal/jobs/internal/domain/
+            - pracujta/internal/employers/internal/domain/
         layer-port:
           list-mode: strict
           files:
@@ -101,6 +102,7 @@ linters:
             - pracujta/internal/jobs/internal/domain/category$
             - pracujta/internal/jobs/internal/domain/location$
             - pracujta/internal/jobs/internal/domain/skill$
+            - pracujta/internal/employers/internal/domain$
         layer-usecase:
           list-mode: strict
           files:
@@ -115,6 +117,9 @@ linters:
             - pracujta/internal/jobs/internal/domain/category$
             - pracujta/internal/jobs/internal/domain/location$
             - pracujta/internal/jobs/internal/domain/skill$
+            - pracujta/internal/employers/internal/port/in$
+            - pracujta/internal/employers/internal/port/out$
+            - pracujta/internal/employers/internal/domain$
         layer-adapter:
           list-mode: lax
           files:
@@ -122,6 +127,8 @@ linters:
             - "!$test"
           deny:
             - pkg: pracujta/internal/jobs/internal/app/
+              desc: an adapter implements or calls a port, never app code
+            - pkg: pracujta/internal/employers/internal/app/
               desc: an adapter implements or calls a port, never app code
         platform:
           list-mode: lax
