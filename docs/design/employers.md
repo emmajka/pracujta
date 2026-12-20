@@ -9,8 +9,9 @@ how a posting refers to it. The model of users, members and roles is in
 `accounts-and-roles.md`. Built so far (backlog entry 76, steps 1 to 4): the
 table, the domain, the `RegisterEmployer` use case, `POST /api/v1/employers`
 and `employers.Bridge`, the public face. In `jobs`, the `EmployerClient` port
-and its in-process adapter are built. The rest of the posting side (entry 49)
-is a plan. The rule for references between modules is decision 0017. Each item
+and its in-process adapter are built, and so is the posting side (entry 49):
+create takes `employerId` and the read returns `employer`. The rule for
+references between modules is decision 0017. Each item
 is marked `owner` (decided by the owner) or `proposed`.
 
 ## First slice (owner, 2026-12-19)

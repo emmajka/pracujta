@@ -58,6 +58,7 @@ func NewModule(
 		jobPostingContractOptionRepo,
 		jobPostingSkillRepo,
 		jobPostingCategoryRepo,
+		employerClient,
 	)
 	handler := rest.NewHandler(createJobPosting, getJobPosting)
 

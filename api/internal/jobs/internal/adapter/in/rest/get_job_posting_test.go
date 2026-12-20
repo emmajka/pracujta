@@ -2,6 +2,7 @@ package rest_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/jobs/internal/domain/category"
@@ -39,6 +41,8 @@ func TestHandler_GetJobPosting_Returns200WithEveryField(t *testing.T) {
 		PublicID:    "abcdefghjk",
 		Title:       "Go developer",
 		Status:      "draft",
+		EmployerID:  "0190a000-0000-7000-8000-00000000e001",
+		Employer:    domain.Employer{PublicID: "cccccccccc", Name: "Acme ł"},
 		Description: "First line\nł",
 		Apply:       domain.Apply{Kind: domain.ApplyKindLink, Value: "https://example.com/apply"},
 		WorkTime:    domain.WorkTimeFull,
@@ -81,6 +85,7 @@ func TestHandler_GetJobPosting_Returns200WithEveryField(t *testing.T) {
 		"id": "abcdefghjk",
 		"status": "draft",
 		"title": "Go developer",
+		"employer": {"id": "cccccccccc", "name": "Acme ł"},
 		"description": "First line\nł",
 		"apply": {"type": "link", "value": "https://example.com/apply"},
 		"workTime": "full_time",
@@ -113,7 +118,12 @@ func TestHandler_GetJobPosting_Returns200WithNulls(t *testing.T) {
 
 	// Given
 	rec := httptest.NewRecorder()
-	stored := &domain.JobPosting{PublicID: "abcdefghjk", Title: "Go developer", Status: "draft"}
+	stored := &domain.JobPosting{
+		PublicID: "abcdefghjk",
+		Title:    "Go developer",
+		Status:   "draft",
+		Employer: domain.Employer{PublicID: "cccccccccc", Name: "Acme ł"},
+	}
 	ts.getJobPostingUseCaseMock.EXPECT().Get(mock.Anything, mock.Anything).Return(stored, nil).Once()
 
 	// When
@@ -125,6 +135,7 @@ func TestHandler_GetJobPosting_Returns200WithNulls(t *testing.T) {
 		"id": "abcdefghjk",
 		"status": "draft",
 		"title": "Go developer",
+		"employer": {"id": "cccccccccc", "name": "Acme ł"},
 		"description": null,
 		"apply": null,
 		"workTime": null,
@@ -162,6 +173,7 @@ func TestHandler_GetJobPosting_WritesHybridAttendanceAsSent(t *testing.T) {
 				PublicID: "abcdefghjk",
 				Title:    "Go developer",
 				Status:   "draft",
+				Employer: domain.Employer{PublicID: "cccccccccc", Name: "Acme ł"},
 				Locations: []location.PostingLocation{
 					{Code: "wroclaw", WorkModel: location.WorkModelHybrid, HybridAttendance: tt.attendance},
 				},
@@ -177,6 +189,7 @@ func TestHandler_GetJobPosting_WritesHybridAttendanceAsSent(t *testing.T) {
 				"id": "abcdefghjk",
 				"status": "draft",
 				"title": "Go developer",
+				"employer": {"id": "cccccccccc", "name": "Acme ł"},
 				"description": null,
 				"apply": null,
 				"workTime": null,
@@ -361,4 +374,35 @@ func TestHandler_GetJobPosting_WritesErrorsAsJSONCodes(t *testing.T) {
 			assert.JSONEq(t, tt.expectedBody, rec.Body.String())
 		})
 	}
+}
+
+func TestHandler_GetJobPosting_Returns200WithEmployer(t *testing.T) {
+	t.Parallel()
+	ts := newHandlerTestSetup(t)
+
+	// Given
+	rec := httptest.NewRecorder()
+	stored := &domain.JobPosting{
+		PublicID:   "abcdefghjk",
+		Title:      "Go developer",
+		Status:     "draft",
+		EmployerID: "0190a000-0000-7000-8000-00000000e001",
+		Employer: domain.Employer{
+			ID:       "0190a000-0000-7000-8000-00000000e001",
+			PublicID: "cccccccccc",
+			Name:     "Acme ł",
+		},
+	}
+	ts.getJobPostingUseCaseMock.EXPECT().Get(mock.Anything, mock.Anything).Return(stored, nil).Once()
+
+	// When
+	ts.target.GetJobPosting(rec, handlerGetRequest(t))
+
+	// Then
+	assert.Equal(t, 200, rec.Code)
+	var body map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
+	assert.JSONEq(t, `{"id": "cccccccccc", "name": "Acme ł"}`, string(body["employer"]))
+	assert.NotContains(t, body, "companyName")
+	assert.NotContains(t, rec.Body.String(), "0190a000-0000-7000-8000-00000000e001")
 }

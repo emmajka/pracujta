@@ -6,12 +6,14 @@ import (
 	"pracujta/internal/jobs/internal/domain/pay"
 )
 
-// Names and nesting match createJobPostingRequest. Every key is written: unset
-// is null and a list is never null. The nested types are for responses only.
+// Names and nesting match createJobPostingRequest, except employer, which
+// replaces employerId. Every key is written: unset is null and a list is never
+// null. The nested types are for responses only.
 type getJobPostingResponse struct {
 	ID              string                   `json:"id"`
 	Status          string                   `json:"status"`
 	Title           string                   `json:"title"`
+	Employer        employerResponse         `json:"employer"`
 	Description     *string                  `json:"description"`
 	Apply           *applyResponse           `json:"apply"`
 	WorkTime        *string                  `json:"workTime"`
@@ -20,6 +22,11 @@ type getJobPostingResponse struct {
 	ContractOptions []contractOptionResponse `json:"contractOptions"`
 	Skills          []string                 `json:"skills"`
 	Categories      []string                 `json:"categories"`
+}
+
+type employerResponse struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 type applyResponse struct {
@@ -58,6 +65,7 @@ func newGetJobPostingResponse(posting *domain.JobPosting) getJobPostingResponse 
 		ID:              string(posting.PublicID),
 		Status:          string(posting.Status),
 		Title:           posting.Title,
+		Employer:        employerResponse{ID: string(posting.Employer.PublicID), Name: posting.Employer.Name},
 		Description:     nullIfEmpty(posting.Description),
 		WorkTime:        nullIfEmpty(string(posting.WorkTime)),
 		Seniority:       nullIfEmpty(string(posting.Seniority)),

@@ -17,7 +17,7 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
 | Action | Request | Result |
 |--------|---------|--------|
 | Create a draft | `POST /api/v1/jobs` (built) | 201 with `id` (the public ID), `title` and `status`. Proposed: also `submitIssues`. Only the title is required. |
-| Read a posting | `GET /api/v1/jobs/{id}` (built) | 200 with the posting in any status: the create request's fields plus `id` and `status`. 404 for an unknown ID. See "First visible slice". |
+| Read a posting | `GET /api/v1/jobs/{id}` (built) | 200 with the posting in any status: the create request's fields plus `id` and `status`, with `employerId` read back as `employer {id, name}`. 404 for an unknown ID. See "First visible slice". |
 | Edit a draft | open | A `PUT` that replaces the draft content fits RFC 9110. It needs authentication (backlog entry 16). |
 | Submit | `POST /api/v1/jobs/{id}/submit` (proposed) | 200 with the new status: `pending_review` until trust levels exist (entry 71). |
 | Approve, reject | `POST /api/v1/jobs/{id}/approve` and `/reject` (proposed, entry 73) | 200 with the new status. |
@@ -125,9 +125,10 @@ and publish at price 0 (entry 74).
 - Public pages for candidates wait for the search service (entry 44). The
   public detail page gets a path other than `GET /jobs/{id}`.
 - The read body has the create request's names and nesting, plus `id` and
-  `status`. Every key is always present: an unset value is `null` and an
-  empty list is `[]`. It carries codes, never labels, and money as a string
-  with two decimals, such as `"20000.50"`. A hybrid site with no days has
+  `status`, and `employer: {id, name}` in place of `employerId`: the public ID
+  and the current name. Every key is always present: an unset value is `null`
+  and an empty list is `[]`. It carries codes, never labels, and money as a
+  string with two decimals, such as `"20000.50"`. A hybrid site with no days has
   `hybridAttendance: null`, which means "to be agreed". Create keeps its
   short response. (owner)
 

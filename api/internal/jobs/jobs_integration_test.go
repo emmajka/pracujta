@@ -533,7 +533,8 @@ func TestModule_GetJobPosting_ReturnsWhatCreateStored(t *testing.T) {
 	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/jobs/"+createdBody.ID, nil)
 	request.SetPathValue("id", createdBody.ID)
 	recorder := httptest.NewRecorder()
-	expected := strings.Replace(requestBody, `{`, `{"id": "`+createdBody.ID+`", "status": "draft",`, 1)
+	expected := strings.Replace(requestBody, `{`, `{"id": "`+createdBody.ID+`", "status": "draft",`+
+		`"employer": {"id": "cccccccccc", "name": "Acme ł"},`, 1)
 
 	// When
 	ts.target.GetJobPosting(recorder, request)
@@ -597,4 +598,35 @@ func TestJobs_CreateWithUnknownEmployerOverHTTP(t *testing.T) {
 	assert.Equal(t, 422, recorder.Code)
 	assert.JSONEq(t, `{"errors":[{"field":"employerId","code":"unknown_value"}]}`, recorder.Body.String())
 	assert.Zero(t, jobsCount(t, ts.pool))
+}
+
+func TestJobs_ReadWithEmployerOverHTTP(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(),
+		`{"title":"Go developer","employerId":"cccccccccc"}`))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/jobs/"+createdBody.ID, nil)
+	request.SetPathValue("id", createdBody.ID)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.GetJobPosting(recorder, request)
+
+	// Then
+	require.Equal(t, 200, recorder.Code)
+	var body struct {
+		Employer map[string]string `json:"employer"`
+	}
+	require.NoError(t, json.Unmarshal(recorder.Body.Bytes(), &body))
+	assert.Equal(t, map[string]string{"id": "cccccccccc", "name": "Acme ł"}, body.Employer)
+	assert.NotContains(t, recorder.Body.String(), "0190a000-0000-7000-8000-00000000e001")
 }

@@ -25,6 +25,7 @@ type getJobPostingTest struct {
 	jobPostingContractOptionRepoMock *portoutMocks.JobPostingContractOptionRepo
 	jobPostingSkillRepoMock          *portoutMocks.JobPostingSkillRepo
 	jobPostingCategoryRepoMock       *portoutMocks.JobPostingCategoryRepo
+	employerClientMock               *portoutMocks.EmployerClient
 
 	target *usecase.GetJobPosting
 }
@@ -38,6 +39,7 @@ func newGetJobPostingTestSetup(t *testing.T) getJobPostingTest {
 	jobPostingContractOptionRepoMock := portoutMocks.NewJobPostingContractOptionRepo(t)
 	jobPostingSkillRepoMock := portoutMocks.NewJobPostingSkillRepo(t)
 	jobPostingCategoryRepoMock := portoutMocks.NewJobPostingCategoryRepo(t)
+	employerClientMock := portoutMocks.NewEmployerClient(t)
 
 	return getJobPostingTest{
 		txProviderMock:                   txProviderMock,
@@ -46,6 +48,7 @@ func newGetJobPostingTestSetup(t *testing.T) getJobPostingTest {
 		jobPostingContractOptionRepoMock: jobPostingContractOptionRepoMock,
 		jobPostingSkillRepoMock:          jobPostingSkillRepoMock,
 		jobPostingCategoryRepoMock:       jobPostingCategoryRepoMock,
+		employerClientMock:               employerClientMock,
 
 		target: usecase.NewGetJobPosting(
 			txProviderMock,
@@ -54,6 +57,7 @@ func newGetJobPostingTestSetup(t *testing.T) getJobPostingTest {
 			jobPostingContractOptionRepoMock,
 			jobPostingSkillRepoMock,
 			jobPostingCategoryRepoMock,
+			employerClientMock,
 		),
 	}
 }
@@ -69,7 +73,13 @@ func TestGetJobPosting_ReturnsPostingWithChildRows(t *testing.T) {
 
 	// Given
 	const id = domain.JobPostingID("0190a000-0000-7000-8000-000000000002")
-	stored := &domain.JobPosting{ID: id, PublicID: "bbbbbbbbbb", Title: "Go developer", Status: "draft"}
+	stored := &domain.JobPosting{
+		ID:         id,
+		PublicID:   "bbbbbbbbbb",
+		Title:      "Go developer",
+		Status:     "draft",
+		EmployerID: "0190a000-0000-7000-8000-00000000e001",
+	}
 	locations := []location.PostingLocation{{Code: "gn-9002", WorkModel: "office"}, {Code: "PL", WorkModel: "remote"}}
 	options := []domain.ContractOption{
 		{Type: "employment"},
@@ -88,6 +98,8 @@ func TestGetJobPosting_ReturnsPostingWithChildRows(t *testing.T) {
 		PublicID:        "bbbbbbbbbb",
 		Title:           "Go developer",
 		Status:          "draft",
+		EmployerID:      "0190a000-0000-7000-8000-00000000e001",
+		Employer:        domain.Employer{PublicID: "cccccccccc", Name: "Acme ł"},
 		Locations:       locations,
 		ContractOptions: options,
 		Skills:          skills,
@@ -101,6 +113,12 @@ func TestGetJobPosting_ReturnsPostingWithChildRows(t *testing.T) {
 	ts.jobPostingContractOptionRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(options, nil).Once()
 	ts.jobPostingSkillRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(skills, nil).Once()
 	ts.jobPostingCategoryRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(categories, nil).Once()
+	ts.employerClientMock.EXPECT().GetByID(mock.Anything, domain.EmployerID("0190a000-0000-7000-8000-00000000e001")).
+		Return(domain.Employer{
+			ID:       "0190a000-0000-7000-8000-00000000e001",
+			PublicID: "cccccccccc",
+			Name:     "Acme ł",
+		}, nil).Once()
 
 	// When
 	actual, err := ts.target.Get(t.Context(), "bbbbbbbbbb")
@@ -108,6 +126,89 @@ func TestGetJobPosting_ReturnsPostingWithChildRows(t *testing.T) {
 	// Then
 	require.NoError(t, err)
 	assert.Equal(t, expected, actual)
+}
+
+type getJobPostingTxKey struct{}
+
+func TestGetJobPosting_ReturnsEmployer(t *testing.T) {
+	t.Parallel()
+	ts := newGetJobPostingTestSetup(t)
+
+	// Given
+	const id = domain.JobPostingID("0190a000-0000-7000-8000-000000000002")
+	const employerID = domain.EmployerID("0190a000-0000-7000-8000-00000000e001")
+	stored := &domain.JobPosting{ID: id, PublicID: "bbbbbbbbbb", Title: "Go developer", Status: "draft", EmployerID: employerID}
+	expected := &domain.JobPosting{
+		ID:         id,
+		PublicID:   "bbbbbbbbbb",
+		Title:      "Go developer",
+		Status:     "draft",
+		EmployerID: employerID,
+		Employer:   domain.Employer{PublicID: "cccccccccc", Name: "Acme ł"},
+	}
+	outsideTx := mock.MatchedBy(func(ctx context.Context) bool {
+		return ctx.Value(getJobPostingTxKey{}) == nil
+	})
+	ts.txProviderMock.EXPECT().InReadTx(mock.Anything, mock.Anything).
+		RunAndReturn(func(ctx context.Context, fn func(context.Context) error) error {
+			return fn(context.WithValue(ctx, getJobPostingTxKey{}, true))
+		}).Once()
+	ts.jobPostingRepoMock.EXPECT().GetByPublicID(mock.Anything, domain.JobPostingPublicID("bbbbbbbbbb")).
+		Return(stored, nil).Once()
+	ts.jobPostingLocationRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(nil, nil).Once()
+	ts.jobPostingContractOptionRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(nil, nil).Once()
+	ts.jobPostingSkillRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(nil, nil).Once()
+	ts.jobPostingCategoryRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(nil, nil).Once()
+	ts.employerClientMock.EXPECT().GetByID(outsideTx, employerID).
+		Return(domain.Employer{ID: employerID, PublicID: "cccccccccc", Name: "Acme ł"}, nil).Once()
+
+	// When
+	actual, err := ts.target.Get(t.Context(), "bbbbbbbbbb")
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestGetJobPosting_ReturnsErrorWhenEmployerLookupFails(t *testing.T) {
+	t.Parallel()
+
+	errBoom := errors.New("boom")
+	tests := []struct {
+		name     string
+		expected error
+	}{
+		{name: "employer not found", expected: domain.ErrEmployerNotFound},
+		{name: "other client error", expected: errBoom},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newGetJobPostingTestSetup(t)
+
+			// Given
+			const id = domain.JobPostingID("0190a000-0000-7000-8000-000000000002")
+			const employerID = domain.EmployerID("0190a000-0000-7000-8000-00000000e001")
+			stored := &domain.JobPosting{ID: id, PublicID: "bbbbbbbbbb", Title: "Go developer", EmployerID: employerID}
+			ts.txProviderMock.EXPECT().InReadTx(mock.Anything, mock.Anything).
+				RunAndReturn(getJobPostingRunInReadTx).Once()
+			ts.jobPostingRepoMock.EXPECT().GetByPublicID(mock.Anything, domain.JobPostingPublicID("bbbbbbbbbb")).
+				Return(stored, nil).Once()
+			ts.jobPostingLocationRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(nil, nil).Once()
+			ts.jobPostingContractOptionRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(nil, nil).Once()
+			ts.jobPostingSkillRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(nil, nil).Once()
+			ts.jobPostingCategoryRepoMock.EXPECT().GetByJobPostingID(mock.Anything, id).Return(nil, nil).Once()
+			ts.employerClientMock.EXPECT().GetByID(mock.Anything, employerID).Return(domain.Employer{}, tt.expected).Once()
+
+			// When
+			actual, err := ts.target.Get(t.Context(), "bbbbbbbbbb")
+
+			// Then
+			require.ErrorIs(t, err, tt.expected)
+			require.NotErrorIs(t, err, domain.ErrJobPostingNotFound)
+			assert.Nil(t, actual)
+		})
+	}
 }
 
 func TestGetJobPosting_NotFoundSkipsChildRows(t *testing.T) {

@@ -18,6 +18,7 @@ type GetJobPosting struct {
 	jobPostingContractOptionRepo out.JobPostingContractOptionRepo
 	jobPostingSkillRepo          out.JobPostingSkillRepo
 	jobPostingCategoryRepo       out.JobPostingCategoryRepo
+	employerClient               out.EmployerClient
 }
 
 func NewGetJobPosting(
@@ -27,6 +28,7 @@ func NewGetJobPosting(
 	jobPostingContractOptionRepo out.JobPostingContractOptionRepo,
 	jobPostingSkillRepo out.JobPostingSkillRepo,
 	jobPostingCategoryRepo out.JobPostingCategoryRepo,
+	employerClient out.EmployerClient,
 ) *GetJobPosting {
 	return &GetJobPosting{
 		txProvider:                   txProvider,
@@ -35,6 +37,7 @@ func NewGetJobPosting(
 		jobPostingContractOptionRepo: jobPostingContractOptionRepo,
 		jobPostingSkillRepo:          jobPostingSkillRepo,
 		jobPostingCategoryRepo:       jobPostingCategoryRepo,
+		employerClient:               employerClient,
 	}
 }
 
@@ -50,6 +53,14 @@ func (u *GetJobPosting) Get(ctx context.Context, publicID domain.JobPostingPubli
 	if err != nil {
 		return nil, err
 	}
+
+	// The name is not versioned with the posting, so it is read after the
+	// snapshot ends.
+	employer, err := u.employerClient.GetByID(ctx, posting.EmployerID)
+	if err != nil {
+		return nil, fmt.Errorf("get employer by id: %w", err)
+	}
+	posting.Employer = domain.Employer{PublicID: employer.PublicID, Name: employer.Name}
 
 	return posting, nil
 }

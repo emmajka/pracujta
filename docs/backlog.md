@@ -523,22 +523,6 @@ a stored summary is needed (`design/job-posting-fields.md` says not now), and
 apply as data on the posting. Related: 26, 39 and 40.
 Source: expand card discussion 2026-12-12.
 
-### 49. Post under an employer, not a typed company name (`build`)
-Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
-`companyName` was a stand-in, so postings could be tried before employers
-existed (owner, 2026-12-14). Nothing checks who types it. Decided on
-2026-12-19: a posting holds an employer registered in the `employers` module
-(entry 76). Create takes its public ID as a required `employerId`, the read
-returns `employer {id, name}`, `jobs` stores the UUID and looks the name up
-through a port (decision 0017), and `company_name` is dropped. This breaks
-the frontend: `companyName` goes, `employerId` comes. Taking the employer from
-the signed-in member is entry 77. Agencies: entry 78.
-Done when: the spec's list is ticked.
-Design: `design/employers.md`
-Spec: `specs/post-under-an-employer.md`
-Related: 12, 71, 76, 77 and 78.
-Source: discussion 2026-12-14 and 2026-12-19.
-
 ### 50. Working hours on a posting (`decide`)
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Candidates often have to dig working hours out of the description. The owner
@@ -666,8 +650,8 @@ Where each kind comes from today:
   built.
 - Skills: no table. Who curates the list and how aliases are stored are open
   (question 9 in `design/job-posting-fields.md`). Entry 64 holds them.
-- Companies: no table in `api/`. Today a company is only the typed
-  `companyName` on a posting (entry 49). Which module owns the name is open.
+- Companies: the `employers` table of the `employers` module
+  (`design/employers.md`). A posting refers to it by UUID (entry 49).
 - Positions: the contract lists them. There is no source, so they are left out
   of the first version.
 Languages (decision 0002), proposed:
@@ -839,8 +823,6 @@ To decide: which fields are required at submit, the codes of the errors
 returns `submitIssues`, and who may submit (needs authentication, entry 12).
 The category is required at submit and optional in a draft, like the skills.
 The employer is required at create (entry 49), so submit has no rule for it.
-The fields design lists the company name as required at submit, and that row
-changes when entry 49 is built.
 Done when: a design section lists each required field with its error code,
 and the endpoint's tests and the domain's submit rules are specified.
 First slice (owner, 2026-12-18): it also builds the status values, `rev` and
@@ -961,6 +943,13 @@ Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Designs: `design/job-posting-fields.md` and `design/job-posting-api.md`.
 Related: 1, 26, 27, 45, 50 and 60. Source: fields discussion 2026-12-12. The
 slice texts and the spec are in git history.
+
+### 49. Post under an employer, not a typed company name (`build`)
+Done on 2026-12-20, in two steps (spec deleted, see git): `ce401e4` made
+create take a required `employerId`, and step 2, which the owner has not
+committed yet, made the read return `employer {id, name}`. Still open: taking
+the employer from the signed-in member (entry 77), agencies (entry 78) and
+the submit rules (entry 71).
 
 ### 63. Model fields of work and categories (`decide`)
 Done on 2026-12-18: decision 0016 and `design/categories.md`. One
