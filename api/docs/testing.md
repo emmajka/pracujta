@@ -45,7 +45,7 @@ file and this guide disagree, the guide wins and the file is fixed.
   an interface belongs to its consumer, is not defined on the implementor's
   side for mocking, and is not defined before it is used.
 - Adapters and the composition root are where abstraction ends: the Postgres
-  repo holds a `*pg.DB` and `jobs.NewHandlers` takes one. Code that only talks
+  repo holds a `*pg.DB` and `jobs.NewModule` takes one. Code that only talks
   to an external system stays thin. Its logic is tested against the real system
   (backlog entry 17), not by mocking the driver.
 

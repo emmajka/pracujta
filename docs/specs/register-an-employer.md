@@ -39,7 +39,7 @@ Step 3
 - [x] `TestHandler_RegisterEmployer_Returns400`: bad JSON, unknown field, empty.
 - [x] `TestHandler_RegisterEmployer_MapsErrors`: given unavailable, deadline or
   other use case errors, then 503, 504 and 500.
-- [x] `TestHandlers_RegisterEmployer_Returns201AndStoresEmployer` (integration):
+- [x] `TestModule_RegisterEmployer_Returns201AndStoresEmployer` (integration):
   given the real handler and database, when posted: 201, one `employers` row.
 - [x] `cmd/server` builds one pool and one `pg.NewDB` per module. Compose has
   `migrate-employers`. `README.md` "Add a module" and `api/CLAUDE.md` say so.
@@ -54,7 +54,7 @@ One commit each.
    (stdlib only), the rules in `api/CLAUDE.md` and the path in `categories.md`.
 2. Domain, ports, use case, migration, repo, mocks, depguard.
 3. The endpoint (own 422 writer), `NewHandlers`, wiring, compose, pool rule.
-4. `employers.NewBridge`: the public face for other modules.
+4. `employers.Bridge`: the public face. `NewHandlers` became `NewModule`.
 
 ## Notes
 - Follows `jobs`. Public face: `Employer{ID, PublicID, Name}`, `ErrNotFound`.

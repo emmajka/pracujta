@@ -12,6 +12,8 @@ import (
 	"pracujta/internal/employers"
 	"pracujta/internal/platform/pg"
 	"pracujta/internal/platform/pg/pgtest"
+	"pracujta/internal/platform/publicid"
+	"pracujta/internal/platform/uuid"
 )
 
 const (
@@ -35,7 +37,7 @@ func newBridgeTestSetup(t *testing.T) bridgeTest {
 	return bridgeTest{
 		pool: pool,
 
-		target: employers.NewBridge(pg.NewDB(pool)),
+		target: employers.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator()).Bridge,
 	}
 }
 

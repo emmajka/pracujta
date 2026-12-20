@@ -68,8 +68,8 @@ func TestRoutes_AnswersUnknownRoutesAsJSON(t *testing.T) {
 			// Given
 			noop := func(http.ResponseWriter, *http.Request) {}
 			target := routes(
-				jobs.Handlers{CreateJobPosting: noop, GetJobPosting: noop},
-				employers.Handlers{RegisterEmployer: noop},
+				jobs.Module{CreateJobPosting: noop, GetJobPosting: noop},
+				employers.Module{RegisterEmployer: noop},
 			)
 			rec := httptest.NewRecorder()
 			req := httptest.NewRequestWithContext(t.Context(), tt.method, tt.path, nil)

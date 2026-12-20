@@ -3,11 +3,10 @@ package employers
 import (
 	"context"
 
-	"pracujta/internal/employers/internal/adapter/out/postgres"
 	"pracujta/internal/employers/internal/app/usecase"
 	"pracujta/internal/employers/internal/domain"
 	"pracujta/internal/employers/internal/port/in"
-	"pracujta/internal/platform/pg"
+	"pracujta/internal/employers/internal/port/out"
 )
 
 // ErrNotFound means no employer has the ID.
@@ -27,9 +26,7 @@ type Bridge struct {
 	getEmployerByIDUseCase       in.GetEmployerByIDUseCase
 }
 
-func NewBridge(db *pg.DB) *Bridge {
-	employerRepo := postgres.NewEmployerRepo(db)
-
+func newBridge(employerRepo out.EmployerRepo) *Bridge {
 	return &Bridge{
 		getEmployerByPublicIDUseCase: usecase.NewGetEmployerByPublicID(employerRepo),
 		getEmployerByIDUseCase:       usecase.NewGetEmployerByID(employerRepo),

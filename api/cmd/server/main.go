@@ -52,11 +52,11 @@ func run() error {
 
 	// One pool serves every module. Each module gets its own pg.NewDB, because
 	// the transaction in a context belongs to the DB that started it.
-	jobsHandlers := jobs.NewHandlers(pg.NewDB(pool), uuidGen, publicIDGen)
-	employersHandlers := employers.NewHandlers(pg.NewDB(pool), uuidGen, publicIDGen)
+	jobsModule := jobs.NewModule(pg.NewDB(pool), uuidGen, publicIDGen)
+	employersModule := employers.NewModule(pg.NewDB(pool), uuidGen, publicIDGen)
 
 	httpAddr := net.JoinHostPort(cfg.HTTPHost, strconv.Itoa(int(cfg.HTTPPort)))
-	srv := httpserver.New(httpAddr, routes(jobsHandlers, employersHandlers))
+	srv := httpserver.New(httpAddr, routes(jobsModule, employersModule))
 
 	return httpserver.Run(ctx, srv)
 }

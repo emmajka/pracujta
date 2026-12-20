@@ -9,6 +9,8 @@ import (
 	"pracujta/internal/employers"
 	"pracujta/internal/platform/errs"
 	"pracujta/internal/platform/pg"
+	"pracujta/internal/platform/publicid"
+	"pracujta/internal/platform/uuid"
 )
 
 func TestBridge_GetByPublicID_KeepsUnavailableInTheErrorChain(t *testing.T) {
@@ -18,7 +20,7 @@ func TestBridge_GetByPublicID_KeepsUnavailableInTheErrorChain(t *testing.T) {
 	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
-	target := employers.NewBridge(pg.NewDB(pool))
+	target := employers.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator()).Bridge
 
 	// When
 	_, actual := target.GetByPublicID(t.Context(), "aaaaaaaaaa")
@@ -34,7 +36,7 @@ func TestBridge_GetByID_KeepsUnavailableInTheErrorChain(t *testing.T) {
 	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
-	target := employers.NewBridge(pg.NewDB(pool))
+	target := employers.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator()).Bridge
 
 	// When
 	_, actual := target.GetByID(t.Context(), "0190a000-0000-7000-8000-000000000001")

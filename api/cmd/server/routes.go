@@ -10,7 +10,7 @@ import (
 	"pracujta/internal/platform/httpresponse"
 )
 
-func routes(j jobs.Handlers, e employers.Handlers) http.Handler {
+func routes(j jobs.Module, e employers.Module) http.Handler {
 	r := chi.NewRouter()
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) { httpresponse.NotFound(r.Context(), w) })
 	r.MethodNotAllowed(func(w http.ResponseWriter, req *http.Request) {

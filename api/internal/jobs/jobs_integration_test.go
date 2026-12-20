@@ -32,7 +32,7 @@ func TestMain(m *testing.M) {
 type jobsTest struct {
 	pool *pgxpool.Pool
 
-	target jobs.Handlers
+	target jobs.Module
 }
 
 func newJobsTestSetup(t *testing.T, publicIDGen out.PublicIDGenerator) jobsTest {
@@ -43,7 +43,7 @@ func newJobsTestSetup(t *testing.T, publicIDGen out.PublicIDGenerator) jobsTest 
 	return jobsTest{
 		pool: pool,
 
-		target: jobs.NewHandlers(pg.NewDB(pool), uuid.NewGenerator(), publicIDGen),
+		target: jobs.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicIDGen),
 	}
 }
 
@@ -60,7 +60,7 @@ func jobsCount(t *testing.T, pool *pgxpool.Pool) int {
 	return count
 }
 
-func TestHandlers_CreateJobPosting_Returns201AndStoresPosting(t *testing.T) {
+func TestModule_CreateJobPosting_Returns201AndStoresPosting(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -92,7 +92,7 @@ func TestHandlers_CreateJobPosting_Returns201AndStoresPosting(t *testing.T) {
 	assert.NotContains(t, recorder.Body.String(), id)
 }
 
-func TestHandlers_CreateJobPosting_Returns201AndStoresScalarFields(t *testing.T) {
+func TestModule_CreateJobPosting_Returns201AndStoresScalarFields(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -119,7 +119,7 @@ func TestHandlers_CreateJobPosting_Returns201AndStoresScalarFields(t *testing.T)
 	assert.Equal(t, "lead", seniority)
 }
 
-func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenTitleIsEmpty(t *testing.T) {
+func TestModule_CreateJobPosting_Returns422AndStoresNothingWhenTitleIsEmpty(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -136,7 +136,7 @@ func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenTitleIsEmpty(t 
 	assert.Zero(t, jobsCount(t, ts.pool))
 }
 
-func TestHandlers_CreateJobPosting_RetriesWhenPublicIDIsTaken(t *testing.T) {
+func TestModule_CreateJobPosting_RetriesWhenPublicIDIsTaken(t *testing.T) {
 	t.Parallel()
 
 	// Given
@@ -163,7 +163,7 @@ func TestHandlers_CreateJobPosting_RetriesWhenPublicIDIsTaken(t *testing.T) {
 	assert.Equal(t, "Go developer", title)
 }
 
-func TestHandlers_CreateJobPosting_StoresNothingWhenRequestContextIsCanceled(t *testing.T) {
+func TestModule_CreateJobPosting_StoresNothingWhenRequestContextIsCanceled(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -181,7 +181,7 @@ func TestHandlers_CreateJobPosting_StoresNothingWhenRequestContextIsCanceled(t *
 	assert.Zero(t, jobsCount(t, ts.pool))
 }
 
-func TestHandlers_CreateJobPosting_Returns201AndStoresLocations(t *testing.T) {
+func TestModule_CreateJobPosting_Returns201AndStoresLocations(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -224,7 +224,7 @@ func TestHandlers_CreateJobPosting_Returns201AndStoresLocations(t *testing.T) {
 	assert.Equal(t, expected, actual)
 }
 
-func TestHandlers_CreateJobPosting_StoresNothingWhenALocationFails(t *testing.T) {
+func TestModule_CreateJobPosting_StoresNothingWhenALocationFails(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -252,7 +252,7 @@ func TestHandlers_CreateJobPosting_StoresNothingWhenALocationFails(t *testing.T)
 	assert.Zero(t, count)
 }
 
-func TestHandlers_CreateJobPosting_Returns201AndStoresContractOptions(t *testing.T) {
+func TestModule_CreateJobPosting_Returns201AndStoresContractOptions(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -289,7 +289,7 @@ func TestHandlers_CreateJobPosting_Returns201AndStoresContractOptions(t *testing
 	assert.Equal(t, expected, actual)
 }
 
-func TestHandlers_CreateJobPosting_StoresNothingWhenAnOptionFails(t *testing.T) {
+func TestModule_CreateJobPosting_StoresNothingWhenAnOptionFails(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -318,7 +318,7 @@ func TestHandlers_CreateJobPosting_StoresNothingWhenAnOptionFails(t *testing.T) 
 	}
 }
 
-func TestHandlers_CreateJobPosting_Returns201AndStoresSkills(t *testing.T) {
+func TestModule_CreateJobPosting_Returns201AndStoresSkills(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -341,7 +341,7 @@ func TestHandlers_CreateJobPosting_Returns201AndStoresSkills(t *testing.T) {
 	assert.Equal(t, expected, actual)
 }
 
-func TestHandlers_CreateJobPosting_StoresNothingWhenASkillFails(t *testing.T) {
+func TestModule_CreateJobPosting_StoresNothingWhenASkillFails(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -367,7 +367,7 @@ func TestHandlers_CreateJobPosting_StoresNothingWhenASkillFails(t *testing.T) {
 	assert.Zero(t, count)
 }
 
-func TestHandlers_CreateJobPosting_Returns201AndStoresCategory(t *testing.T) {
+func TestModule_CreateJobPosting_Returns201AndStoresCategory(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -391,7 +391,7 @@ func TestHandlers_CreateJobPosting_Returns201AndStoresCategory(t *testing.T) {
 	assert.Equal(t, expected, actual)
 }
 
-func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenACategoryIsNotALeaf(t *testing.T) {
+func TestModule_CreateJobPosting_Returns422AndStoresNothingWhenACategoryIsNotALeaf(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -411,7 +411,7 @@ func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenACategoryIsNotA
 	assert.Zero(t, jobsCount(t, ts.pool))
 }
 
-func TestHandlers_CreateJobPosting_StoresNothingWhenACategoryFails(t *testing.T) {
+func TestModule_CreateJobPosting_StoresNothingWhenACategoryFails(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -438,7 +438,7 @@ func TestHandlers_CreateJobPosting_StoresNothingWhenACategoryFails(t *testing.T)
 	assert.Zero(t, count)
 }
 
-func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenASkillIsUnknown(t *testing.T) {
+func TestModule_CreateJobPosting_Returns422AndStoresNothingWhenASkillIsUnknown(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -457,7 +457,7 @@ func TestHandlers_CreateJobPosting_Returns422AndStoresNothingWhenASkillIsUnknown
 	assert.Zero(t, jobsCount(t, ts.pool))
 }
 
-func TestHandlers_GetJobPosting_ReturnsWhatCreateStored(t *testing.T) {
+func TestModule_GetJobPosting_ReturnsWhatCreateStored(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
@@ -517,7 +517,7 @@ func TestHandlers_GetJobPosting_ReturnsWhatCreateStored(t *testing.T) {
 	assert.JSONEq(t, expected, recorder.Body.String())
 }
 
-func TestHandlers_GetJobPosting_Returns404ForUnknownID(t *testing.T) {
+func TestModule_GetJobPosting_Returns404ForUnknownID(t *testing.T) {
 	t.Parallel()
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 

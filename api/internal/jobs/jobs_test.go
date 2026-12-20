@@ -16,14 +16,14 @@ import (
 	"pracujta/internal/platform/uuid"
 )
 
-func TestHandlers_CreateJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
+func TestModule_CreateJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
 	t.Parallel()
 
 	// Given
 	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
-	target := jobs.NewHandlers(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator())
+	target := jobs.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator())
 	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs",
 		strings.NewReader(`{"title":"Go developer"}`))
 	recorder := httptest.NewRecorder()
@@ -35,14 +35,14 @@ func TestHandlers_CreateJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
 	assert.Equal(t, 503, recorder.Code)
 }
 
-func TestHandlers_GetJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
+func TestModule_GetJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
 	t.Parallel()
 
 	// Given
 	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
-	target := jobs.NewHandlers(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator())
+	target := jobs.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator())
 	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/jobs/abcdefghjk", nil)
 	request.SetPathValue("id", "abcdefghjk")
 	recorder := httptest.NewRecorder()
@@ -54,14 +54,14 @@ func TestHandlers_GetJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
 	assert.Equal(t, 503, recorder.Code)
 }
 
-func TestHandlers_CreateJobPosting_Returns422ForBadPay(t *testing.T) {
+func TestModule_CreateJobPosting_Returns422ForBadPay(t *testing.T) {
 	t.Parallel()
 
 	// Given
 	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
-	target := jobs.NewHandlers(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator())
+	target := jobs.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator())
 	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs", strings.NewReader(
 		`{"title":"Go developer","contractOptions":[{"type":"b2b",`+
 			`"pay":{"min":"0","max":"100","currency":"PLN","period":"month","basis":"net"}}]}`))
@@ -75,14 +75,14 @@ func TestHandlers_CreateJobPosting_Returns422ForBadPay(t *testing.T) {
 	assert.JSONEq(t, `{"errors":[{"field":"contractOptions[0].pay.min","code":"out_of_range"}]}`, recorder.Body.String())
 }
 
-func TestHandlers_CreateJobPosting_Returns422ForInvalidUTF8(t *testing.T) {
+func TestModule_CreateJobPosting_Returns422ForInvalidUTF8(t *testing.T) {
 	t.Parallel()
 
 	// Given
 	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
-	target := jobs.NewHandlers(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator())
+	target := jobs.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator())
 	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs",
 		strings.NewReader("{\"title\":\"a\xffb\"}"))
 	recorder := httptest.NewRecorder()

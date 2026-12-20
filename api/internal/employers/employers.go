@@ -10,16 +10,20 @@ import (
 	"pracujta/internal/platform/pg"
 )
 
-// Handlers are the module's endpoints. cmd/server registers each one under
-// its method and path.
-type Handlers struct {
+// Module holds the endpoints, which cmd/server registers under their paths,
+// and the Bridge for other modules.
+type Module struct {
 	RegisterEmployer http.HandlerFunc
+	Bridge           *Bridge
 }
 
-func NewHandlers(db *pg.DB, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDGenerator) Handlers {
+func NewModule(db *pg.DB, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDGenerator) Module {
 	employerRepo := postgres.NewEmployerRepo(db)
 	registerEmployer := usecase.NewRegisterEmployer(employerRepo, uuidGen, publicIDGen)
 	handler := rest.NewHandler(registerEmployer)
 
-	return Handlers{RegisterEmployer: handler.RegisterEmployer}
+	return Module{
+		RegisterEmployer: handler.RegisterEmployer,
+		Bridge:           newBridge(employerRepo),
+	}
 }

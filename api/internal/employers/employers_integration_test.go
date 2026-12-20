@@ -28,7 +28,7 @@ func TestMain(m *testing.M) {
 type employersTest struct {
 	pool *pgxpool.Pool
 
-	target employers.Handlers
+	target employers.Module
 }
 
 func newEmployersTestSetup(t *testing.T) employersTest {
@@ -39,11 +39,11 @@ func newEmployersTestSetup(t *testing.T) employersTest {
 	return employersTest{
 		pool: pool,
 
-		target: employers.NewHandlers(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator()),
+		target: employers.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator()),
 	}
 }
 
-func TestHandlers_RegisterEmployer_Returns201AndStoresEmployer(t *testing.T) {
+func TestModule_RegisterEmployer_Returns201AndStoresEmployer(t *testing.T) {
 	t.Parallel()
 	ts := newEmployersTestSetup(t)
 

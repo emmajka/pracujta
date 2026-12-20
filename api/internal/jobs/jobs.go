@@ -10,14 +10,14 @@ import (
 	"pracujta/internal/platform/pg"
 )
 
-// Handlers are the module's endpoints. cmd/server registers each one under
+// Module holds the module's endpoints. cmd/server registers each one under
 // its method and path.
-type Handlers struct {
+type Module struct {
 	CreateJobPosting http.HandlerFunc
 	GetJobPosting    http.HandlerFunc
 }
 
-func NewHandlers(db *pg.DB, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDGenerator) Handlers {
+func NewModule(db *pg.DB, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDGenerator) Module {
 	jobPostingRepo := postgres.NewJobPostingRepo(db)
 	jobPostingLocationRepo := postgres.NewJobPostingLocationRepo(db)
 	jobPostingContractOptionRepo := postgres.NewJobPostingContractOptionRepo(db)
@@ -49,7 +49,7 @@ func NewHandlers(db *pg.DB, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDG
 	)
 	handler := rest.NewHandler(createJobPosting, getJobPosting)
 
-	return Handlers{
+	return Module{
 		CreateJobPosting: handler.CreateJobPosting,
 		GetJobPosting:    handler.GetJobPosting,
 	}
