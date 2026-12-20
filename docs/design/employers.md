@@ -6,11 +6,11 @@
 
 The `employers` module: a company that posts jobs, how it is registered, and
 how a posting refers to it. The model of users, members and roles is in
-`accounts-and-roles.md`. Built so far (backlog entry 76, steps 1 to 3): the
-table, the domain, the `RegisterEmployer` use case and `POST /api/v1/employers`.
-The public face and the posting side (entry 49) are a plan. The rule for
-references between modules is decision 0017. Each item is marked `owner`
-(decided by the owner) or `proposed`.
+`accounts-and-roles.md`. Built so far (backlog entry 76, steps 1 to 4): the
+table, the domain, the `RegisterEmployer` use case, `POST /api/v1/employers`
+and `employers.NewBridge`, the public face. The posting side (entry 49) is a
+plan. The rule for references between modules is decision 0017. Each item is
+marked `owner` (decided by the owner) or `proposed`.
 
 ## First slice (owner, 2026-12-19)
 Built before sign-in (entry 12), so that a posting carries an employer and

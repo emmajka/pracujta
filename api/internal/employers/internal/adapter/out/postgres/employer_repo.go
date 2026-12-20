@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
@@ -53,4 +54,57 @@ func (r *EmployerRepo) Create(ctx context.Context, employer *domain.Employer) er
 	}
 
 	return nil
+}
+
+func (r *EmployerRepo) GetByPublicID(
+	ctx context.Context,
+	publicID domain.EmployerPublicID,
+) (*domain.Employer, error) {
+	const query = `
+		SELECT
+			id::text,
+			public_id,
+			name
+		FROM employers.employers
+		WHERE public_id = $1`
+
+	var employer domain.Employer
+	err := r.db.Executor(ctx).QueryRow(ctx, query, string(publicID)).Scan(
+		&employer.ID,
+		&employer.PublicID,
+		&employer.Name,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, domain.ErrEmployerNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("query row: %w", pg.WrapError(err))
+	}
+
+	return &employer, nil
+}
+
+func (r *EmployerRepo) GetByID(ctx context.Context, id domain.EmployerID) (*domain.Employer, error) {
+	const query = `
+		SELECT
+			id::text,
+			public_id,
+			name
+		FROM employers.employers
+		WHERE id = $1`
+
+	var employer domain.Employer
+	err := r.db.Executor(ctx).QueryRow(ctx, query, string(id)).Scan(
+		&employer.ID,
+		&employer.PublicID,
+		&employer.Name,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, domain.ErrEmployerNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("query row: %w", pg.WrapError(err))
+	}
+
+	return &employer, nil
 }

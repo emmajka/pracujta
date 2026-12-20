@@ -246,3 +246,73 @@ func TestEmployerRepo_Create_StoresNothingWhenContextEnds(t *testing.T) {
 		})
 	}
 }
+
+func TestEmployerRepo_GetByPublicID_ReturnsStoredEmployer(t *testing.T) {
+	t.Parallel()
+	ts := newEmployerRepoTestSetup(t)
+
+	// Given
+	require.NoError(t, ts.target.Create(t.Context(),
+		employerRepoEmployer(employerRepoFirstID, employerRepoFirstPublicID, "Ł & Co")))
+	require.NoError(t, ts.target.Create(t.Context(),
+		employerRepoEmployer(employerRepoSecondID, employerRepoSecondPublicID, "Other")))
+	expected := employerRepoEmployer(employerRepoFirstID, employerRepoFirstPublicID, "Ł & Co")
+
+	// When
+	actual, err := ts.target.GetByPublicID(t.Context(), employerRepoFirstPublicID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestEmployerRepo_GetByPublicID_ReturnsNotFoundForUnknownID(t *testing.T) {
+	t.Parallel()
+	ts := newEmployerRepoTestSetup(t)
+
+	// Given
+	require.NoError(t, ts.target.Create(t.Context(),
+		employerRepoEmployer(employerRepoFirstID, employerRepoFirstPublicID, "Acme")))
+
+	// When
+	actual, err := ts.target.GetByPublicID(t.Context(), employerRepoSecondPublicID)
+
+	// Then
+	require.ErrorIs(t, err, domain.ErrEmployerNotFound)
+	assert.Nil(t, actual)
+}
+
+func TestEmployerRepo_GetByID_ReturnsStoredEmployer(t *testing.T) {
+	t.Parallel()
+	ts := newEmployerRepoTestSetup(t)
+
+	// Given
+	require.NoError(t, ts.target.Create(t.Context(),
+		employerRepoEmployer(employerRepoFirstID, employerRepoFirstPublicID, "Acme")))
+	require.NoError(t, ts.target.Create(t.Context(),
+		employerRepoEmployer(employerRepoSecondID, employerRepoSecondPublicID, "Ł & Co")))
+	expected := employerRepoEmployer(employerRepoSecondID, employerRepoSecondPublicID, "Ł & Co")
+
+	// When
+	actual, err := ts.target.GetByID(t.Context(), employerRepoSecondID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, expected, actual)
+}
+
+func TestEmployerRepo_GetByID_ReturnsNotFoundForUnknownID(t *testing.T) {
+	t.Parallel()
+	ts := newEmployerRepoTestSetup(t)
+
+	// Given
+	require.NoError(t, ts.target.Create(t.Context(),
+		employerRepoEmployer(employerRepoFirstID, employerRepoFirstPublicID, "Acme")))
+
+	// When
+	actual, err := ts.target.GetByID(t.Context(), employerRepoSecondID)
+
+	// Then
+	require.ErrorIs(t, err, domain.ErrEmployerNotFound)
+	assert.Nil(t, actual)
+}

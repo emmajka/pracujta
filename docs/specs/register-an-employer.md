@@ -44,9 +44,9 @@ Step 3
 - [x] `cmd/server` builds one pool and one `pg.NewDB` per module. Compose has
   `migrate-employers`. `README.md` "Add a module" and `api/CLAUDE.md` say so.
 Step 4
-- [ ] `TestReader_GetByPublicID` and `_GetByID` (integration): given a
-  registered employer, then `ID`, `PublicID` and `Name`. Unknown: `ErrNotFound`.
-- [ ] The checks in `api/CLAUDE.md` pass (`make check`, integration tests).
+- [x] `TestBridge_GetByPublicID_ReturnsEmployer` and `_GetByID_ReturnsEmployer`
+  (integration): `ID`, `PublicID`, `Name`. Unknown: `ErrNotFound`.
+- [x] The checks in `api/CLAUDE.md` pass (`make check`, integration tests).
 
 ## Steps
 One commit each.
@@ -54,7 +54,7 @@ One commit each.
    (stdlib only), the rules in `api/CLAUDE.md` and the path in `categories.md`.
 2. Domain, ports, use case, migration, repo, mocks, depguard.
 3. The endpoint (own 422 writer), `NewHandlers`, wiring, compose, pool rule.
-4. `employers.NewReader`: the public face for other modules.
+4. `employers.NewBridge`: the public face for other modules.
 
 ## Notes
 - Follows `jobs`. Public face: `Employer{ID, PublicID, Name}`, `ErrNotFound`.

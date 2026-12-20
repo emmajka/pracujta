@@ -103,3 +103,139 @@ func (_c *EmployerRepo_Create_Call) RunAndReturn(run func(ctx context.Context, e
 	_c.Call.Return(run)
 	return _c
 }
+
+// GetByID provides a mock function for the type EmployerRepo
+func (_mock *EmployerRepo) GetByID(ctx context.Context, id domain.EmployerID) (*domain.Employer, error) {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetByID")
+	}
+
+	var r0 *domain.Employer
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.EmployerID) (*domain.Employer, error)); ok {
+		return returnFunc(ctx, id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.EmployerID) *domain.Employer); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*domain.Employer)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, domain.EmployerID) error); ok {
+		r1 = returnFunc(ctx, id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// EmployerRepo_GetByID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetByID'
+type EmployerRepo_GetByID_Call struct {
+	*mock.Call
+}
+
+// GetByID is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id domain.EmployerID
+func (_e *EmployerRepo_Expecter) GetByID(ctx any, id any) *EmployerRepo_GetByID_Call {
+	return &EmployerRepo_GetByID_Call{Call: _e.mock.On("GetByID", ctx, id)}
+}
+
+func (_c *EmployerRepo_GetByID_Call) Run(run func(ctx context.Context, id domain.EmployerID)) *EmployerRepo_GetByID_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 domain.EmployerID
+		if args[1] != nil {
+			arg1 = args[1].(domain.EmployerID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *EmployerRepo_GetByID_Call) Return(employer *domain.Employer, err error) *EmployerRepo_GetByID_Call {
+	_c.Call.Return(employer, err)
+	return _c
+}
+
+func (_c *EmployerRepo_GetByID_Call) RunAndReturn(run func(ctx context.Context, id domain.EmployerID) (*domain.Employer, error)) *EmployerRepo_GetByID_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetByPublicID provides a mock function for the type EmployerRepo
+func (_mock *EmployerRepo) GetByPublicID(ctx context.Context, publicID domain.EmployerPublicID) (*domain.Employer, error) {
+	ret := _mock.Called(ctx, publicID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetByPublicID")
+	}
+
+	var r0 *domain.Employer
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.EmployerPublicID) (*domain.Employer, error)); ok {
+		return returnFunc(ctx, publicID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.EmployerPublicID) *domain.Employer); ok {
+		r0 = returnFunc(ctx, publicID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*domain.Employer)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, domain.EmployerPublicID) error); ok {
+		r1 = returnFunc(ctx, publicID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// EmployerRepo_GetByPublicID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetByPublicID'
+type EmployerRepo_GetByPublicID_Call struct {
+	*mock.Call
+}
+
+// GetByPublicID is a helper method to define mock.On call
+//   - ctx context.Context
+//   - publicID domain.EmployerPublicID
+func (_e *EmployerRepo_Expecter) GetByPublicID(ctx any, publicID any) *EmployerRepo_GetByPublicID_Call {
+	return &EmployerRepo_GetByPublicID_Call{Call: _e.mock.On("GetByPublicID", ctx, publicID)}
+}
+
+func (_c *EmployerRepo_GetByPublicID_Call) Run(run func(ctx context.Context, publicID domain.EmployerPublicID)) *EmployerRepo_GetByPublicID_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 domain.EmployerPublicID
+		if args[1] != nil {
+			arg1 = args[1].(domain.EmployerPublicID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *EmployerRepo_GetByPublicID_Call) Return(employer *domain.Employer, err error) *EmployerRepo_GetByPublicID_Call {
+	_c.Call.Return(employer, err)
+	return _c
+}
+
+func (_c *EmployerRepo_GetByPublicID_Call) RunAndReturn(run func(ctx context.Context, publicID domain.EmployerPublicID) (*domain.Employer, error)) *EmployerRepo_GetByPublicID_Call {
+	_c.Call.Return(run)
+	return _c
+}
