@@ -1,7 +1,7 @@
 # Revenue options
 
 - Scope: global
-- Last checked: 2026-12-10
+- Last checked: 2026-12-20
 
 How job boards earn, which Polish and EU rules limit each option, and what
 that means for us. Confidence labels are explained in `README.md`. Nothing
@@ -87,8 +87,68 @@ Secondary unless marked, from search summaries.
 - Other EU markets: each needs local registers, payment methods and VAT
   rules. Not researched.
 
+## Subscriptions and allowances
+Read on 2026-12-20. It extends the first note in
+`../ideas/subscriptions-and-postpaid-billing.md`.
+- Aplikuj.pl (verified, its own price list valid from 2026-01-01):
+  single ads with quantity discounts of 10% for 3 ads, 15% for 5 and 20% for
+  10, and a quote above that. It also sells "Abonament", a yearly budget for
+  publishing and promotion, and "NoLimit", unlimited ads with an employer
+  profile and a social media package, billed quarterly or yearly. No
+  subscription price is shown. Each ad and subscription is valid for 12
+  months from purchase. The page names a free built-in ATS, not tied to a
+  tier. https://www.aplikuj.pl/dla-pracodawcow (the old `/cennik` redirects
+  there).
+- Infopraca.pl (verified): single ads only, 310 zl net for 21 days and 410 zl
+  net for 60 days, and packages on request. The page shows two figures per
+  ad, and we read the lower one as current (unverified).
+  https://www.infopraca.pl/en/company
+- JOIN, an ATS vendor (verified, prices without VAT): Standard EUR 17 per
+  active job a month billed annually (EUR 20 monthly, from the page's meta
+  description only), Advanced EUR 34 billed annually, and Enterprise by quote
+  from 15 roles. Standard and Advanced allow up to 15 active jobs. The unit
+  is a slot for one active job, not a count of postings: archiving a job
+  frees its slot, and slots are billed whether used or not. Adding slots is
+  charged pro rata at once, removing them waits for the end of the period.
+  Cancelling needs notice of 5 days (monthly) or 30 days (yearly). The
+  pipeline, messaging and scorecards come in every tier, and Advanced adds
+  the API, export and integrations. Its "2 months free" for annual billing
+  does not match its own prices, which differ by 15%.
+  https://join.com/en/pricing and
+  https://help.join.com/account-settings-and-billing/subscription-plans
+- Jobboardly (vendor of job board software): subscriptions suit agencies,
+  large employers and monthly posters, and a buyer should check what happens
+  to unused posts. Its own plans reset credits each period, with no carry
+  over. It lists a 15-pack of ads at about USD 305 an ad and packs of 3 to
+  15 at 10% to 30% off.
+  https://www.jobboardly.com/blog/5-job-board-pricing-models-compared
+- Cavuno (vendor of job board software, no method given for its ranges):
+  subscriptions suit repeat hirers and poorly suit employers that hire once
+  or twice a year, and annual plans are 15% to 20% below monthly. Its
+  lifetime value of about USD 6,000 assumes a 5% monthly churn that it does
+  not source. https://cavuno.com/blog/job-board-pricing-models
+
+Our arithmetic, from the owner's example (2026-12-20), not a source figure:
+10 postings of 30 days for USD 1,000 is 300 posting-days at USD 3.33 each. A
+subscription of USD 800 for 15 postings of 7, 14, 21 and 28 days, spread
+evenly, averages 17.5 days: 262.5 posting-days at USD 3.05, about 9% less.
+If every posting runs 28 days it is 420 posting-days at USD 1.90, 43% less.
+The duration mix decides what the employer gets.
+
 ## What this means for our design
 Analysis, not a decision.
+- A subscription fits the credit ledger as a monthly grant of credits with an
+  expiry (`../epics/job-posting-lifecycle.md`). Submit, review and publish
+  stay the same. Proposed: build it after the first paying employers (backlog
+  entry 37).
+- Proposed: count an allowance in posting-days, or cap the duration of each
+  allowance posting, so that a bare count does not invite every posting to
+  take the longest duration. JOIN's slots of concurrent active jobs are
+  another unit.
+- A subscriber discount means the price lookup takes an optional plan
+  modifier. The order stores the price paid, so history stays right.
+- No source ties chat to a plan. JOIN includes an ATS in every tier and
+  Aplikuj offers one free. We have no source on what employers pay extra for.
 - Postings first. Ads, click billing and sponsors need traffic, and reports
   need data, which we do not have.
 - The catalog is duration times quantity. Competitors also sell tiers with
@@ -112,3 +172,11 @@ Analysis, not a decision.
 - Cookie and ePrivacy rules for ads, VAT on cross-border employers, affiliate
   and event income.
 - The Polish transposition date and final text of the pay directive.
+- The justjoin.it employer prices: its pricing page redirected to
+  rocketjobs.com, which was not followed. Current Pracuj.pl prices: only an
+  undated third-party blog turned up (unverified).
+- Aplikuj's price per ad and per subscription, and JOIN's monthly price of
+  the Advanced tier.
+- Churn and renewal rates of subscriptions in our market.
+- Whether Polish payment providers support recurring charges, and how a
+  recurring invoice and KSeF work (backlog entry 21).

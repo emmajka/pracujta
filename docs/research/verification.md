@@ -1,7 +1,7 @@
 # Employer verification
 
 - Scope: global
-- Last checked: 2026-12-09
+- Last checked: 2026-12-20
 
 How to check that an employer is a real company, and which Polish registers
 can help. Confidence labels are explained in `README.md`.
@@ -73,7 +73,63 @@ hiring organization must be the real client (see `seo.md`).
 - Until proven otherwise, KRS is a manual lookup.
   https://www.gov.pl/web/sprawiedliwosc/elektroniczny-dostep-do-krajowego-rejestru-sadowego
 
+## Per-employer state at other boards
+Read on 2026-12-20. What a board keeps about each employer, and how a
+store of such properties can go wrong.
+- Indeed (verified, its help pages): a new employer can create jobs, but
+  they do not go live until the account is verified. Accepted documents
+  include a utility bill, a government certificate, a tax permit or licence,
+  an insurance document and a lease. Where a public business register
+  exists, a public document alone is not enough. A disabled account has an
+  appeal page. A user added by the administrator of a verified company needs
+  no separate check.
+  https://au.indeed.com/help/employers/articles/verification-center-document-verification-requests
+- Indeed, free posts (verified): a new post waits for a Trust and Safety
+  review before it shows in search, and a free post is visible for up to 120
+  days, then needs sponsoring. The free-post limit page was not read. A
+  regional guide says three free jobs a month (secondary, unverified).
+  https://ae.indeed.com/help/employers/articles/205846516?co=AE&hl=en
+- LinkedIn (verified): one free post active at a time per member, and a
+  limited number in 30 days, with no number given. A free post is active for
+  up to 14 days, then paused, and closes after 30 days unless promoted. It
+  carries an application limit, typically 10 to 30. It must be tied to a
+  company page. https://www.linkedin.com/help/linkedin/answer/a522384
+- JBoard and WP Job Portal, job board software (verified, their own docs):
+  moderation is a global setting. JBoard has four modes, one of them "each
+  employer's first job needs approval, later ones do not". WP Job Portal has
+  one toggle for jobs and one for companies, with the statuses approved and
+  rejected. Neither page names a stored per-employer flag, a precedence rule
+  or a change log. https://help.jboard.io/en/article/how-to-moderate-new-job-postings-6owxo/
+  and https://docs.wpjobportal.com/admin/companies/approving-companies/
+- Handshake (secondary, from search summaries, both help pages returned 403):
+  auto-approval is offered for an employer after several manual approvals,
+  and global criteria do not replace a permission set for one employer.
+
+How a key-value store of settings goes wrong:
+- EDB (vendor of PostgreSQL products, 2020, about JSON but the same point):
+  no `CHECK`, enum or domain on values inside a blob, and an attribute table
+  needs a self-join per attribute.
+  https://www.enterprisedb.com/index.php/blog/postgresql-anti-patterns-unnecessary-jsonhstore-dynamic-columns
+- 10up (WordPress agency, 2017): the `wp_options` table grew to 38,654 rows
+  and its main query took 52.66 ms, against 1.4 ms at 528 rows. Stale
+  options from removed plugins were a cause. It advises under 500 rows.
+  Our reading, not verified: that table is loaded whole on every request,
+  and ours would be read by primary key for one employer.
+  https://10up.com/blog/2017/wp-options-table/
+- Checkly (company blog, 2019, updated 2024): limits are columns on the
+  account row and usage is counted live. It describes no override on top of
+  a plan default. https://www.checklyhq.com/blog/how-we-manage-plans-features-in-our-saas-app/
+- PostgreSQL documentation, JSON types (verified): the structure of a JSON
+  value is typically not enforced. Our reading: the same gap exists for a
+  `text` value, so the application must hold the types.
+  https://www.postgresql.org/docs/current/datatype-json.html
+
 ## What this means
+Proposals only. The idea is in `../ideas/employer-properties.md`.
+- Every source keeps a global default and, at most, an exception per
+  employer. A per-employer value that overrides a default fits that.
+- Verification has two outputs, a state (what was checked, by whom, when)
+  and a level (what the employer may do). Only the level is a property.
 - An automatic NIP check is feasible with GUS REGON, probably also with the
   VAT list. KRS lookups stay manual.
 - A commercial entity needs a REGON number to request the GUS key. The owner
@@ -87,3 +143,8 @@ hiring organization must be the real client (see `seo.md`).
 - CEIDG and GUS limits and reuse terms, and the time to approval.
 - What evidence we may keep about an employer, for how long, on what GDPR
   basis. Foreign companies without a NIP. Rejections and appeals.
+- Cybertec's article on attribute tables (HTTP 403), and Handshake's own
+  help pages.
+- Any Polish board's per-employer limits, levels or approval rules.
+- Indeed's free-post limit page, and whether any board logs a change of an
+  employer's level.

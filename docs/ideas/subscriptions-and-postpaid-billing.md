@@ -25,3 +25,11 @@ Open questions:
 - Cancellation, and what happens to unused allowance.
 - Whether it is worth building before the first paying employers show what
   they ask for.
+- The unit of an allowance (owner, 2026-12-20, with our arithmetic in
+  `research/revenue.md`): a count of postings lets every posting take the
+  longest duration. Posting-days, a cap on each posting's duration, or
+  concurrent active slots (as JOIN sells) avoid that. Proposed: posting-days.
+- A subscriber discount on the price of postings, and extra features such as
+  chat or an ATS in a premium plan: the price lookup takes a plan modifier.
+  No source says what employers pay extra for. The trust level and per-plan
+  limits are in `employer-properties.md`.

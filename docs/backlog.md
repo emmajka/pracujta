@@ -909,6 +909,46 @@ the owner has decided what to build.
 Related: 49, 77 and 79; decision 0017.
 Source: employers discussion 2026-12-19 (owner).
 
+### 81. Decide how to store employer properties (`decide`)
+Per-employer values that override a default: the trust level, caps on drafts
+and published postings, a limit on a first purchase, auto-approval, bulk
+posting. Four options are in `ideas/employer-properties.md`: typed columns,
+a typed one-to-one table, key-value rows, or a tier table. Proposed: typed
+columns first, and key-value when about five override properties exist or a
+generic admin and audit screen is wanted. To decide: the store, which
+property comes first, whether a change log comes with it, and whether the
+trust level is a property or part of verification's state.
+Done when: `design/employers.md` states the store and its rules, and the
+first consumer's entry names it.
+Design: `design/employers.md`
+Related: 12, 35, 37, 82 and 83; decision 0017.
+Source: employers discussion 2026-12-20 (owner).
+
+### 82. Approve a posting automatically for a trusted employer (`decide`)
+Until trust levels exist, submit always leads to `pending_review` (entry 71).
+Later the submit use case asks the employers module for the trust level
+through a port, and a `trusted` employer's posting goes to `approved`, with a
+log row "auto-approved" and the level. Checkout stays a separate step. To
+decide: how an employer becomes `verified` and `trusted` (epic questions 15
+and 19), which checks allow it, and where the level is kept (entry 81).
+Done when: a design section and a spec exist.
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Related: 35, 71, 73 and 81.
+Source: submit discussion 2026-12-20 (owner).
+
+### 83. Subscription allowance and premium plans (`decide`, postponed)
+Revisit after the first paying employers (entry 37). A subscription would be
+a monthly grant of credits, so submit and publish stay the same. To decide:
+the unit of the allowance (proposed: posting-days, since a bare count invites
+the longest duration), how a plan changes the price lookup, what happens to
+an unused allowance, recurring invoices and KSeF (entry 21), and whether chat
+or an ATS belongs to a plan (no source yet).
+Done when: a design section says how a plan changes a price, and entry 36
+agrees with it.
+Related: 21, 36, 37 and 81.
+Source: subscription discussion 2026-12-20 (owner). Research:
+`research/revenue.md`, `ideas/subscriptions-and-postpaid-billing.md`.
+
 ## Done
 
 ### 1. Request fields are accepted but dropped (`decide`)
