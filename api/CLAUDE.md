@@ -27,7 +27,7 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   module) or call an inbound port (HTTP). An adapter never imports `app`.
 - Dependencies point inward: `domain` imports only the standard library,
   `shared` and its own subpackages, ports import `domain`, `usecase` imports
-  ports, `domain` and `shared`, adapters import ports, `domain`, `shared` and
+  ports and `domain`, adapters import ports, `domain`, `shared` and
   `platform`.
 - `domain` has subpackages for groups that stand on their own.
   `domain/pay` holds the amounts, currencies and periods of a contract
