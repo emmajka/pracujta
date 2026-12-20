@@ -45,6 +45,8 @@ func (b *Bridge) GetByPublicID(ctx context.Context, publicID string) (Employer, 
 	return newEmployer(employer), nil
 }
 
+// GetByID takes the internal UUID. Anything else is a database error, not
+// ErrNotFound.
 func (b *Bridge) GetByID(ctx context.Context, id string) (Employer, error) {
 	employer, err := b.getEmployerByIDUseCase.Get(ctx, domain.EmployerID(id))
 	if err != nil {
