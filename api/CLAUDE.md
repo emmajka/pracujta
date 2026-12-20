@@ -180,8 +180,9 @@ Before writing or changing a handler, a route or middleware, read
 - Receivers stay short, as Go convention says (`h`, `u`).
 - Inbound port interfaces end with `UseCase`, such as
   `CreateJobPostingUseCase`, in a file ending `_usecase.go`, and their
-  implementations drop the suffix. Storage ports end with `Repo`. Other
-  outbound ports are named for what they do.
+  implementations drop the suffix. Storage ports end with `Repo`. A port to
+  another module ends with `Client`, such as `EmployerClient`. Other outbound
+  ports are named for what they do.
 - A repo method starts with `Get`, `Create`, `Update` or `Delete`, after what
   it does for the caller: a soft delete is `Delete`. Reading one row or many
   is `Get`, never `Find` or `List`.

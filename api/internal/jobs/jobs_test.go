@@ -10,7 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"pracujta/internal/employers"
 	"pracujta/internal/jobs"
+	"pracujta/internal/platform/errs"
 	"pracujta/internal/platform/pg"
 	"pracujta/internal/platform/publicid"
 	"pracujta/internal/platform/uuid"
@@ -93,4 +95,21 @@ func TestModule_CreateJobPosting_Returns422ForInvalidUTF8(t *testing.T) {
 	// Then
 	assert.Equal(t, 422, recorder.Code)
 	assert.JSONEq(t, `{"errors":[{"field":"title","code":"invalid_characters"}]}`, recorder.Body.String())
+}
+
+func TestNewEmployerClient_ReadsThroughTheBridge(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
+	require.NoError(t, err)
+	t.Cleanup(pool.Close)
+	bridge := employers.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator()).Bridge
+	target := jobs.NewEmployerClient(bridge)
+
+	// When
+	_, actual := target.GetByPublicID(t.Context(), "aaaaaaaaaa")
+
+	// Then
+	require.ErrorIs(t, actual, errs.ErrUnavailable)
 }

@@ -19,18 +19,16 @@ Step 1
 - [ ] `TestNewDraft_RejectsEmployerID` (table): given a missing or blank value,
   when built, then `required`. 65 runes: `too_long`. A line break or control
   character: `invalid_characters`. No employer found: `unknown_value`.
-- [ ] `TestCreateJobPosting_StoresEmployerUUID`: given a reader that finds the
-  employer, when created, then the posting holds its UUID and the reader got
+- [ ] `TestCreateJobPosting_StoresEmployerUUID`: given a client that finds the
+  employer, when created, then the posting holds its UUID and the client got
   the trimmed public ID.
 - [ ] `TestCreateJobPosting_UnknownEmployer`: given `ErrEmployerNotFound`, when
-  created, then 422 `unknown_value`, nothing saved. Other reader errors return.
+  created, then 422 `unknown_value`, nothing saved. Other client errors return.
 - [ ] `TestCreateJobPosting_SkipsLookupForInvalidEmployerID`: given a control
-  character in `employerId`, when created, then 422 and no reader call.
+  character in `employerId`, when created, then 422 and no client call.
 - [ ] `TestCreateJobPosting_LooksUpEmployerOutsideTransaction`: given a fake
-  transaction provider that fails a reader call made inside a transaction,
+  transaction provider that fails a client call made inside a transaction,
   when created, then it passes.
-- [ ] `TestEmployerReader_*` (adapter, unit): given found, `ErrNotFound` or
-  another error from `employers`, then the employer, the port's error, a wrap.
 - [ ] `TestJobPostingRepo_Create_StoresEmployerID` (integration): given a
   draft, when saved, then the row has `employer_id` and no `company_name`.
 - [ ] `TestCreateJobPosting_Returns422ForEmployerID` and
@@ -39,8 +37,8 @@ Step 1
   both migration dirs): given an employer, a draft gives 201, unknown gives 422.
 Step 2
 - [ ] `TestGetJobPosting_ReturnsEmployer`: given a stored posting, when read,
-  then the reader gets its UUID after the transaction ended, and the posting
-  holds `{PublicID, Name}`. A reader `ErrNotFound` gives an error (500).
+  then the client gets its UUID after the transaction ended, and the posting
+  holds `{PublicID, Name}`. A client `ErrNotFound` gives an error (500).
 - [ ] `TestGetJobPosting_Returns200WithEmployer` (rest): `employer {id, name}`
   with the public ID, no UUID and no `companyName` key.
 - [ ] `TestJobs_ReadWithEmployerOverHTTP` (integration): given a created
@@ -51,10 +49,12 @@ Step 2
 
 ## Steps
 One commit each.
-1. Create: `employerId` replaces `companyName` (domain, use case, port,
-   adapter, request, migration edited in place per 0015, `pgtest`, wiring).
+1. Create: `employerId` replaces `companyName` (domain, use case, request,
+   migration edited in place per 0015, `pgtest`, `NewModule` takes the client).
 2. Read: `employer {id, name}`, then the closing of the spec.
 
 ## Notes
+- Built before this spec: the `EmployerClient` port, its `inprocess` adapter
+  and its tests, and `jobs.NewEmployerClient`.
 - A domain function checks `employerId` (like `skill.Codes`), before the lookup
   and in `NewDraft`. Tests naming `companyName` change (`jobs` and repo tests).

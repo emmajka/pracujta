@@ -8,9 +8,10 @@ The `employers` module: a company that posts jobs, how it is registered, and
 how a posting refers to it. The model of users, members and roles is in
 `accounts-and-roles.md`. Built so far (backlog entry 76, steps 1 to 4): the
 table, the domain, the `RegisterEmployer` use case, `POST /api/v1/employers`
-and `employers.Bridge`, the public face. The posting side (entry 49) is a
-plan. The rule for references between modules is decision 0017. Each item is
-marked `owner` (decided by the owner) or `proposed`.
+and `employers.Bridge`, the public face. In `jobs`, the `EmployerClient` port
+and its in-process adapter are built. The rest of the posting side (entry 49)
+is a plan. The rule for references between modules is decision 0017. Each item
+is marked `owner` (decided by the owner) or `proposed`.
 
 ## First slice (owner, 2026-12-19)
 Built before sign-in (entry 12), so that a posting carries an employer and
@@ -72,9 +73,10 @@ the source of truth for the exact SQL.
   `company_name` column is dropped. (owner)
 - `jobs` looks the name up and does not copy it, so a rename shows on every
   posting. A frozen copy at publish can be added in entry 74. (owner)
-- `jobs` defines an outbound port `EmployerReader` with `GetByPublicID` and
-  `GetByID`. An adapter in `jobs` calls a small public face of `employers`,
-  which `cmd/server` passes in (`api/CLAUDE.md`). The UUID crosses the border
+- `jobs` defines an outbound port `EmployerClient` with `GetByPublicID` and
+  `GetByID`, and its own `Employer` and `ErrEmployerNotFound`. The adapter
+  `adapter/out/inprocess` calls `employers.Bridge`, and `cmd/server` builds it
+  with `jobs.NewEmployerClient` (`api/CLAUDE.md`). The UUID crosses the border
   only inside the backend.
 - The read returns `employer: {id, name}` with the public ID. The create
   response does not change. (owner)

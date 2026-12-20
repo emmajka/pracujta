@@ -3,12 +3,18 @@ package jobs
 import (
 	"net/http"
 
+	"pracujta/internal/employers"
 	"pracujta/internal/jobs/internal/adapter/in/rest"
+	"pracujta/internal/jobs/internal/adapter/out/inprocess"
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
 	"pracujta/internal/jobs/internal/app/usecase"
 	"pracujta/internal/jobs/internal/port/out"
 	"pracujta/internal/platform/pg"
 )
+
+func NewEmployerClient(bridge *employers.Bridge) out.EmployerClient {
+	return inprocess.NewEmployerClient(bridge)
+}
 
 // Module holds the module's endpoints. cmd/server registers each one under
 // its method and path.
