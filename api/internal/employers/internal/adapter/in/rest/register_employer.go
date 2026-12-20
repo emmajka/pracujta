@@ -14,25 +14,27 @@ import (
 )
 
 func (h *Handler) RegisterEmployer(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
 	dec.DisallowUnknownFields()
 
 	var req registerEmployerRequest
 	if err := dec.Decode(&req); err != nil {
-		httpresponse.BodyError(w, err)
+		httpresponse.BodyError(ctx, w, err)
 
 		return
 	}
 	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-		httpresponse.BodyError(w, err)
+		httpresponse.BodyError(ctx, w, err)
 
 		return
 	}
 
-	employer, err := h.registerEmployerUseCase.Register(r.Context(), req.command())
+	employer, err := h.registerEmployerUseCase.Register(ctx, req.command())
 	if err != nil {
 		if invalid, ok := errors.AsType[*validation.Error](err); ok {
-			httpresponse.ValidationError(r.Context(), w, invalid)
+			httpresponse.ValidationError(ctx, w, invalid)
 
 			return
 		}
@@ -40,22 +42,22 @@ func (h *Handler) RegisterEmployer(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if errors.Is(err, errs.ErrUnavailable) {
-			slog.WarnContext(r.Context(), "register employer unavailable", "error", err)
-			http.Error(w, "service unavailable", http.StatusServiceUnavailable)
+			slog.WarnContext(ctx, "register employer unavailable", "error", err)
+			httpresponse.Unavailable(ctx, w)
 
 			return
 		}
 		if errors.Is(err, context.DeadlineExceeded) {
-			slog.WarnContext(r.Context(), "register employer timed out", "error", err)
-			http.Error(w, "request timed out", http.StatusGatewayTimeout)
+			slog.WarnContext(ctx, "register employer timed out", "error", err)
+			httpresponse.Timeout(ctx, w)
 
 			return
 		}
-		slog.ErrorContext(r.Context(), "register employer", "error", err)
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		slog.ErrorContext(ctx, "register employer", "error", err)
+		httpresponse.Internal(ctx, w)
 
 		return
 	}
 
-	httpresponse.JSON(r.Context(), w, http.StatusCreated, newRegisterEmployerResponse(employer))
+	httpresponse.JSON(ctx, w, http.StatusCreated, newRegisterEmployerResponse(employer))
 }

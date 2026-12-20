@@ -65,3 +65,4 @@ easily reversible choices.
 | [0015](0015-edit-migrations-in-place-until-the-first-deploy.md) | Edit migrations in place until the first deploy | accepted | api |
 | [0016](0016-model-fields-of-work-and-categories-as-one-tree.md) | Model fields of work and categories as one tree | accepted | api/jobs |
 | [0017](0017-refer-to-another-modules-rows-by-internal-id-through-a-port.md) | Refer to another module's rows by internal ID, through a port | accepted | api |
+| [0018](0018-answer-every-error-with-a-json-list-of-codes.md) | Answer every error with a JSON list of codes | accepted | api |

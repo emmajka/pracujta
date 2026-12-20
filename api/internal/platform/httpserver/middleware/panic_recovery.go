@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"net/http"
 	"runtime/debug"
+
+	"pracujta/internal/platform/httpresponse"
 )
 
 // PanicRecovery logs a handler panic and answers 500. If the response has
@@ -28,7 +30,7 @@ func PanicRecovery(next http.Handler) http.Handler {
 			if tw.wroteHeader {
 				panic(http.ErrAbortHandler)
 			}
-			http.Error(tw, "internal error", http.StatusInternalServerError)
+			httpresponse.Internal(r.Context(), tw)
 		}()
 
 		next.ServeHTTP(tw, r)

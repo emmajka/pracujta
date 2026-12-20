@@ -13,10 +13,12 @@ import (
 
 // GetJobPosting reads the path parameter id, the public ID of the posting.
 func (h *Handler) GetJobPosting(w http.ResponseWriter, r *http.Request) {
-	posting, err := h.getJobPostingUseCase.Get(r.Context(), domain.JobPostingPublicID(r.PathValue("id")))
+	ctx := r.Context()
+
+	posting, err := h.getJobPostingUseCase.Get(ctx, domain.JobPostingPublicID(r.PathValue("id")))
 	if err != nil {
 		if errors.Is(err, domain.ErrJobPostingNotFound) {
-			http.Error(w, "job posting not found", http.StatusNotFound)
+			httpresponse.NotFound(ctx, w)
 
 			return
 		}
@@ -24,22 +26,22 @@ func (h *Handler) GetJobPosting(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if errors.Is(err, errs.ErrUnavailable) {
-			slog.WarnContext(r.Context(), "get job posting unavailable", "error", err)
-			http.Error(w, "service unavailable", http.StatusServiceUnavailable)
+			slog.WarnContext(ctx, "get job posting unavailable", "error", err)
+			httpresponse.Unavailable(ctx, w)
 
 			return
 		}
 		if errors.Is(err, context.DeadlineExceeded) {
-			slog.WarnContext(r.Context(), "get job posting timed out", "error", err)
-			http.Error(w, "request timed out", http.StatusGatewayTimeout)
+			slog.WarnContext(ctx, "get job posting timed out", "error", err)
+			httpresponse.Timeout(ctx, w)
 
 			return
 		}
-		slog.ErrorContext(r.Context(), "get job posting", "error", err)
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		slog.ErrorContext(ctx, "get job posting", "error", err)
+		httpresponse.Internal(ctx, w)
 
 		return
 	}
 
-	httpresponse.JSON(r.Context(), w, http.StatusOK, newGetJobPostingResponse(posting))
+	httpresponse.JSON(ctx, w, http.StatusOK, newGetJobPostingResponse(posting))
 }

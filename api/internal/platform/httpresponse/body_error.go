@@ -1,15 +1,16 @@
 package httpresponse
 
 import (
+	"context"
 	"errors"
 	"net/http"
 )
 
-func BodyError(w http.ResponseWriter, err error) {
+func BodyError(ctx context.Context, w http.ResponseWriter, err error) {
 	if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
-		http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+		writeError(ctx, w, http.StatusRequestEntityTooLarge, "body_too_large")
 
 		return
 	}
-	http.Error(w, "invalid request body", http.StatusBadRequest)
+	writeError(ctx, w, http.StatusBadRequest, "invalid_body")
 }

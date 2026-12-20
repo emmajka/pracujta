@@ -153,8 +153,9 @@ file and this guide disagree, the guide wins and the file is fixed.
   command, each rejected request, each use case error and the status it maps
   to, and that no error text reaches the response.
 - Compare statuses with literal numbers and JSON bodies with `assert.JSONEq`
-  and literal strings. Check `Content-Type` only on JSON responses. Do not
-  assert the text of `http.Error` or any log output.
+  and literal strings. Check `Content-Type` on JSON responses, error
+  responses included, and assert an error by its `code`. Do not assert log
+  output.
 - A request body that is a boundary, such as a size limit, is built in the
   test from the limit's literal value, never from the constant in the code.
 - A source file with only unexported helpers has no test file. Test it

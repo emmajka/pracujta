@@ -312,3 +312,57 @@ func TestHandler_GetJobPosting_WritesNothingWhenCanceled(t *testing.T) {
 		})
 	}
 }
+
+func TestHandler_GetJobPosting_WritesErrorsAsJSONCodes(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name           string
+		err            error
+		expectedStatus int
+		expectedBody   string
+	}{
+		{
+			name:           "not found",
+			err:            domain.ErrJobPostingNotFound,
+			expectedStatus: 404,
+			expectedBody:   `{"errors":[{"code":"not_found"}]}`,
+		},
+		{
+			name:           "unavailable",
+			err:            errs.ErrUnavailable,
+			expectedStatus: 503,
+			expectedBody:   `{"errors":[{"code":"unavailable"}]}`,
+		},
+		{
+			name:           "deadline exceeded",
+			err:            context.DeadlineExceeded,
+			expectedStatus: 504,
+			expectedBody:   `{"errors":[{"code":"timeout"}]}`,
+		},
+		{
+			name:           "other error",
+			err:            errors.New("boom"),
+			expectedStatus: 500,
+			expectedBody:   `{"errors":[{"code":"internal_error"}]}`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newHandlerTestSetup(t)
+
+			// Given
+			rec := httptest.NewRecorder()
+			ts.getJobPostingUseCaseMock.EXPECT().Get(mock.Anything, mock.Anything).Return(nil, tt.err).Once()
+
+			// When
+			ts.target.GetJobPosting(rec, handlerGetRequest(t))
+
+			// Then
+			assert.Equal(t, tt.expectedStatus, rec.Code)
+			assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
+			assert.JSONEq(t, tt.expectedBody, rec.Body.String())
+		})
+	}
+}

@@ -39,6 +39,18 @@ in `api/CLAUDE.md` and the decision is 0004.
 - A deadline returns 504, and the outcome is unknown.
 - Any other error returns 500.
 
+## Error responses (per 0018)
+- Every error response that our code writes is JSON:
+  `{"errors":[{"field":"name","code":"..."}]}`. `field` is left out when the
+  error is not about one field. A response carries codes, never message text.
+  Errors that the Go server itself writes, such as a malformed request line,
+  stay plain text.
+- 422 carries the codes of `shared/validation`. The others are 400
+  `invalid_body`, 404 `not_found`, 405 `method_not_allowed`, 413
+  `body_too_large`, 500 `internal_error`, 503 `unavailable` and 504 `timeout`.
+- Write every error with `platform/httpresponse`, never `http.Error`. The
+  router's 404 and 405 and the panic recovery middleware do the same.
+
 ## API contract
 No OpenAPI tooling yet. Huma on chi is planned once contract tests or the
 frontend need an API contract.

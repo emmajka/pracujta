@@ -664,3 +664,70 @@ func TestHandler_CreateJobPosting_DoesNotLeakErrorDetails(t *testing.T) {
 		})
 	}
 }
+
+func TestHandler_CreateJobPosting_WritesErrorsAsJSONCodes(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name           string
+		body           string
+		useCaseErr     error
+		expectedStatus int
+		expectedBody   string
+	}{
+		{
+			name:           "malformed JSON",
+			body:           `{"title":`,
+			expectedStatus: 400,
+			expectedBody:   `{"errors":[{"code":"invalid_body"}]}`,
+		},
+		{
+			name:           "body over the limit",
+			body:           `{"title":"` + strings.Repeat("a", 1048577-len(`{"title":""}`)) + `"}`,
+			expectedStatus: 413,
+			expectedBody:   `{"errors":[{"code":"body_too_large"}]}`,
+		},
+		{
+			name:           "unavailable",
+			body:           handlerValidBody,
+			useCaseErr:     errs.ErrUnavailable,
+			expectedStatus: 503,
+			expectedBody:   `{"errors":[{"code":"unavailable"}]}`,
+		},
+		{
+			name:           "deadline exceeded",
+			body:           handlerValidBody,
+			useCaseErr:     context.DeadlineExceeded,
+			expectedStatus: 504,
+			expectedBody:   `{"errors":[{"code":"timeout"}]}`,
+		},
+		{
+			name:           "other error",
+			body:           handlerValidBody,
+			useCaseErr:     errors.New("boom"),
+			expectedStatus: 500,
+			expectedBody:   `{"errors":[{"code":"internal_error"}]}`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newHandlerTestSetup(t)
+
+			// Given
+			rec := httptest.NewRecorder()
+			req := handlerCreateRequest(t, tt.body)
+			if tt.useCaseErr != nil {
+				ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil, tt.useCaseErr).Once()
+			}
+
+			// When
+			ts.target.CreateJobPosting(rec, req)
+
+			// Then
+			assert.Equal(t, tt.expectedStatus, rec.Code)
+			assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
+			assert.JSONEq(t, tt.expectedBody, rec.Body.String())
+		})
+	}
+}

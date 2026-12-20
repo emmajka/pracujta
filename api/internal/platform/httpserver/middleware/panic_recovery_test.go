@@ -63,6 +63,23 @@ func TestPanicRecovery_AnswersInternalErrorWhenTheHandlerPanicsBeforeWriting(t *
 	}
 }
 
+func TestPanicRecovery_AnswersInternalErrorAsJSON(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	next := http.HandlerFunc(func(http.ResponseWriter, *http.Request) { panic("boom") })
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
+
+	// When
+	middleware.PanicRecovery(next).ServeHTTP(recorder, request)
+
+	// Then
+	assert.Equal(t, 500, recorder.Code)
+	assert.Equal(t, "application/json", recorder.Header().Get("Content-Type"))
+	assert.JSONEq(t, `{"errors":[{"code":"internal_error"}]}`, recorder.Body.String())
+}
+
 func TestPanicRecovery_AbortsTheConnectionWhenTheResponseHasStarted(t *testing.T) {
 	t.Parallel()
 

@@ -55,10 +55,51 @@ func TestBodyError_MapsErrorToStatus(t *testing.T) {
 			rec := httptest.NewRecorder()
 
 			// When
-			httpresponse.BodyError(rec, tt.err)
+			httpresponse.BodyError(t.Context(), rec, tt.err)
 
 			// Then
 			assert.Equal(t, tt.expectedStatus, rec.Code)
+		})
+	}
+}
+
+func TestBodyError_WritesCodeAsJSON(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name         string
+		err          error
+		expectedBody string
+	}{
+		{
+			name:         "body over the limit",
+			err:          &http.MaxBytesError{Limit: 1},
+			expectedBody: `{"errors":[{"code":"body_too_large"}]}`,
+		},
+		{
+			name:         "syntax error",
+			err:          errors.New("invalid character"),
+			expectedBody: `{"errors":[{"code":"invalid_body"}]}`,
+		},
+		{
+			name:         "no error, such as a second JSON document",
+			err:          nil,
+			expectedBody: `{"errors":[{"code":"invalid_body"}]}`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Given
+			rec := httptest.NewRecorder()
+
+			// When
+			httpresponse.BodyError(t.Context(), rec, tt.err)
+
+			// Then
+			assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
+			assert.JSONEq(t, tt.expectedBody, rec.Body.String())
 		})
 	}
 }
