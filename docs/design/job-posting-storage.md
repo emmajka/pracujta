@@ -23,8 +23,8 @@ They are easy to mix up and need different storage.
 - `jobs.job_postings` holds the current state, updated in place. It keeps
   `status`, an integer `rev` that grows on every real change,
   `first_published_at`, `published_at` and `expires_at`. (proposed)
-- One append-only history table, owned by the `jobs` module (the name is
-  open, and `log`, `history` and `revisions` all fit). A row has the posting,
+- One append-only history table, owned by the `jobs` module, named
+  `jobs.job_posting_log` (owner, 2026-12-20). A row has the posting,
   a sequence number, a kind (submitted, approved, rejected, published,
   edited, renewed, closed, removed), the actor and role, a reason, and the
   from and to status. Snapshot rows add the content as `jsonb`, with a schema
@@ -35,6 +35,14 @@ They are easy to mix up and need different storage.
   creates no snapshot and does not change `rev`. (proposed)
 - Retention: snapshots are deleted after a period. The period is a legal
   question (backlog entry 21). Snapshots may hold contact data. (open)
+- Columns of `jobs.job_posting_log` for submit (owner, 2026-12-20): `id`
+  (identity, gives the order), `job_posting_id` (foreign key, same module),
+  `kind`, `from_status`, `to_status`, `rev`, `actor_id` (empty until sign-in,
+  no foreign key per 0017), `reason` (empty at submit) and `created_at`, with
+  an index on `(job_posting_id, id)`. Submit sets `updated_at`, leaves `rev`
+  alone and records it. It locks the posting row first, so any later edit
+  must take the same lock, or the check and the move could see different
+  content.
 - The state change and its history row commit in one transaction, through
   `TxProvider` (`transactions.md`). (proposed)
 

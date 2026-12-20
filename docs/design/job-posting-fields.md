@@ -34,7 +34,7 @@ not confirmed) or `open`. The search service reads these fields
 | Pay | Optional for each contract option, and whole when given: a minimum, a maximum, a currency, a period (hour, day, week, month or year) and a basis (gross or net). No pay means undisclosed. The maximum is required and not below the minimum, so equal values mean an exact amount and the page shows "exact amount". The minimum is above zero, with two decimals at most, and both are below a ceiling. There is no ratio between them for now. The form may default the basis from the contract type (gross for employment, net for B2B) and asks for it for the other types. Polish law lets the employer give an amount or a range, and the duty is the employer's, not the ad's (`../research/pay-transparency.md`). (owner, 2026-12-17: optional, all or nothing, the maximum required, equal values exact, no ratio. proposed: the ceiling and the form default) |
 | Seniority | Exactly one of six levels, required at submit: intern, junior, mid, senior, lead or manager. Lead and manager are separate levels. A posting is for one role at one level, and an employer who hires at several levels posts separately. This keeps search and filters clear and stops merged "junior to principal" postings that would reduce the number of postings. justjoin.it also stores one level per offer, and pracuj.pl allows several (`../research/market.md`). (owner. owner, 2026-12-16: six levels, with lead and manager apart) |
 | Work time | One of full time or part time, required at submit. The form pre-selects full time. A posting has one, because pay is set per contract option, so with both, a monthly figure would not say which it is for. An employer who offers both posts twice. Allowing both would suit hourly rates, and Google's markup allows it. (owner, 2026-12-14: one value. proposed: the rest) |
-| Skills | At least one is required at submit, up to 20, picked from a normalized list, so that "golang" and "go" are one tag. They keep the order the employer gave. (owner: the order idea, and the limit of 20, 2026-12-17. proposed: the minimum of one and the list) |
+| Skills | At least one is required at submit, up to 20, picked from a normalized list, so that "golang" and "go" are one tag. They keep the order the employer gave. (owner: the order idea, and the limit of 20, 2026-12-17. owner, 2026-12-20: the minimum of one. proposed: the list) |
 | Category | One is required at submit: a leaf of the category tree, picked from a list. The field of work, such as IT, follows from it, so the request carries no field. Tree and rules: `categories.md`. (owner, 2026-12-18) |
 | Description | Required at submit, plain text for now. The page shows it as paragraphs, and the markup carries it as `<p>` elements. For a remote job it must say so and say where applicants may live, as Google asks. (owner: required, plain text for now. proposed: the `<p>` markup) |
 | How to apply | Where the Apply button leads: an `https` page, such as the employer's own form, or an email address. The candidate applies outside our site and we receive no application, so this is not a quick apply. Required at submit, because Google rejects a job with no way to apply. (proposed) |
@@ -106,12 +106,40 @@ For the frontend:
   (https://www.rfc-editor.org/rfc/rfc6068, read on 2026-12-14).
 
 ## Draft and submit
-Create needs only the title. Every other field is optional and is checked when
-present, so a draft may be incomplete (epic requirement 1). The rows marked
-"required at submit" are checked when the posting is submitted, and the
-submit reports the missing ones. What stays optional is the rest, such as the
-pay maximum and the locations and skills beyond the first. The endpoints are
-in `job-posting-api.md`.
+Create needs only the title and the employer. Every other field is optional
+and is checked when present, so a draft may be incomplete (epic requirement
+1). The rows marked "required at submit" are checked when the posting is
+submitted, and the submit reports the missing ones. The endpoints are in
+`job-posting-api.md`. (owner, 2026-12-20)
+
+`JobPosting.ValidateForSubmit()` is one pure domain method. It returns a
+`{field, code}` for each missing field, and only the code `required`, because
+saved values passed their rules at create. The submit and any later screen
+call the same method.
+
+| Field | Reported at | Missing when |
+|-------|-------------|--------------|
+| Description | `description` | Not set, or only invisible text. |
+| How to apply | `apply` | No type or no value. |
+| Work time | `workTime` | Not set. |
+| Seniority | `seniority` | Not set. |
+| Locations | `locations` | No row at all: neither a site nor a remote area. |
+| Contract options | `contractOptions` | No option. |
+| Skills | `skills` | No skill. |
+| Category | `categories` | No code. |
+
+- A missing list is reported as a whole, at the list's own path, and never at
+  an item such as `locations[0]`, because an item error means a row that was
+  sent and is wrong. One error per field, whatever is missing inside it.
+- Optional at submit: the pay of a contract option (all or nothing once
+  given), the street address, and the days of a hybrid site ("to be agreed").
+  The employer is required at create, so submit has no rule for it.
+- Not checked by code: for a remote job, the description must say that the
+  job is remote and where applicants may live, as Google asks. The reviewer
+  checks it.
+- Frontend impact: the 422 of submit is a new answer with `required` at these
+  paths. It means the draft is saved and not submitted, unlike a 422 on
+  create. The form needs one message per section, and no read of the posting.
 
 ## Set by the system
 The public ID, the status, `published_at` and `expires_at`. The labels "new"

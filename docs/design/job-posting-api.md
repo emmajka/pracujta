@@ -6,9 +6,9 @@
 
 How a posting moves through the HTTP API: create, edit, submit and the later
 transitions. Part of the epic `../epics/job-posting-lifecycle.md`. Only create
-exists, and it stores a title, employer, description, how to apply,
-work time, seniority, locations, contract options with pay, skills and one
-category. Each item is marked `owner` (decided by the owner), `proposed` (a
+and the read exist, and create stores a title, employer, description, how to
+apply, work time, seniority, locations, contract options with pay, skills and
+one category. Each item is marked `owner` (decided by the owner), `proposed` (a
 recommendation, not confirmed) or `open`.
 
 ## Endpoints
@@ -16,42 +16,51 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
 
 | Action | Request | Result |
 |--------|---------|--------|
-| Create a draft | `POST /api/v1/jobs` (built) | 201 with `id` (the public ID), `title` and `status`. Proposed: also `submitIssues`. Only the title is required. |
+| Create a draft | `POST /api/v1/jobs` (built) | 201 with `id` (the public ID), `title` and `status`. Only the title and `employerId` are required. No `submitIssues` (owner, 2026-12-20). |
 | Read a posting | `GET /api/v1/jobs/{id}` (built) | 200 with the posting in any status: the create request's fields plus `id` and `status`, with `employerId` read back as `employer {id, name}`. 404 for an unknown ID. See "First visible slice". |
 | Edit a draft | open | A `PUT` that replaces the draft content fits RFC 9110. It needs authentication (backlog entry 16). |
-| Submit | `POST /api/v1/jobs/{id}/submit` (proposed) | 200 with the new status: `pending_review` until trust levels exist (entry 71). |
+| Submit | `POST /api/v1/jobs/{id}/submit` (owner, 2026-12-20, entry 71) | No body. 200 with the new status: `pending_review` until trust levels exist (entry 82). 422 with the missing fields. See "Submit". |
 | Approve, reject | `POST /api/v1/jobs/{id}/approve` and `/reject` (proposed, entry 73) | 200 with the new status. |
 | Publish | `POST /api/v1/jobs/{id}/publish` (proposed, entry 74) | Takes a `duration` code. 200 with the status `published`. |
 | Later steps | `POST /api/v1/jobs/{id}/<verb>` (proposed) | Withdraw and close, each its own use case. The use case checks the caller's role (epic requirement 13). An admin module is undecided (backlog entry 29). |
 
 ## Create and edit
-- Create makes a draft. Only the title is required. Every other field is
-  optional and is checked when present. A field that is required at submit is
-  reported at submit, not at create (epic requirement 1,
+- Create makes a draft. Only the title and the employer are required. Every
+  other field is optional and is checked when present. A field that is
+  required at submit is reported at submit, not at create (epic requirement 1,
   `job-posting-fields.md`). (owner)
 - The create request takes `title`, `employerId`, `description`, `apply`
   (`type`, `value`), `workTime`, `seniority`, `locations`, `contractOptions`,
   `skills` and `categories` (`job-posting-fields.md`).
   The names match the field paths in validation errors, such as `apply.type`.
   (owner)
-- The response carries `submitIssues`: the list of `{field, code}` that a
-  submit would report now. An empty list means the draft can be submitted. The
-  same domain check produces it and the submit answer, so the two cannot
-  disagree. (proposed)
+- Neither create nor the read returns `submitIssues`. The 422 of submit tells
+  the form what is missing, so the form needs no extra read. A later screen
+  that opens a saved draft may add `submitIssues` to the read, from the same
+  domain method that submit uses (backlog entry 16). (owner, 2026-12-20)
 - The shape of the edit request is open, and so is the full response. In
   the create request, `null` means the same as leaving a field out. The edit
   request must decide whether `null` clears a field. (open)
 
 ## Submit
-- `POST /api/v1/jobs/{id}/submit`. `{id}` is the public ID from the create
-  response (per 0005). (proposed)
-- 200 with the status `pending_review`. A posting that is already
-  `pending_review` also gets 200 with its current status, so a retry is safe.
-- 409 for any other invalid transition, and for a stale `rev`.
-- 422 with a `{field, code}` for each field that is missing at submit.
-- The revision check follows "Approval bound to a revision" in
-  `job-posting-storage.md`. Open: whether `rev` is a body field or an
-  `If-Match` header with an `ETag`, and whether a stale value is 409 or 412.
+All of it is owner, 2026-12-20 (backlog entry 71).
+- `POST /api/v1/jobs/{id}/submit` with no body. `{id}` is the public ID from
+  the create response (per 0005).
+- 200 with the new status. The target status is `pending_review` until entry
+  82, which may let a trusted employer's posting go to `approved`. Checkout
+  stays a separate call. A posting that is already `pending_review` also gets
+  200 with its current status and no new log row, so a retry is safe.
+- 404 for an unknown ID. 409 for any other status, with the body
+  `{"errors":[{"code":"invalid_status"}]}` (per 0018). Frontend impact: a new
+  answer that means the posting's status cannot be submitted, so the form
+  must not retry.
+- 422 with `{errors: [{field, code}]}`, as create does, for each missing
+  field, with the code `required` at the field's own path. The draft stays
+  as saved. The fields are in `job-posting-fields.md` ("Draft and submit").
+- The client sends no `rev`. The use case locks the row, checks the content
+  it read, and moves the status only from `draft`, in one transaction. How an
+  admin names a revision, and 409 against 412, are decided with approval
+  (entry 73, "Approval bound to a revision" in `job-posting-storage.md`).
 
 ## Why POST for submit (proposed)
 - RFC 9110, section 9.3.3: POST asks the target resource to process the
@@ -76,16 +85,19 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
   by submit: two client calls and no combined endpoint.
 - If the draft is incomplete, the save stays and submit answers 422 with the
   missing fields. The employer keeps what they typed and sees what is missing.
-- The button is enabled when the last server answer has no issues. The
-  frontend also checks simple rules locally, for instant feedback.
+  The frontend shows that list and does not read the posting again. A 422 on
+  create means nothing was saved, and a 422 on submit means it was saved but
+  not submitted, so the form must tell the two calls apart. (owner,
+  2026-12-20)
+- The frontend also checks simple rules locally, for instant feedback.
 - Not chosen: one request that checks completeness first and writes nothing
   when it fails. It needs a combined use case and one write over several
   tables (transactions), and it loses unsaved typing when it fails.
 
 ## Validation (owner)
 - The backend validates in Go and is authoritative. The frontend has its own
-  checks in JavaScript, for convenience only. The server's `submitIssues` and
-  its 422 win. Nothing is shared between the two sides.
+  checks in JavaScript, for convenience only. The server's 422 wins. Nothing
+  is shared between the two sides.
 - Errors are `{field, code}`. A field inside a list is written like
   `contractOptions[0].pay.min`.
 - A change to a job posting validation rule or limit names the frontend
@@ -97,8 +109,9 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
 - Inside create: the posting, its location rows and its contract option rows
   commit together, so a posting never exists without its pay. Its skill rows
   and its category row commit with them.
-- Inside submit: the status change and its log row commit together
-  (`job-posting-storage.md`, `transactions.md`).
+- Inside submit: the posting row is locked, so the content cannot change
+  between the check and the transition, and the status change and its log row
+  commit together (`job-posting-storage.md`, `transactions.md`).
 - Concurrent edits are handled by the `rev` check, and retries by the
   idempotent submit and the idempotency key (backlog entry 2), not by
   transactions.
@@ -135,7 +148,8 @@ and publish at price 0 (entry 74).
 ## Open questions
 1. The response shape of edit. Create keeps its short response (owner,
    2026-12-18).
-2. How `rev` is exposed, and 409 or 412.
+2. How `rev` is exposed, and 409 or 412. Submit does not need it, so it
+   waits for approval (backlog entry 73).
 3. The edit endpoint (backlog entry 16).
 4. The draft cap, and what happens above it (epic question 16).
 5. The idempotency key of create (backlog entries 2 and 15).
@@ -145,5 +159,5 @@ and publish at price 0 (entry 74).
 
 ## Related
 `../epics/job-posting-lifecycle.md`, `job-posting-fields.md`,
-`job-posting-storage.md`, backlog entries 2, 12, 15, 16, 27, 29, 47 and 71 to
-74.
+`job-posting-storage.md`, backlog entries 2, 12, 15, 16, 27, 29, 47, 71 to
+74 and 82.

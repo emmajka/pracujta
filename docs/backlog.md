@@ -192,7 +192,11 @@ drafts they are. A "save draft" button needs the edit endpoint too. Its shape
 is open, see `design/job-posting-api.md`. The read of a saved posting is
 entry 72. The first writer that rewrites child rows needs that read to run in
 one `REPEATABLE READ` transaction, or one read can mix two revisions (entry
-75).
+75). A screen that opens a saved draft may also want `submitIssues` on the
+read, from the domain method that submit uses (entry 71, owner 2026-12-20).
+An edit locks the posting row first, as submit does
+(`design/job-posting-storage.md`), so a check and a move never see different
+content (entry 71).
 Source: idempotency design discussion 2026-12-08.
 
 ### 17. Test types beyond unit tests (`decide`)
@@ -812,19 +816,20 @@ fields and the parameters.
 Related: 55, 58, 63 and 68.
 Source: owner discussion 2026-12-18.
 
-### 71. Build the submit rules and the submit endpoint (`decide`)
+### 71. Build the submit rules and the submit endpoint (`build`)
 Design: `design/job-posting-api.md`, `design/job-posting-fields.md`
-Create accepts every field as optional except the title, so a draft may be
-incomplete. The rows marked "required at submit" in the fields design (such
-as locations, contract options, skills and the category, per 0016) are not
-checked anywhere yet, and `POST /api/v1/jobs/{id}/submit` does not exist.
-To decide: which fields are required at submit, the codes of the errors
-(the 422 with a `{field, code}` per missing field), whether create also
-returns `submitIssues`, and who may submit (needs authentication, entry 12).
-The category is required at submit and optional in a draft, like the skills.
-The employer is required at create (entry 49), so submit has no rule for it.
-Done when: a design section lists each required field with its error code,
-and the endpoint's tests and the domain's submit rules are specified.
+Spec: `specs/submit-a-posting.md`
+Create accepts every field as optional except the title and the employer, so
+a draft may be incomplete. Submit requires eight fields: description, how to
+apply, work time, seniority, locations, contract options, skills and the
+category, each reported as `required` at its own path
+(`design/job-posting-fields.md`, "Draft and submit"). One pure domain method
+holds the rules. Create and the read return no `submitIssues`, since the 422
+of submit lists what is missing (owner, 2026-12-20). Who may submit waits for
+authentication (entry 12), and the trust-level policy for entry 82.
+Done when: the spec's list is ticked.
+To decide in step 3 (owner, 2026-12-20): whether the invalid-transition error
+carries the from and to statuses, and where its refusal is logged.
 First slice (owner, 2026-12-18): it also builds the status values, `rev` and
 the lifecycle log with the first transition. Submit always leads to
 `pending_review` until trust levels exist. Reading a posting for review must
@@ -836,8 +841,12 @@ Source: code review of the category build, 2026-12-18.
 ### 73. Build approve and reject (`decide`)
 Step 3 of the first visible slice, after submit (entry 71). To decide: the
 reject reason and where it is kept, the revision that the admin names (epic
-requirement 16, `design/job-posting-storage.md`), the log row, and that the
-role check waits for entry 12.
+requirement 16, `design/job-posting-storage.md`), how `rev` is exposed (a
+body field or `If-Match`, 409 or 412), whether the log row holds a content
+snapshot, the log row, and that the role check waits for entry 12. Submit
+(entry 71) sends and returns no `rev` and writes no snapshot.
+Consider a transition table once approve and publish exist, instead of status
+checks in each method.
 Done when: a design section and the spec exist.
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Design: `design/job-posting-api.md` ("First visible slice")
@@ -948,6 +957,20 @@ agrees with it.
 Related: 21, 36, 37 and 81.
 Source: subscription discussion 2026-12-20 (owner). Research:
 `research/revenue.md`, `ideas/subscriptions-and-postpaid-billing.md`.
+
+### 84. Re-check codes against the lists at submit (`decide`)
+Submit checks only that the eight fields are present. The codes were valid
+at create, but the lists change: a category that gains children is no
+longer a leaf, a place is retired (entry 53), a skill is removed. Such a
+posting passes submit and only the reviewer can catch it. To decide:
+whether submit re-runs the list checks, and the failure codes (`unknown_value`
+and `not_allowed` at the item's path, as for create). It matters once the
+lists are seeded (entries 51, 64 and 68).
+Done when: a design section says whether submit re-checks, and a spec exists
+if it does.
+Design: `design/job-posting-fields.md`
+Related: 51, 53, 64, 68 and 71.
+Source: submit spec review 2026-12-20.
 
 ## Done
 

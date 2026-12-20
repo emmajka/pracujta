@@ -14,8 +14,12 @@ type JobPostingPublicID string
 
 type Status string
 
-// StatusDraft is a new posting. Its optional fields may still be empty.
-const StatusDraft Status = "draft"
+const (
+	// StatusDraft is a new posting. Its optional fields may still be empty.
+	StatusDraft Status = "draft"
+	// StatusPendingReview is a submitted posting that waits for a reviewer.
+	StatusPendingReview Status = "pending_review"
+)
 
 const (
 	maxTitleRunes       = 200
