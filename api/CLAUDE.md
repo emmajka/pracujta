@@ -98,6 +98,10 @@ Before writing or changing a handler, a route or middleware, read
 - Prefer immutable data: value types, no shared mutable state without a
   clear reason. An entity that keeps growing, such as `domain.JobPosting`, is
   returned and passed as a pointer, and is not changed after it is built.
+- A read use case that adds data from outside the entity, such as another
+  module's data or a computed value, returns a `<Thing>View` in `domain` that
+  holds the entity and the extra data, such as `JobPostingView`. It never
+  writes that data into the entity afterwards.
 - A set of values, such as the codes that exist or the ones already seen, is
   a `map[string]struct{}`, not a `map[string]bool` (owner). A bool adds a
   value that says nothing when the value is only presence. Test it with

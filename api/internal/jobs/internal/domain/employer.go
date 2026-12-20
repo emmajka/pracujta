@@ -17,8 +17,8 @@ type Employer struct {
 	Name     string
 }
 
-// EmployerSummary is what a posting shows of its employer. It has no ID, so
-// the UUID cannot be read from a posting's employer by mistake.
+// EmployerSummary is what a posting view shows of its employer. It has no ID,
+// so the UUID cannot be read from the view's employer by mistake.
 type EmployerSummary struct {
 	PublicID EmployerPublicID
 	Name     string

@@ -48,23 +48,23 @@ func (_m *GetJobPostingUseCase) EXPECT() *GetJobPostingUseCase_Expecter {
 }
 
 // Get provides a mock function for the type GetJobPostingUseCase
-func (_mock *GetJobPostingUseCase) Get(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error) {
+func (_mock *GetJobPostingUseCase) Get(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPostingView, error) {
 	ret := _mock.Called(ctx, publicID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Get")
 	}
 
-	var r0 *domain.JobPosting
+	var r0 *domain.JobPostingView
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingPublicID) (*domain.JobPosting, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingPublicID) (*domain.JobPostingView, error)); ok {
 		return returnFunc(ctx, publicID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingPublicID) *domain.JobPosting); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingPublicID) *domain.JobPostingView); ok {
 		r0 = returnFunc(ctx, publicID)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*domain.JobPosting)
+			r0 = ret.Get(0).(*domain.JobPostingView)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, domain.JobPostingPublicID) error); ok {
@@ -105,12 +105,12 @@ func (_c *GetJobPostingUseCase_Get_Call) Run(run func(ctx context.Context, publi
 	return _c
 }
 
-func (_c *GetJobPostingUseCase_Get_Call) Return(jobPosting *domain.JobPosting, err error) *GetJobPostingUseCase_Get_Call {
-	_c.Call.Return(jobPosting, err)
+func (_c *GetJobPostingUseCase_Get_Call) Return(jobPostingView *domain.JobPostingView, err error) *GetJobPostingUseCase_Get_Call {
+	_c.Call.Return(jobPostingView, err)
 	return _c
 }
 
-func (_c *GetJobPostingUseCase_Get_Call) RunAndReturn(run func(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error)) *GetJobPostingUseCase_Get_Call {
+func (_c *GetJobPostingUseCase_Get_Call) RunAndReturn(run func(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPostingView, error)) *GetJobPostingUseCase_Get_Call {
 	_c.Call.Return(run)
 	return _c
 }

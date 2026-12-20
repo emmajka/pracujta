@@ -946,10 +946,9 @@ slice texts and the spec are in git history.
 
 ### 49. Post under an employer, not a typed company name (`build`)
 Done on 2026-12-20, in two steps (spec deleted, see git): `ce401e4` made
-create take a required `employerId`, and step 2, which the owner has not
-committed yet, made the read return `employer {id, name}`. Still open: taking
-the employer from the signed-in member (entry 77), agencies (entry 78) and
-the submit rules (entry 71).
+create take a required `employerId`, and `ff46813` made the read return
+`employer {id, name}`. Still open: taking the employer from the signed-in
+member (entry 77), agencies (entry 78) and the submit rules (entry 71).
 
 ### 63. Model fields of work and categories (`decide`)
 Done on 2026-12-18: decision 0016 and `design/categories.md`. One

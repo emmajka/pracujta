@@ -60,12 +60,13 @@ type payResponse struct {
 	Basis    string `json:"basis"`
 }
 
-func newGetJobPostingResponse(posting *domain.JobPosting) getJobPostingResponse {
+func newGetJobPostingResponse(view *domain.JobPostingView) getJobPostingResponse {
+	posting := view.Posting
 	response := getJobPostingResponse{
 		ID:              string(posting.PublicID),
 		Status:          string(posting.Status),
 		Title:           posting.Title,
-		Employer:        employerResponse{ID: string(posting.Employer.PublicID), Name: posting.Employer.Name},
+		Employer:        employerResponse{ID: string(view.Employer.PublicID), Name: view.Employer.Name},
 		Description:     nullIfEmpty(posting.Description),
 		WorkTime:        nullIfEmpty(string(posting.WorkTime)),
 		Seniority:       nullIfEmpty(string(posting.Seniority)),

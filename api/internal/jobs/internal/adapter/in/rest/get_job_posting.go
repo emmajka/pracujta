@@ -15,7 +15,7 @@ import (
 func (h *Handler) GetJobPosting(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
-	posting, err := h.getJobPostingUseCase.Get(ctx, domain.JobPostingPublicID(r.PathValue("id")))
+	view, err := h.getJobPostingUseCase.Get(ctx, domain.JobPostingPublicID(r.PathValue("id")))
 	if err != nil {
 		if errors.Is(err, domain.ErrJobPostingNotFound) {
 			httpresponse.NotFound(ctx, w)
@@ -43,5 +43,5 @@ func (h *Handler) GetJobPosting(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	httpresponse.JSON(ctx, w, http.StatusOK, newGetJobPostingResponse(posting))
+	httpresponse.JSON(ctx, w, http.StatusOK, newGetJobPostingResponse(view))
 }

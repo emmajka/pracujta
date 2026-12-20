@@ -93,17 +93,19 @@ func TestGetJobPosting_ReturnsPostingWithChildRows(t *testing.T) {
 	}
 	skills := []skill.Code{"java", "go"}
 	categories := []category.Code{"backend"}
-	expected := &domain.JobPosting{
-		ID:              id,
-		PublicID:        "bbbbbbbbbb",
-		Title:           "Go developer",
-		Status:          "draft",
-		EmployerID:      "0190a000-0000-7000-8000-00000000e001",
-		Employer:        domain.EmployerSummary{PublicID: "cccccccccc", Name: "Acme ł"},
-		Locations:       locations,
-		ContractOptions: options,
-		Skills:          skills,
-		Categories:      categories,
+	expected := &domain.JobPostingView{
+		Posting: &domain.JobPosting{
+			ID:              id,
+			PublicID:        "bbbbbbbbbb",
+			Title:           "Go developer",
+			Status:          "draft",
+			EmployerID:      "0190a000-0000-7000-8000-00000000e001",
+			Locations:       locations,
+			ContractOptions: options,
+			Skills:          skills,
+			Categories:      categories,
+		},
+		Employer: domain.EmployerSummary{PublicID: "cccccccccc", Name: "Acme ł"},
 	}
 	ts.txProviderMock.EXPECT().InReadTx(mock.Anything, mock.Anything).
 		RunAndReturn(getJobPostingRunInReadTx).Once()
@@ -138,13 +140,15 @@ func TestGetJobPosting_ReturnsEmployer(t *testing.T) {
 	const id = domain.JobPostingID("0190a000-0000-7000-8000-000000000002")
 	const employerID = domain.EmployerID("0190a000-0000-7000-8000-00000000e001")
 	stored := &domain.JobPosting{ID: id, PublicID: "bbbbbbbbbb", Title: "Go developer", Status: "draft", EmployerID: employerID}
-	expected := &domain.JobPosting{
-		ID:         id,
-		PublicID:   "bbbbbbbbbb",
-		Title:      "Go developer",
-		Status:     "draft",
-		EmployerID: employerID,
-		Employer:   domain.EmployerSummary{PublicID: "cccccccccc", Name: "Acme ł"},
+	expected := &domain.JobPostingView{
+		Posting: &domain.JobPosting{
+			ID:         id,
+			PublicID:   "bbbbbbbbbb",
+			Title:      "Go developer",
+			Status:     "draft",
+			EmployerID: employerID,
+		},
+		Employer: domain.EmployerSummary{PublicID: "cccccccccc", Name: "Acme ł"},
 	}
 	outsideTx := mock.MatchedBy(func(ctx context.Context) bool {
 		return ctx.Value(getJobPostingTxKey{}) == nil

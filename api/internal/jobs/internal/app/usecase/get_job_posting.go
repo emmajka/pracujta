@@ -41,7 +41,7 @@ func NewGetJobPosting(
 	}
 }
 
-func (u *GetJobPosting) Get(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error) {
+func (u *GetJobPosting) Get(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPostingView, error) {
 	var posting *domain.JobPosting
 	// One snapshot, so the child rows belong to the revision of the posting.
 	err := u.txProvider.InReadTx(ctx, func(ctx context.Context) error {
@@ -60,9 +60,11 @@ func (u *GetJobPosting) Get(ctx context.Context, publicID domain.JobPostingPubli
 	if err != nil {
 		return nil, fmt.Errorf("get employer: %w", err)
 	}
-	posting.Employer = domain.EmployerSummary{PublicID: employer.PublicID, Name: employer.Name}
 
-	return posting, nil
+	return &domain.JobPostingView{
+		Posting:  posting,
+		Employer: domain.EmployerSummary{PublicID: employer.PublicID, Name: employer.Name},
+	}, nil
 }
 
 func (u *GetJobPosting) load(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error) {
