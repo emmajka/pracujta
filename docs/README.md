@@ -102,7 +102,8 @@ their folder does not say it.
 - `design/accounts-and-roles.md`: users, employers and roles. Not built,
   proposals only.
 - `design/employers.md`: the `employers` module: registering a company, and
-  how a posting refers to it. Not built.
+  how a posting refers to it. Registering and the public face are built, the
+  posting side is not.
 - `design/search-service-contract.md`: the proposed API between `api/` and the
   search service. Draft, not built.
 - `design/search-query-syntax.md`: what the search box text means: the text

@@ -9,7 +9,7 @@
 ## Goal
 A posting holds an employer, not a typed company name. Create takes the
 employer's public ID, and the read returns `employer {id, name}`. Built after
-`specs/register-an-employer.md` (entry 76).
+entry 76, which is done.
 
 ## Out of scope
 - Entries 77 (employer from the member), 78 ("on behalf of"), 71 (no rule).

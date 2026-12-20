@@ -874,20 +874,6 @@ Design: `design/job-posting-api.md` ("First visible slice")
 Related: 71, 73, 27 and 40.
 Source: first visible slice discussion 2026-12-18.
 
-### 76. Build the employers module and register an employer (`build`)
-A module of its own that holds a company that posts jobs: a row with a public
-ID and a name, and `POST /api/v1/employers`, open on localhost until sign-in
-(entry 12). Other modules read an employer by public ID or UUID through its
-public face. The first step moves the text check to `internal/shared/validation`
-(approved by the owner, 2026-12-19). The validation error, `validation.Error`,
-is shared the same way (owner, 2026-12-20). One pool serves all modules, with
-one `pg.NewDB` for each.
-Done when: the spec's list is ticked.
-Design: `design/employers.md`
-Spec: `specs/register-an-employer.md`
-Related: 12, 49, 77 and 79; decision 0017.
-Source: employers discussion 2026-12-19.
-
 ### 77. Take the employer from the signed-in member (`build`)
 Waits for sign-in (entry 12). Add `employers.members` with the employer, the
 user's ID from `identity` (no foreign key, per 0017) and a role, `owner` first.
@@ -1032,6 +1018,11 @@ empty. The apply link and email refuse every format character. Rules:
 characters inside text. Not covered: letters that render blank (U+3164,
 U+2800) and invisible characters at the edge of a text, which is not
 trimmed.
+
+### 76. Build the employers module and register an employer (`build`)
+Done in steps 1 to 4 (`dc75b3f`, `5f852d5`, `6f188d4`, `6eed61b`), then
+`0dfc1b1` (`NewModule`) and `fd3ce96` (the `jobs` `EmployerClient`). Spec
+deleted, see git. Design: `design/employers.md`.
 
 ## Dropped
 
