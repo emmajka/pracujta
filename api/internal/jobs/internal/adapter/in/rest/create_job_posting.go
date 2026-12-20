@@ -9,6 +9,7 @@ import (
 	"net/http"
 
 	"pracujta/internal/platform/errs"
+	"pracujta/internal/platform/httpresponse"
 	"pracujta/internal/shared/validation"
 )
 
@@ -18,12 +19,12 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 
 	var req createJobPostingRequest
 	if err := dec.Decode(&req); err != nil {
-		writeBodyError(w, err)
+		httpresponse.BodyError(w, err)
 
 		return
 	}
 	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-		writeBodyError(w, err)
+		httpresponse.BodyError(w, err)
 
 		return
 	}
@@ -31,7 +32,7 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 	posting, err := h.createJobPostingUseCase.Create(r.Context(), req.command())
 	if err != nil {
 		if invalid, ok := errors.AsType[*validation.Error](err); ok {
-			writeValidationError(r.Context(), w, invalid)
+			httpresponse.ValidationError(r.Context(), w, invalid)
 
 			return
 		}
@@ -56,7 +57,7 @@ func (h *Handler) CreateJobPosting(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(r.Context(), w, http.StatusCreated, createJobPostingResponse{
+	httpresponse.JSON(r.Context(), w, http.StatusCreated, createJobPostingResponse{
 		ID:     string(posting.PublicID),
 		Title:  posting.Title,
 		Status: string(posting.Status),

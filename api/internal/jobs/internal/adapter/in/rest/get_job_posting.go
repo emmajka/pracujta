@@ -8,6 +8,7 @@ import (
 
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/platform/errs"
+	"pracujta/internal/platform/httpresponse"
 )
 
 // GetJobPosting reads the path parameter id, the public ID of the posting.
@@ -40,5 +41,5 @@ func (h *Handler) GetJobPosting(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(r.Context(), w, http.StatusOK, newGetJobPostingResponse(posting))
+	httpresponse.JSON(r.Context(), w, http.StatusOK, newGetJobPostingResponse(posting))
 }

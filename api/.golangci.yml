@@ -133,9 +133,21 @@ linters:
           list-mode: lax
           files:
             - "**/internal/platform/**"
+            - "!**/internal/platform/httpresponse/**"
             - "!$test"
           allow:
             - pracujta/internal/platform/
+          deny:
+            - pkg: pracujta/
+              desc: platform never imports a module or cmd
+        platform-httpresponse:
+          list-mode: lax
+          files:
+            - "**/internal/platform/httpresponse/**"
+            - "!$test"
+          allow:
+            - pracujta/internal/platform/
+            - pracujta/internal/shared/validation$
           deny:
             - pkg: pracujta/
               desc: platform never imports a module or cmd

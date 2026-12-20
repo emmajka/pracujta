@@ -9,6 +9,7 @@ import (
 	"net/http"
 
 	"pracujta/internal/platform/errs"
+	"pracujta/internal/platform/httpresponse"
 	"pracujta/internal/shared/validation"
 )
 
@@ -18,12 +19,12 @@ func (h *Handler) RegisterEmployer(w http.ResponseWriter, r *http.Request) {
 
 	var req registerEmployerRequest
 	if err := dec.Decode(&req); err != nil {
-		writeBodyError(w, err)
+		httpresponse.BodyError(w, err)
 
 		return
 	}
 	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-		writeBodyError(w, err)
+		httpresponse.BodyError(w, err)
 
 		return
 	}
@@ -31,7 +32,7 @@ func (h *Handler) RegisterEmployer(w http.ResponseWriter, r *http.Request) {
 	employer, err := h.registerEmployerUseCase.Register(r.Context(), req.command())
 	if err != nil {
 		if invalid, ok := errors.AsType[*validation.Error](err); ok {
-			writeValidationError(r.Context(), w, invalid)
+			httpresponse.ValidationError(r.Context(), w, invalid)
 
 			return
 		}
@@ -56,5 +57,5 @@ func (h *Handler) RegisterEmployer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(r.Context(), w, http.StatusCreated, newRegisterEmployerResponse(employer))
+	httpresponse.JSON(r.Context(), w, http.StatusCreated, newRegisterEmployerResponse(employer))
 }

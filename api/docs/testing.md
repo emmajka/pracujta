@@ -157,8 +157,8 @@ file and this guide disagree, the guide wins and the file is fixed.
   assert the text of `http.Error` or any log output.
 - A request body that is a boundary, such as a size limit, is built in the
   test from the limit's literal value, never from the constant in the code.
-- A source file with only unexported helpers, such as `response.go`, has no
-  test file. Test it through the exported handler that uses it.
+- A source file with only unexported helpers has no test file. Test it
+  through the exported handler that uses it.
 
 ## Mock imports
 - Import a `mocks` package with an alias: the path from `port/` or under

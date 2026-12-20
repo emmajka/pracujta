@@ -21,7 +21,8 @@ in `api/CLAUDE.md` and the decision is 0004.
   with its request types and their mapping, and `<endpoint>_response.go`, with
   its response types and their mapping. Never use a request type in a response
   or the other way round.
-- Helpers that several endpoints share stay in `response.go`.
+- Handlers write JSON, 422 and body errors with `platform/httpresponse`.
+  Helpers that only the endpoints of one module share stay in `response.go`.
 
 ## Server and middleware
 - `platform/httpserver` builds the server and runs it with graceful

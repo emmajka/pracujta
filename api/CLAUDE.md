@@ -72,7 +72,7 @@ Before writing or changing a handler, a route or middleware, read
 - A handler only decodes the request, calls an inbound port, and maps the
   result or error to a response. No business logic. Validation rules live in
   `domain`. Request and response types live in the HTTP adapter, never the
-  domain types.
+  domain types. It writes responses with `platform/httpresponse`.
 - When a job posting validation rule or limit changes, name the frontend
   impact in the report.
 - Authentication runs before the handler. The handler passes the caller's
@@ -83,7 +83,8 @@ Before writing or changing a handler, a route or middleware, read
 ## Shared code
 - `internal/platform/<function>`: technical infrastructure only, such as the
   database, logging and the HTTP server. No business rules. Name packages by
-  what they do, never `util`, `common` or `helpers`.
+  what they do, never `util`, `common` or `helpers`. It imports no module and
+  no `shared` package except `shared/validation`.
 - `internal/shared/<function>`: domain values that more than one module uses,
   such as the field error, the validation error, the codes and the text
   checks in `shared/validation`. Standard library only (depguard). Add one
