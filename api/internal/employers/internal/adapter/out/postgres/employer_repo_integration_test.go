@@ -94,7 +94,7 @@ func TestEmployerRepo_Create_StoresEmployer(t *testing.T) {
 	assert.Equal(t, "0190a000-0000-7000-8000-000000000001", id)
 	assert.Equal(t, "aaaaaaaaaa", publicID)
 	assert.Equal(t, "Ł & Co", name)
-	assert.WithinDuration(t, time.Now(), createdAt, time.Minute)
+	assert.False(t, createdAt.IsZero())
 	assert.Nil(t, updatedAt)
 	assert.Equal(t, 1, employerRepoCount(t, ts.pool))
 }

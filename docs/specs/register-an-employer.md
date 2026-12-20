@@ -18,19 +18,19 @@ Step 1
 - [x] The `validation` tests pass unchanged in `internal/shared/validation`
   and `jobs` imports it. A scratch import of `platform` there fails the lint.
 Step 2
-- [ ] `TestNewEmployer_RejectsName` (table): given a missing or blank name,
+- [x] `TestNewEmployer_RejectsName` (table): given a missing or blank name,
   when built, then `required`. 201 runes: `too_long`. A line break, control or
   zero-width character: `invalid_characters`.
-- [ ] `TestRegisterEmployer_SavesEmployer`: given a valid name, then the repo
+- [x] `TestRegisterEmployer_SavesEmployer`: given a valid name, then the repo
   gets a UUID, a public ID and the name, and the use case returns them.
-- [ ] `TestRegisterEmployer_RetriesTakenPublicID`: given two `ErrPublicIDTaken`,
+- [x] `TestRegisterEmployer_RetriesTakenPublicID`: given two `ErrPublicIDTaken`,
   then the third try succeeds with three new IDs. After five, an error.
-- [ ] `TestRegisterEmployer_DoesNotSaveInvalidName`: given a blank name, when
+- [x] `TestRegisterEmployer_DoesNotSaveInvalidName`: given a blank name, when
   registered, then a validation error and no repo call.
-- [ ] `TestEmployerRepo_Create` (integration): the row exists, two equal names
+- [x] `TestEmployerRepo_Create` (integration): the row exists, two equal names
   are accepted, and a taken public ID gives `ErrPublicIDTaken` by the name
   `employers_public_id_key`.
-- [ ] The doc comment of `platform/publicid` names both constraints and both
+- [x] The doc comment of `platform/publicid` names both constraints and both
   retry loops. Re-read it and report what was checked.
 Step 3
 - [ ] `TestRegisterEmployer_Returns201`: given a valid body, when posted, then

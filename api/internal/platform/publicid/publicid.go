@@ -22,11 +22,12 @@ const length = 10
 // Randomness: crypto/rand, so an ID reveals nothing about any other. An ID is
 // not a secret. Access control must never rely on it being hard to guess.
 //
-// Collisions: among n IDs the expected number of colliding pairs is
-// n*n / 2^51. That is 0.002 at 2M IDs, 0.04 at 10M and 0.7 at 40M. The
-// UNIQUE constraint job_postings_public_id_key catches a duplicate. The repo
-// then reports it, and the use case retries with new IDs, up to 5 attempts,
-// before it fails the request.
+// Collisions: among n IDs of one table the expected number of colliding pairs
+// is n*n / 2^51. That is 0.002 at 2M IDs, 0.04 at 10M and 0.7 at 40M. The
+// UNIQUE constraints job_postings_public_id_key and employers_public_id_key
+// catch a duplicate. The repo then reports it, and the use case retries with
+// new IDs, up to 5 attempts, before it fails the request. The two retry loops
+// are CreateJobPosting in jobs and RegisterEmployer in employers.
 //
 // Changes: the database does not check the format, so the application can
 // change it later. Every ID already issued must keep working.

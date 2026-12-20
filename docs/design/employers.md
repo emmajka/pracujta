@@ -1,15 +1,16 @@
 # Employers
 
-- Status: not built
+- Status: in progress
 - Scope: api/employers
 - Date: 2026-12-19
 
 The `employers` module: a company that posts jobs, how it is registered, and
 how a posting refers to it. The model of users, members and roles is in
-`accounts-and-roles.md`. This document describes a plan: no table or code
-exists yet (backlog entries 76 and 49). The rule for references between
-modules is decision 0017. Each item is marked `owner` (decided by the owner)
-or `proposed`.
+`accounts-and-roles.md`. Built so far (backlog entry 76, steps 1 and 2): the
+table, the domain and the `RegisterEmployer` use case. The endpoint, the
+public face and the posting side (entry 49) are a plan. The rule for
+references between modules is decision 0017. Each item is marked `owner`
+(decided by the owner) or `proposed`.
 
 ## First slice (owner, 2026-12-19)
 Built before sign-in (entry 12), so that a posting carries an employer and
@@ -40,16 +41,17 @@ CREATE TABLE employers.employers (
 );
 ```
 
-This SQL is the proposal. Once the migration exists, it is the source of
-truth for the exact SQL.
+The migration `internal/employers/migrations/00001_create_employers.sql` is
+the source of truth for the exact SQL.
 
 ## Register an employer
 - `POST /api/v1/employers` takes `{"name": "..."}` and answers 201 with
   `{"id": "<public ID>", "name": "..."}`. (owner)
 - The name is required, one line, at most 200 runes, with the text rules of
-  `job-posting-fields.md` (the check moves to `internal/shared/validation`,
-  so both modules use one copy). A broken rule is a 422 with `{field, code}`,
-  as for postings (`api/docs/http.md`).
+  `job-posting-fields.md` (the check is in `internal/shared/validation`, so
+  both modules use one copy), and no format character such as a zero-width
+  space (`invalid_characters`), as for `apply.value`. A broken rule is a 422
+  with `{field, code}`, as for postings (`api/docs/http.md`).
 - A taken public ID is retried with a new one, up to 5 attempts, as for
   postings (`platform/publicid`).
 - Open on localhost until entry 12, as create and read are (owner,

@@ -879,8 +879,9 @@ A module of its own that holds a company that posts jobs: a row with a public
 ID and a name, and `POST /api/v1/employers`, open on localhost until sign-in
 (entry 12). Other modules read an employer by public ID or UUID through its
 public face. The first step moves the text check to `internal/shared/validation`
-(approved by the owner, 2026-12-19). One pool serves all modules, with one
-`pg.NewDB` for each.
+(approved by the owner, 2026-12-19). The validation error, `validation.Error`,
+is shared the same way (owner, 2026-12-20). One pool serves all modules, with
+one `pg.NewDB` for each.
 Done when: the spec's list is ticked.
 Design: `design/employers.md`
 Spec: `specs/register-an-employer.md`

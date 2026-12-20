@@ -110,7 +110,6 @@ linters:
             - "!$test"
           allow:
             - $gostd
-            - pracujta/internal/shared/validation$
             - pracujta/internal/jobs/internal/port/in$
             - pracujta/internal/jobs/internal/port/out$
             - pracujta/internal/jobs/internal/domain$
