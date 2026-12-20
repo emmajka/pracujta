@@ -28,6 +28,7 @@ type CreateJobPosting struct {
 	locationRepo                 out.LocationRepo
 	skillRepo                    out.SkillRepo
 	categoryRepo                 out.CategoryRepo
+	employerClient               out.EmployerClient
 	uuidGen                      out.UUIDGenerator
 	publicIDGen                  out.PublicIDGenerator
 }
@@ -42,6 +43,7 @@ func NewCreateJobPosting(
 	locationRepo out.LocationRepo,
 	skillRepo out.SkillRepo,
 	categoryRepo out.CategoryRepo,
+	employerClient out.EmployerClient,
 	uuidGen out.UUIDGenerator,
 	publicIDGen out.PublicIDGenerator,
 ) *CreateJobPosting {
@@ -55,12 +57,18 @@ func NewCreateJobPosting(
 		locationRepo:                 locationRepo,
 		skillRepo:                    skillRepo,
 		categoryRepo:                 categoryRepo,
+		employerClient:               employerClient,
 		uuidGen:                      uuidGen,
 		publicIDGen:                  publicIDGen,
 	}
 }
 
 func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCommand) (*domain.JobPosting, error) {
+	employer, err := u.lookUpEmployer(ctx, cmd.EmployerPublicID)
+	if err != nil {
+		return nil, err
+	}
+
 	placeTypeByCode, err := u.lookUpPlaceTypes(ctx, cmd.Locations)
 	if err != nil {
 		return nil, err
@@ -77,7 +85,7 @@ func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCo
 	}
 
 	for attempt := 1; ; attempt++ {
-		draft, err := u.newDraft(cmd, placeTypeByCode, knownSkills, leafByCode)
+		draft, err := u.newDraft(cmd, employer, placeTypeByCode, knownSkills, leafByCode)
 		if err != nil {
 			return nil, err
 		}
@@ -97,6 +105,25 @@ func (u *CreateJobPosting) Create(ctx context.Context, cmd in.CreateJobPostingCo
 
 		return draft, nil
 	}
+}
+
+// lookUpEmployer returns a nil employer when the ID is broken or unknown.
+// NewDraft reports the field error, so it names every broken field at once.
+func (u *CreateJobPosting) lookUpEmployer(ctx context.Context, rawPublicID string) (*domain.Employer, error) {
+	publicID, problems := domain.NewEmployerPublicID(rawPublicID)
+	if len(problems) > 0 {
+		return nil, nil //nolint:nilnil // see the doc comment
+	}
+
+	employer, err := u.employerClient.GetByPublicID(ctx, publicID)
+	if errors.Is(err, domain.ErrEmployerNotFound) {
+		return nil, nil //nolint:nilnil // see the doc comment
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get employer by public id: %w", err)
+	}
+
+	return &employer, nil
 }
 
 func (u *CreateJobPosting) lookUpPlaceTypes(
@@ -167,6 +194,7 @@ func (u *CreateJobPosting) saveDraft(ctx context.Context, draft *domain.JobPosti
 // newDraft makes a draft with fresh IDs, so a retry never reuses an ID.
 func (u *CreateJobPosting) newDraft(
 	cmd in.CreateJobPostingCommand,
+	employer *domain.Employer,
 	placeTypeByCode map[string]location.PlaceType,
 	knownSkills map[string]struct{},
 	leafByCode map[string]bool,
@@ -182,7 +210,8 @@ func (u *CreateJobPosting) newDraft(
 		domain.JobPostingID(id),
 		publicID,
 		cmd.Title,
-		cmd.CompanyName,
+		cmd.EmployerPublicID,
+		employer,
 		cmd.Description,
 		cmd.Apply,
 		cmd.WorkTime,

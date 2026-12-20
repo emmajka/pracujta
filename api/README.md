@@ -163,5 +163,6 @@ Run the steps from `api/`. The rules for modules and layers are in
    `layer-domain` and `layer-port`, its `port/in`, `port/out` and `domain` to
    `layer-usecase`, and its `app/` to the deny list of `layer-adapter`.
 7. A package with database tests calls `pgtest.Run` from its `TestMain`, with
-   the module's migrations directory.
+   the module's migrations directory, and another module's too when its
+   tests read that module's tables.
 8. Run `make check`.

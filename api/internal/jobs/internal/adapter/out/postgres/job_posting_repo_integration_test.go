@@ -31,6 +31,7 @@ const (
 	jobPostingRepoFirstID        = "0190a000-0000-7000-8000-000000000001"
 	jobPostingRepoFirstPublicID  = "aaaaaaaaaa"
 	jobPostingRepoSecondPublicID = "bbbbbbbbbb"
+	jobPostingRepoEmployerID     = "0190a000-0000-7000-8000-00000000e001"
 )
 
 func TestMain(m *testing.M) {
@@ -60,10 +61,11 @@ func newJobPostingRepoTestSetup(t *testing.T) jobPostingRepoTest {
 
 func jobPostingRepoPosting(id, publicID string) *domain.JobPosting {
 	return &domain.JobPosting{
-		ID:       domain.JobPostingID(id),
-		PublicID: domain.JobPostingPublicID(publicID),
-		Title:    "Go developer",
-		Status:   domain.StatusDraft,
+		ID:         domain.JobPostingID(id),
+		PublicID:   domain.JobPostingPublicID(publicID),
+		Title:      "Go developer",
+		Status:     domain.StatusDraft,
+		EmployerID: jobPostingRepoEmployerID,
 	}
 }
 
@@ -173,7 +175,6 @@ func TestJobPostingRepo_Create_StoresScalarFields(t *testing.T) {
 
 			// Given
 			posting := jobPostingRepoPosting(jobPostingRepoFirstID, jobPostingRepoFirstPublicID)
-			posting.CompanyName = "Acme"
 			posting.Description = "First line\nSecond line"
 			posting.Apply = tt.apply
 			posting.WorkTime = tt.workTime
@@ -184,11 +185,10 @@ func TestJobPostingRepo_Create_StoresScalarFields(t *testing.T) {
 
 			// Then
 			require.NoError(t, actual)
-			var companyName, description, applyType, applyValue, workTime, seniority string
+			var description, applyType, applyValue, workTime, seniority string
 			require.NoError(t, ts.pool.QueryRow(t.Context(),
-				"SELECT company_name, description, apply_type, apply_value, work_time, seniority FROM jobs.job_postings").
-				Scan(&companyName, &description, &applyType, &applyValue, &workTime, &seniority))
-			assert.Equal(t, "Acme", companyName)
+				"SELECT description, apply_type, apply_value, work_time, seniority FROM jobs.job_postings").
+				Scan(&description, &applyType, &applyValue, &workTime, &seniority))
 			assert.Equal(t, "First line\nSecond line", description)
 			assert.Equal(t, tt.expectedApplyType, applyType)
 			assert.Equal(t, tt.expectedApplyValue, applyValue)
@@ -233,6 +233,30 @@ func TestJobPostingRepo_Create_StoresEverySeniority(t *testing.T) {
 	}
 }
 
+func TestJobPostingRepo_Create_StoresEmployerID(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingRepoTestSetup(t)
+
+	// Given
+	posting := jobPostingRepoPosting(jobPostingRepoFirstID, jobPostingRepoFirstPublicID)
+
+	// When
+	actual := ts.target.Create(t.Context(), posting)
+
+	// Then
+	require.NoError(t, actual)
+	var employerID string
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT employer_id::text FROM jobs.job_postings").Scan(&employerID))
+	assert.Equal(t, "0190a000-0000-7000-8000-00000000e001", employerID)
+	var companyNameColumns int
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT count(*) FROM information_schema.columns "+
+			"WHERE table_schema = 'jobs' AND table_name = 'job_postings' AND column_name = 'company_name'").
+		Scan(&companyNameColumns))
+	assert.Equal(t, 0, companyNameColumns)
+}
+
 func TestJobPostingRepo_Create_StoresAbsentFieldsAsNull(t *testing.T) {
 	t.Parallel()
 	ts := newJobPostingRepoTestSetup(t)
@@ -245,11 +269,10 @@ func TestJobPostingRepo_Create_StoresAbsentFieldsAsNull(t *testing.T) {
 
 	// Then
 	require.NoError(t, actual)
-	var companyName, description, applyType, applyValue, workTime, seniority *string
+	var description, applyType, applyValue, workTime, seniority *string
 	require.NoError(t, ts.pool.QueryRow(t.Context(),
-		"SELECT company_name, description, apply_type, apply_value, work_time, seniority FROM jobs.job_postings").
-		Scan(&companyName, &description, &applyType, &applyValue, &workTime, &seniority))
-	assert.Nil(t, companyName)
+		"SELECT description, apply_type, apply_value, work_time, seniority FROM jobs.job_postings").
+		Scan(&description, &applyType, &applyValue, &workTime, &seniority))
 	assert.Nil(t, description)
 	assert.Nil(t, applyType)
 	assert.Nil(t, applyValue)
@@ -487,20 +510,22 @@ func TestJobPostingRepo_GetByPublicID_ReturnsStoredFields(t *testing.T) {
 
 	// Given
 	_, err := ts.pool.Exec(t.Context(), `INSERT INTO jobs.job_postings (
-		id, public_id, title, status, company_name, description,
+		id, public_id, title, status, employer_id, description,
 		apply_type, apply_value, work_time, seniority
 	) VALUES
 		('0190a000-0000-7000-8000-000000000001', 'aaaaaaaaaa', 'Other', 'draft',
-			'Other Co', 'Other text', 'link', 'https://example.com/other', 'full_time', 'junior'),
+			'0190a000-0000-7000-8000-00000000e001', 'Other text', 'link', 'https://example.com/other',
+			'full_time', 'junior'),
 		('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'ł Go developer', 'draft',
-			'Acme ł', 'ł line one', 'email', 'jobs@example.com', 'part_time', 'senior')`)
+			'0190a000-0000-7000-8000-00000000e002', 'ł line one', 'email', 'jobs@example.com',
+			'part_time', 'senior')`)
 	require.NoError(t, err)
 	expected := &domain.JobPosting{
 		ID:          "0190a000-0000-7000-8000-000000000002",
 		PublicID:    "bbbbbbbbbb",
 		Title:       "ł Go developer",
 		Status:      "draft",
-		CompanyName: "Acme ł",
+		EmployerID:  "0190a000-0000-7000-8000-00000000e002",
 		Description: "ł line one",
 		Apply:       domain.Apply{Kind: "email", Value: "jobs@example.com"},
 		WorkTime:    "part_time",
@@ -520,14 +545,16 @@ func TestJobPostingRepo_GetByPublicID_ReturnsZeroValuesForNulls(t *testing.T) {
 	ts := newJobPostingRepoTestSetup(t)
 
 	// Given
-	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
-		"VALUES ('0190a000-0000-7000-8000-000000000001', 'aaaaaaaaaa', 'Go developer', 'draft')")
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status, employer_id) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000001', 'aaaaaaaaaa', 'Go developer', 'draft', "+
+		"'0190a000-0000-7000-8000-00000000e001')")
 	require.NoError(t, err)
 	expected := &domain.JobPosting{
-		ID:       "0190a000-0000-7000-8000-000000000001",
-		PublicID: "aaaaaaaaaa",
-		Title:    "Go developer",
-		Status:   "draft",
+		ID:         "0190a000-0000-7000-8000-000000000001",
+		PublicID:   "aaaaaaaaaa",
+		Title:      "Go developer",
+		Status:     "draft",
+		EmployerID: jobPostingRepoEmployerID,
 	}
 
 	// When
@@ -543,8 +570,8 @@ func TestJobPostingRepo_GetByPublicID_ReturnsNotFoundForUnknownID(t *testing.T) 
 	ts := newJobPostingRepoTestSetup(t)
 
 	// Given
-	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
-		"VALUES ('0190a000-0000-7000-8000-000000000001', 'aaaaaaaaaa', 'Go developer', 'draft')")
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status, employer_id) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000001', 'aaaaaaaaaa', 'Go developer', 'draft', '0190a000-0000-7000-8000-00000000e001')")
 	require.NoError(t, err)
 
 	// When

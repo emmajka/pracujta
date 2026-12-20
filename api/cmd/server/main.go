@@ -49,11 +49,15 @@ func run() error {
 
 	uuidGen := uuid.NewGenerator()
 	publicIDGen := publicid.NewGenerator()
-
 	// One pool serves every module. Each module gets its own pg.NewDB, because
 	// the transaction in a context belongs to the DB that started it.
-	jobsModule := jobs.NewModule(pg.NewDB(pool), uuidGen, publicIDGen)
-	employersModule := employers.NewModule(pg.NewDB(pool), uuidGen, publicIDGen)
+	employersDB := pg.NewDB(pool)
+	jobsDB := pg.NewDB(pool)
+
+	employersModule := employers.NewModule(employersDB, uuidGen, publicIDGen)
+
+	employerClient := jobs.NewEmployerClient(employersModule.Bridge)
+	jobsModule := jobs.NewModule(jobsDB, employerClient, uuidGen, publicIDGen)
 
 	httpAddr := net.JoinHostPort(cfg.HTTPHost, strconv.Itoa(int(cfg.HTTPPort)))
 	srv := httpserver.New(httpAddr, routes(jobsModule, employersModule))

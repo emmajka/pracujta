@@ -9,7 +9,7 @@ in `vision.md`. One epic is written: `epics/job-posting-lifecycle.md`. For
 the others, the names below are the working list.
 
 ## Where we are
-The API can create a job posting as a draft, with a title, company name,
+The API can create a job posting as a draft, with a title, employer,
 description, how to apply, work time, seniority and locations
 (`POST /api/v1/jobs`), and read one back in any status
 (`GET /api/v1/jobs/{id}`). There is no authentication, no way to edit or list

@@ -9,7 +9,7 @@ import (
 
 type createJobPostingRequest struct {
 	Title           string                  `json:"title"`
-	CompanyName     *string                 `json:"companyName"`
+	EmployerID      string                  `json:"employerId"`
 	Description     *string                 `json:"description"`
 	Apply           *applyRequest           `json:"apply"`
 	WorkTime        *string                 `json:"workTime"`
@@ -53,13 +53,13 @@ type payRequest struct {
 
 func (req createJobPostingRequest) command() in.CreateJobPostingCommand {
 	cmd := in.CreateJobPostingCommand{
-		Title:       req.Title,
-		CompanyName: req.CompanyName,
-		Description: req.Description,
-		WorkTime:    req.WorkTime,
-		Seniority:   req.Seniority,
-		Skills:      req.Skills,
-		Categories:  req.Categories,
+		Title:            req.Title,
+		EmployerPublicID: req.EmployerID,
+		Description:      req.Description,
+		WorkTime:         req.WorkTime,
+		Seniority:        req.Seniority,
+		Skills:           req.Skills,
+		Categories:       req.Categories,
 	}
 	if req.Apply != nil {
 		cmd.Apply = &domain.ApplyInput{Type: req.Apply.Type, Value: req.Apply.Value}

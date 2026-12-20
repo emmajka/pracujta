@@ -32,9 +32,10 @@ func AdminURL() string {
 	return defaultAdminURL
 }
 
-// Run migrates a template database from migrationsDir, runs the package's
-// tests and drops the template. TestMain passes the result to os.Exit.
-func Run(m *testing.M, migrationsDir string) int {
+// Run migrates a template database from every directory in migrationsDirs,
+// runs the package's tests and drops the template. TestMain passes the result
+// to os.Exit.
+func Run(m *testing.M, migrationsDirs ...string) int {
 	ctx := context.Background()
 	adminURL := AdminURL()
 
@@ -46,7 +47,7 @@ func Run(m *testing.M, migrationsDir string) int {
 	manager, err := pgdbtemplate.NewTemplateManager(pgdbtemplate.Config{
 		ConnectionProvider: provider,
 		MigrationRunner: pgdbtemplate.NewFileMigrationRunner(
-			[]string{migrationsDir}, pgdbtemplate.AlphabeticalMigrationFilesSorting),
+			migrationsDirs, pgdbtemplate.AlphabeticalMigrationFilesSorting),
 	})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "create template manager:", err)

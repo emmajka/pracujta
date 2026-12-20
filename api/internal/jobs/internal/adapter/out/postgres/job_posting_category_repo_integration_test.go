@@ -37,8 +37,8 @@ func newJobPostingCategoryRepoTestSetup(t *testing.T) jobPostingCategoryRepoTest
 
 	pool := pgtest.NewPool(t)
 	db := pg.NewDB(pool)
-	_, err := pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
-		"VALUES ($1, 'aaaaaaaaaa', 'Go developer', 'draft')", jobPostingCategoryRepoPostingID)
+	_, err := pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status, employer_id) "+
+		"VALUES ($1, 'aaaaaaaaaa', 'Go developer', 'draft', '0190a000-0000-7000-8000-00000000e001')", jobPostingCategoryRepoPostingID)
 	require.NoError(t, err)
 	_, err = pool.Exec(t.Context(), "INSERT INTO jobs.categories (code) VALUES ('backend'), ('frontend')")
 	require.NoError(t, err)
@@ -207,8 +207,8 @@ func TestJobPostingCategoryRepo_Create_StoresSameCategoryForAnotherPosting(t *te
 	ts := newJobPostingCategoryRepoTestSetup(t)
 
 	// Given
-	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
-		"VALUES ('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'Go developer', 'draft')")
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status, employer_id) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'Go developer', 'draft', '0190a000-0000-7000-8000-00000000e001')")
 	require.NoError(t, err)
 	categories := []category.Code{"backend"}
 	require.NoError(t, ts.target.Create(t.Context(), jobPostingCategoryRepoPostingID, categories))
@@ -316,8 +316,8 @@ func TestJobPostingCategoryRepo_GetByJobPostingID_ReturnsNothingForPostingWithou
 	ts := newJobPostingCategoryRepoTestSetup(t)
 
 	// Given
-	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
-		"VALUES ('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'Other', 'draft')")
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status, employer_id) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000002', 'bbbbbbbbbb', 'Other', 'draft', '0190a000-0000-7000-8000-00000000e001')")
 	require.NoError(t, err)
 	_, err = ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_posting_categories "+
 		"(job_posting_id, position, category_code) "+

@@ -16,24 +16,24 @@ entry 76, which is done.
 
 ## Done when
 Step 1
-- [ ] `TestNewDraft_RejectsEmployerID` (table): given a missing or blank value,
+- [x] `TestNewDraft_RejectsEmployerID` (table): given a missing or blank value,
   when built, then `required`. 65 runes: `too_long`. A line break or control
   character: `invalid_characters`. No employer found: `unknown_value`.
-- [ ] `TestCreateJobPosting_StoresEmployerUUID`: given a client that finds the
+- [x] `TestCreateJobPosting_StoresEmployerUUID`: given a client that finds the
   employer, when created, then the posting holds its UUID and the client got
   the trimmed public ID.
-- [ ] `TestCreateJobPosting_UnknownEmployer`: given `ErrEmployerNotFound`, when
+- [x] `TestCreateJobPosting_UnknownEmployer`: given `ErrEmployerNotFound`, when
   created, then 422 `unknown_value`, nothing saved. Other client errors return.
-- [ ] `TestCreateJobPosting_SkipsLookupForInvalidEmployerID`: given a control
+- [x] `TestCreateJobPosting_SkipsLookupForInvalidEmployerID`: given a control
   character in `employerId`, when created, then 422 and no client call.
-- [ ] `TestCreateJobPosting_LooksUpEmployerOutsideTransaction`: given a fake
+- [x] `TestCreateJobPosting_LooksUpEmployerOutsideTransaction`: given a fake
   transaction provider that fails a client call made inside a transaction,
   when created, then it passes.
-- [ ] `TestJobPostingRepo_Create_StoresEmployerID` (integration): given a
+- [x] `TestJobPostingRepo_Create_StoresEmployerID` (integration): given a
   draft, when saved, then the row has `employer_id` and no `company_name`.
-- [ ] `TestCreateJobPosting_Returns422ForEmployerID` and
+- [x] `TestCreateJobPosting_Returns422ForEmployerID` and
   `_Returns400ForCompanyName` (rest): the old field is unknown.
-- [ ] `TestJobs_CreateWithEmployerOverHTTP` (integration; `pgtest.Run` takes
+- [x] `TestJobs_CreateWithEmployerOverHTTP` (integration; `pgtest.Run` takes
   both migration dirs): given an employer, a draft gives 201, unknown gives 422.
 Step 2
 - [ ] `TestGetJobPosting_ReturnsEmployer`: given a stored posting, when read,

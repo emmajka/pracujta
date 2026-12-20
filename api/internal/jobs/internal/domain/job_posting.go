@@ -19,7 +19,6 @@ const StatusDraft Status = "draft"
 
 const (
 	maxTitleRunes       = 200
-	maxCompanyNameRunes = 200
 	maxDescriptionRunes = 20000
 )
 
@@ -29,7 +28,7 @@ type JobPosting struct {
 	PublicID        JobPostingPublicID
 	Title           string
 	Status          Status
-	CompanyName     string // typed text until accounts exist (backlog 49)
+	EmployerID      EmployerID
 	Description     string
 	Apply           Apply
 	WorkTime        WorkTime
@@ -41,14 +40,17 @@ type JobPosting struct {
 }
 
 // NewDraft returns a *validation.Error when a field breaks a rule. A nil pointer
-// means the field was not sent. placeTypeByCode has each known code's type, and
+// means the field was not sent, but a nil employer means that none has the
+// employerPublicID. placeTypeByCode has each known code's type, and
 // knownSkills holds each skill code that exists, and leafByCode maps each
 // category code that exists to whether it is a leaf.
 func NewDraft(
 	id JobPostingID,
 	publicID JobPostingPublicID,
 	title string,
-	companyName, description *string,
+	employerPublicID string,
+	employer *Employer,
+	description *string,
 	apply *ApplyInput,
 	workTime, seniority *string,
 	locations []location.Input,
@@ -72,8 +74,13 @@ func NewDraft(
 		errs = append(errs, validation.FieldError{Field: "title", Code: validation.CodeRequired})
 	}
 
-	posting.CompanyName, problems = validation.OptionalText("companyName", companyName, maxCompanyNameRunes, false)
-	errs = append(errs, problems...)
+	if _, problems = NewEmployerPublicID(employerPublicID); len(problems) > 0 {
+		errs = append(errs, problems...)
+	} else if employer == nil {
+		errs = append(errs, validation.FieldError{Field: "employerId", Code: validation.CodeUnknownValue})
+	} else {
+		posting.EmployerID = employer.ID
+	}
 	posting.Description, problems = validation.OptionalText("description", description, maxDescriptionRunes, true)
 	errs = append(errs, problems...)
 	posting.Apply, problems = newApply(apply)

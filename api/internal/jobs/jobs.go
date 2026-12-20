@@ -23,7 +23,12 @@ type Module struct {
 	GetJobPosting    http.HandlerFunc
 }
 
-func NewModule(db *pg.DB, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDGenerator) Module {
+func NewModule(
+	db *pg.DB,
+	employerClient out.EmployerClient,
+	uuidGen out.UUIDGenerator,
+	publicIDGen out.PublicIDGenerator,
+) Module {
 	jobPostingRepo := postgres.NewJobPostingRepo(db)
 	jobPostingLocationRepo := postgres.NewJobPostingLocationRepo(db)
 	jobPostingContractOptionRepo := postgres.NewJobPostingContractOptionRepo(db)
@@ -42,6 +47,7 @@ func NewModule(db *pg.DB, uuidGen out.UUIDGenerator, publicIDGen out.PublicIDGen
 		locationRepo,
 		skillRepo,
 		categoryRepo,
+		employerClient,
 		uuidGen,
 		publicIDGen,
 	)

@@ -147,15 +147,15 @@ func TestHandler_CreateJobPosting_MapsScalarFieldsToCommand(t *testing.T) {
 	}{
 		{
 			name: "all five fields",
-			body: `{"title":"Go developer","companyName":"Acme","description":"First line\nł",` +
+			body: `{"title":"Go developer","employerId":"emp-1","description":"First line\nł",` +
 				`"apply":{"type":"link","value":"https://example.com/apply"},"workTime":"part_time","seniority":"mid"}`,
 			expected: in.CreateJobPostingCommand{
-				Title:       "Go developer",
-				CompanyName: new("Acme"),
-				Description: new("First line\nł"),
-				Apply:       &domain.ApplyInput{Type: "link", Value: "https://example.com/apply"},
-				WorkTime:    new("part_time"),
-				Seniority:   new("mid"),
+				Title:            "Go developer",
+				EmployerPublicID: "emp-1",
+				Description:      new("First line\nł"),
+				Apply:            &domain.ApplyInput{Type: "link", Value: "https://example.com/apply"},
+				WorkTime:         new("part_time"),
+				Seniority:        new("mid"),
 			},
 		},
 		{
@@ -165,14 +165,14 @@ func TestHandler_CreateJobPosting_MapsScalarFieldsToCommand(t *testing.T) {
 		},
 		{
 			name: "empty values are passed on",
-			body: `{"title":"Go developer","companyName":"","description":"","apply":{},"workTime":"","seniority":""}`,
+			body: `{"title":"Go developer","employerId":"","description":"","apply":{},"workTime":"","seniority":""}`,
 			expected: in.CreateJobPostingCommand{
-				Title:       "Go developer",
-				CompanyName: new(""),
-				Description: new(""),
-				Apply:       &domain.ApplyInput{},
-				WorkTime:    new(""),
-				Seniority:   new(""),
+				Title:            "Go developer",
+				EmployerPublicID: "",
+				Description:      new(""),
+				Apply:            &domain.ApplyInput{},
+				WorkTime:         new(""),
+				Seniority:        new(""),
 			},
 		},
 	}
@@ -350,6 +350,60 @@ func TestHandler_CreateJobPosting_MapsContractOptionsToCommand(t *testing.T) {
 			assert.Equal(t, 201, rec.Code)
 		})
 	}
+}
+
+func TestHandler_CreateJobPosting_Returns422ForEmployerID(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		code     string
+		expected string
+	}{
+		{name: "missing", code: "required", expected: `{"errors":[{"field":"employerId","code":"required"}]}`},
+		{name: "too long", code: "too_long", expected: `{"errors":[{"field":"employerId","code":"too_long"}]}`},
+		{
+			name:     "control character",
+			code:     "invalid_characters",
+			expected: `{"errors":[{"field":"employerId","code":"invalid_characters"}]}`,
+		},
+		{name: "unknown employer", code: "unknown_value", expected: `{"errors":[{"field":"employerId","code":"unknown_value"}]}`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newHandlerTestSetup(t)
+
+			// Given
+			rec := httptest.NewRecorder()
+			req := handlerCreateRequest(t, `{"title":"Go developer","employerId":"emp-9"}`)
+			err := &validation.Error{Fields: []validation.FieldError{{Field: "employerId", Code: tt.code}}}
+			ts.createJobPostingUseCaseMock.EXPECT().Create(mock.Anything, mock.Anything).Return(nil, err).Once()
+
+			// When
+			ts.target.CreateJobPosting(rec, req)
+
+			// Then
+			assert.Equal(t, 422, rec.Code)
+			assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
+			assert.JSONEq(t, tt.expected, rec.Body.String())
+		})
+	}
+}
+
+func TestHandler_CreateJobPosting_Returns400ForCompanyName(t *testing.T) {
+	t.Parallel()
+	ts := newHandlerTestSetup(t)
+
+	// Given
+	rec := httptest.NewRecorder()
+	req := handlerCreateRequest(t, `{"title":"Go developer","companyName":"Acme"}`)
+
+	// When
+	ts.target.CreateJobPosting(rec, req)
+
+	// Then
+	assert.Equal(t, 400, rec.Code)
 }
 
 func TestHandler_CreateJobPosting_MapsSkillsToCommand(t *testing.T) {
@@ -534,9 +588,9 @@ func TestHandler_CreateJobPosting_Returns422WithFieldErrors(t *testing.T) {
 			name: "several fields keep their order",
 			err: &validation.Error{Fields: []validation.FieldError{
 				{Field: "title", Code: "too_long"},
-				{Field: "companyName", Code: "required"},
+				{Field: "employerId", Code: "required"},
 			}},
-			expected: `{"errors":[{"field":"title","code":"too_long"},{"field":"companyName","code":"required"}]}`,
+			expected: `{"errors":[{"field":"title","code":"too_long"},{"field":"employerId","code":"required"}]}`,
 		},
 		{
 			name:     "wrapped validation error",

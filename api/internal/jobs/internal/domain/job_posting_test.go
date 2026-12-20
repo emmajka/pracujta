@@ -21,7 +21,6 @@ import (
 // newDraftArgs holds the arguments of NewDraft that the cases vary.
 type newDraftArgs struct {
 	title           string
-	companyName     *string
 	description     *string
 	apply           *domain.ApplyInput
 	workTime        *string
@@ -33,13 +32,28 @@ type newDraftArgs struct {
 	knownSkills     map[string]struct{}
 	categories      []string
 	leafByCode      map[string]bool
+
+	// employerPublicID nil means a valid ID of an employer that exists. Then
+	// employer is ignored.
+	employerPublicID *string
+	employer         *domain.Employer
+}
+
+// newDraftEmployer is the employer that a case gets when it names none.
+func newDraftEmployer() *domain.Employer {
+	return &domain.Employer{ID: "employer-1", PublicID: "emp-1", Name: "Acme"}
 }
 
 func newDraftFromArgs(t *testing.T, args newDraftArgs) (*domain.JobPosting, error) {
 	t.Helper()
 
+	employerPublicID, employer := "emp-1", newDraftEmployer()
+	if args.employerPublicID != nil {
+		employerPublicID, employer = *args.employerPublicID, args.employer
+	}
+
 	return domain.NewDraft(
-		"job-1", "abcdefghjk", args.title, args.companyName, args.description,
+		"job-1", "abcdefghjk", args.title, employerPublicID, employer, args.description,
 		args.apply, args.workTime, args.seniority, args.locations, args.placeTypeByCode,
 		args.contractOptions, args.skills, args.knownSkills, args.categories, args.leafByCode,
 	)
@@ -70,7 +84,7 @@ func TestNewDraft(t *testing.T) {
 			t.Parallel()
 
 			// Given
-			expected := &domain.JobPosting{ID: "job-1", PublicID: "abcdefghjk", Title: tt.expectedTitle, Status: "draft"}
+			expected := &domain.JobPosting{ID: "job-1", PublicID: "abcdefghjk", Title: tt.expectedTitle, Status: "draft", EmployerID: "employer-1"}
 
 			// When
 			actual, err := newDraftFromArgs(t, newDraftArgs{title: tt.title})
@@ -125,6 +139,92 @@ func TestNewDraft_Rejects(t *testing.T) {
 	}
 }
 
+func TestNewDraft_StoresEmployerID(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name             string
+		employerPublicID string
+	}{
+		{name: "plain public ID", employerPublicID: "emp-1"},
+		{name: "surrounding whitespace is not an error", employerPublicID: " \temp-1\n "},
+		{name: "64 runes is the limit", employerPublicID: strings.Repeat("ł", 64)},
+		{name: "whitespace is trimmed before counting", employerPublicID: " " + strings.Repeat("a", 64) + " "},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Given
+			employer := &domain.Employer{ID: "employer-9", PublicID: "emp-9", Name: "Beta"}
+
+			// When
+			actual, err := newDraftFromArgs(t, newDraftArgs{
+				title:            "Go developer",
+				employerPublicID: &tt.employerPublicID,
+				employer:         employer,
+			})
+
+			// Then
+			require.NoError(t, err)
+			assert.Equal(t, domain.EmployerID("employer-9"), actual.EmployerID, "NewDraft(%q)", tt.employerPublicID)
+		})
+	}
+}
+
+func TestNewDraft_RejectsEmployerID(t *testing.T) {
+	t.Parallel()
+
+	required := []validation.FieldError{{Field: "employerId", Code: "required"}}
+	tooLong := []validation.FieldError{{Field: "employerId", Code: "too_long"}}
+	invalidCharacters := []validation.FieldError{{Field: "employerId", Code: "invalid_characters"}}
+	unknownValue := []validation.FieldError{{Field: "employerId", Code: "unknown_value"}}
+	tests := []struct {
+		name             string
+		employerPublicID string
+		employer         *domain.Employer
+		expected         []validation.FieldError
+	}{
+		{name: "empty is required", employerPublicID: "", expected: required},
+		{name: "spaces only is required", employerPublicID: "   ", expected: required},
+		{name: "tab, newline and no-break space only is required", employerPublicID: "\t\n ", expected: required},
+		{name: "zero width space only is required", employerPublicID: "\u200b", expected: required},
+		{name: "65 runes is too long", employerPublicID: strings.Repeat("a", 65), expected: tooLong},
+		{name: "65 multibyte runes is too long", employerPublicID: strings.Repeat("ł", 65), expected: tooLong},
+		{name: "line break inside", employerPublicID: "emp\n1", expected: invalidCharacters},
+		{name: "tab inside", employerPublicID: "emp\t1", expected: invalidCharacters},
+		{name: "NUL", employerPublicID: "emp\x001", expected: invalidCharacters},
+		{name: "invalid UTF-8", employerPublicID: "emp\xff1", expected: invalidCharacters},
+		{name: "right-to-left override inside", employerPublicID: "emp\u202e1", expected: invalidCharacters},
+		{name: "line separator inside", employerPublicID: "emp\u20281", expected: invalidCharacters},
+		{name: "no employer found is unknown", employerPublicID: "emp-9", employer: nil, expected: unknownValue},
+		{
+			name:             "an employer given for a broken ID is not used",
+			employerPublicID: "emp\n1",
+			employer:         &domain.Employer{ID: "employer-9", PublicID: "emp-9", Name: "Beta"},
+			expected:         invalidCharacters,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// When
+			actual, err := newDraftFromArgs(t, newDraftArgs{
+				title:            "Go developer",
+				employerPublicID: &tt.employerPublicID,
+				employer:         tt.employer,
+			})
+
+			// Then
+			var invalid *validation.Error
+			require.ErrorAs(t, err, &invalid)
+			assert.Equal(t, tt.expected, invalid.Fields, "NewDraft(%q)", tt.employerPublicID)
+			assert.Nil(t, actual)
+		})
+	}
+}
+
 func TestNewDraft_OptionalFields(t *testing.T) {
 	t.Parallel()
 
@@ -134,11 +234,9 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 		expected domain.JobPosting
 	}{
 		{name: "optional fields absent", input: newDraftArgs{}, expected: domain.JobPosting{}},
-		{name: "company name of zero width spaces only is absent", input: newDraftArgs{companyName: new("\u200b\u200b")}, expected: domain.JobPosting{}},
 		{
 			name: "all fields",
 			input: newDraftArgs{
-				companyName: new(" Acme "),
 				description: new(" Build things.\nWork in a team. "),
 				apply:       &domain.ApplyInput{Type: "link", Value: "https://example.com/jobs/1"},
 				workTime:    new("full_time"),
@@ -153,7 +251,6 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 				placeTypeByCode: map[string]location.PlaceType{"PL": "country", "gn-1": "city"},
 			},
 			expected: domain.JobPosting{
-				CompanyName: "Acme",
 				Description: "Build things.\nWork in a team.",
 				Apply:       domain.Apply{Kind: "link", Value: "https://example.com/jobs/1"},
 				WorkTime:    "full_time",
@@ -169,13 +266,8 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 		},
 		{
 			name:     "blank optional text counts as absent",
-			input:    newDraftArgs{companyName: new("  "), description: new("\n\t ")},
+			input:    newDraftArgs{description: new("\n\t ")},
 			expected: domain.JobPosting{},
-		},
-		{
-			name:     "company name of 200 runes is the limit",
-			input:    newDraftArgs{companyName: new(strings.Repeat("ł", 200))},
-			expected: domain.JobPosting{CompanyName: strings.Repeat("ł", 200)},
 		},
 		{
 			name:     "description of 20000 runes is the limit",
@@ -197,6 +289,7 @@ func TestNewDraft_OptionalFields(t *testing.T) {
 			input.title = "Go developer"
 			expected := tt.expected
 			expected.ID, expected.PublicID, expected.Title, expected.Status = "job-1", "abcdefghjk", "Go developer", "draft"
+			expected.EmployerID = "employer-1"
 
 			// When
 			actual, err := newDraftFromArgs(t, input)
@@ -219,34 +312,14 @@ func TestNewDraft_RejectsOptionalFields(t *testing.T) {
 		{
 			name: "a broken location is reported beside another broken field",
 			input: newDraftArgs{
-				companyName:     new(strings.Repeat("a", 201)),
+				description:     new(strings.Repeat("a", 20001)),
 				locations:       []location.Input{{Code: "PL", WorkModel: "office"}},
 				placeTypeByCode: map[string]location.PlaceType{"PL": "country"},
 			},
 			expected: []validation.FieldError{
-				{Field: "companyName", Code: "too_long"},
+				{Field: "description", Code: "too_long"},
 				{Field: "locations[0].code", Code: "not_allowed"},
 			},
-		},
-		{
-			name:     "company name of 201 runes is too long",
-			input:    newDraftArgs{companyName: new(strings.Repeat("ł", 201))},
-			expected: []validation.FieldError{{Field: "companyName", Code: "too_long"}},
-		},
-		{
-			name:     "company name with a line break",
-			input:    newDraftArgs{companyName: new("Acme\nLtd")},
-			expected: []validation.FieldError{{Field: "companyName", Code: "invalid_characters"}},
-		},
-		{
-			name:     "company name with a tab",
-			input:    newDraftArgs{companyName: new("Acme\tLtd")},
-			expected: []validation.FieldError{{Field: "companyName", Code: "invalid_characters"}},
-		},
-		{
-			name:     "company name with a right-to-left override",
-			input:    newDraftArgs{companyName: new("Acme\u202eLtd")},
-			expected: []validation.FieldError{{Field: "companyName", Code: "invalid_characters"}},
 		},
 		{
 			name:     "description with a line separator",
@@ -284,18 +357,18 @@ func TestNewDraft_ReportsEveryBrokenRuleInFieldOrder(t *testing.T) {
 
 	// Given
 	input := newDraftArgs{
-		companyName:     new(strings.Repeat("a", 201)),
-		description:     new("a\x00b"),
-		apply:           &domain.ApplyInput{Type: "link", Value: "http://example.com"},
-		workTime:        new("x"),
-		seniority:       new("x"),
-		locations:       []location.Input{{Code: "PL", WorkModel: "x"}},
-		placeTypeByCode: map[string]location.PlaceType{"PL": "country"},
-		contractOptions: []domain.ContractOptionInput{{Type: "x"}},
+		employerPublicID: new(strings.Repeat("a", 65)),
+		description:      new("a\x00b"),
+		apply:            &domain.ApplyInput{Type: "link", Value: "http://example.com"},
+		workTime:         new("x"),
+		seniority:        new("x"),
+		locations:        []location.Input{{Code: "PL", WorkModel: "x"}},
+		placeTypeByCode:  map[string]location.PlaceType{"PL": "country"},
+		contractOptions:  []domain.ContractOptionInput{{Type: "x"}},
 	}
 	expected := []validation.FieldError{
 		{Field: "title", Code: "required"},
-		{Field: "companyName", Code: "too_long"},
+		{Field: "employerId", Code: "too_long"},
 		{Field: "description", Code: "invalid_characters"},
 		{Field: "apply.value", Code: "invalid_format"},
 		{Field: "workTime", Code: "unknown_value"},

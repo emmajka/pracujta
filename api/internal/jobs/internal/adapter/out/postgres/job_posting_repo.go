@@ -33,7 +33,7 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 			public_id,
 			title,
 			status,
-			company_name,
+			employer_id,
 			description,
 			apply_type,
 			apply_value,
@@ -45,7 +45,7 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 			@public_id,
 			@title,
 			@status,
-			@company_name,
+			@employer_id,
 			@description,
 			@apply_type,
 			@apply_value,
@@ -54,16 +54,16 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 		)`
 
 	_, err := r.db.Executor(ctx).Exec(ctx, query, pgx.StrictNamedArgs{
-		"id":           string(posting.ID),
-		"public_id":    string(posting.PublicID),
-		"title":        posting.Title,
-		"status":       string(posting.Status),
-		"company_name": pg.NullIfZero(posting.CompanyName),
-		"description":  pg.NullIfZero(posting.Description),
-		"apply_type":   pg.NullIfZero(string(posting.Apply.Kind)),
-		"apply_value":  pg.NullIfZero(posting.Apply.Value),
-		"work_time":    pg.NullIfZero(string(posting.WorkTime)),
-		"seniority":    pg.NullIfZero(string(posting.Seniority)),
+		"id":          string(posting.ID),
+		"public_id":   string(posting.PublicID),
+		"title":       posting.Title,
+		"status":      string(posting.Status),
+		"employer_id": string(posting.EmployerID),
+		"description": pg.NullIfZero(posting.Description),
+		"apply_type":  pg.NullIfZero(string(posting.Apply.Kind)),
+		"apply_value": pg.NullIfZero(posting.Apply.Value),
+		"work_time":   pg.NullIfZero(string(posting.WorkTime)),
+		"seniority":   pg.NullIfZero(string(posting.Seniority)),
 	})
 	// Only a broken public ID constraint means a retry with a new ID can work.
 	// Any other violation, such as a duplicate id, stays a plain error. A row
@@ -90,7 +90,7 @@ func (r *JobPostingRepo) GetByPublicID(
 			public_id,
 			title,
 			status,
-			company_name,
+			employer_id::text,
 			description,
 			apply_type,
 			apply_value,
@@ -101,7 +101,6 @@ func (r *JobPostingRepo) GetByPublicID(
 
 	var (
 		posting     domain.JobPosting
-		companyName *string
 		description *string
 		applyType   *string
 		applyValue  *string
@@ -113,7 +112,7 @@ func (r *JobPostingRepo) GetByPublicID(
 		&posting.PublicID,
 		&posting.Title,
 		&posting.Status,
-		&companyName,
+		&posting.EmployerID,
 		&description,
 		&applyType,
 		&applyValue,
@@ -127,7 +126,6 @@ func (r *JobPostingRepo) GetByPublicID(
 		return nil, fmt.Errorf("query row: %w", pg.WrapError(err))
 	}
 
-	posting.CompanyName = pg.ZeroIfNil(companyName)
 	posting.Description = pg.ZeroIfNil(description)
 	posting.Apply = domain.Apply{
 		Kind:  domain.ApplyKind(pg.ZeroIfNil(applyType)),

@@ -16,6 +16,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"pracujta/internal/employers"
 	"pracujta/internal/jobs"
 	"pracujta/internal/jobs/internal/port/out"
 	portoutMocks "pracujta/internal/jobs/internal/port/out/mocks"
@@ -26,7 +27,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	os.Exit(pgtest.Run(m, "migrations"))
+	os.Exit(pgtest.Run(m, "migrations", "../employers/migrations"))
 }
 
 type jobsTest struct {
@@ -39,12 +40,21 @@ func newJobsTestSetup(t *testing.T, publicIDGen out.PublicIDGenerator) jobsTest 
 	t.Helper()
 
 	pool := pgtest.NewPool(t)
+	bridge := employers.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator()).Bridge
 
 	return jobsTest{
 		pool: pool,
 
-		target: jobs.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicIDGen),
+		target: jobs.NewModule(pg.NewDB(pool), jobs.NewEmployerClient(bridge), uuid.NewGenerator(), publicIDGen),
 	}
+}
+
+func jobsStoreEmployer(t *testing.T, pool *pgxpool.Pool) {
+	t.Helper()
+
+	_, err := pool.Exec(t.Context(), "INSERT INTO employers.employers (id, public_id, name) "+
+		"VALUES ('0190a000-0000-7000-8000-00000000e001', 'cccccccccc', 'Acme ł')")
+	require.NoError(t, err)
 }
 
 func jobsCreateRequest(ctx context.Context, body string) *http.Request {
@@ -65,7 +75,8 @@ func TestModule_CreateJobPosting_Returns201AndStoresPosting(t *testing.T) {
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer"}`)
+	jobsStoreEmployer(t, ts.pool)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc"}`)
 	recorder := httptest.NewRecorder()
 
 	// When
@@ -97,7 +108,8 @@ func TestModule_CreateJobPosting_Returns201AndStoresScalarFields(t *testing.T) {
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","companyName":"Acme",`+
+	jobsStoreEmployer(t, ts.pool)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc","employerId":"cccccccccc",`+
 		`"description":"First line\nł","apply":{"type":"email","value":"jobs@example.com"},"workTime":"full_time",`+
 		`"seniority":"lead"}`)
 	recorder := httptest.NewRecorder()
@@ -107,11 +119,10 @@ func TestModule_CreateJobPosting_Returns201AndStoresScalarFields(t *testing.T) {
 
 	// Then
 	require.Equal(t, 201, recorder.Code)
-	var companyName, description, applyType, applyValue, workTime, seniority string
+	var description, applyType, applyValue, workTime, seniority string
 	require.NoError(t, ts.pool.QueryRow(t.Context(),
-		"SELECT company_name, description, apply_type, apply_value, work_time, seniority FROM jobs.job_postings").
-		Scan(&companyName, &description, &applyType, &applyValue, &workTime, &seniority))
-	assert.Equal(t, "Acme", companyName)
+		"SELECT description, apply_type, apply_value, work_time, seniority FROM jobs.job_postings").
+		Scan(&description, &applyType, &applyValue, &workTime, &seniority))
 	assert.Equal(t, "First line\nł", description)
 	assert.Equal(t, "email", applyType)
 	assert.Equal(t, "jobs@example.com", applyValue)
@@ -124,7 +135,8 @@ func TestModule_CreateJobPosting_Returns422AndStoresNothingWhenTitleIsEmpty(t *t
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
-	request := jobsCreateRequest(t.Context(), `{"title":""}`)
+	jobsStoreEmployer(t, ts.pool)
+	request := jobsCreateRequest(t.Context(), `{"title":"","employerId":"cccccccccc"}`)
 	recorder := httptest.NewRecorder()
 
 	// When
@@ -144,10 +156,12 @@ func TestModule_CreateJobPosting_RetriesWhenPublicIDIsTaken(t *testing.T) {
 	publicIDGenMock.EXPECT().NewPublicID().Return("aaaaaaaaaa").Once()
 	publicIDGenMock.EXPECT().NewPublicID().Return("bbbbbbbbbb").Once()
 	ts := newJobsTestSetup(t, publicIDGenMock)
-	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status) "+
-		"VALUES ('0190a000-0000-7000-8000-000000000001', 'aaaaaaaaaa', 'Seeded', 'draft')")
+	jobsStoreEmployer(t, ts.pool)
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.job_postings (id, public_id, title, status, employer_id) "+
+		"VALUES ('0190a000-0000-7000-8000-000000000001', 'aaaaaaaaaa', 'Seeded', "+
+		"'draft', '0190a000-0000-7000-8000-00000000e001')")
 	require.NoError(t, err)
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer"}`)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc"}`)
 	recorder := httptest.NewRecorder()
 
 	// When
@@ -168,9 +182,10 @@ func TestModule_CreateJobPosting_StoresNothingWhenRequestContextIsCanceled(t *te
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
+	jobsStoreEmployer(t, ts.pool)
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	request := jobsCreateRequest(ctx, `{"title":"Go developer"}`)
+	request := jobsCreateRequest(ctx, `{"title":"Go developer","employerId":"cccccccccc"}`)
 	recorder := httptest.NewRecorder()
 
 	// When
@@ -186,10 +201,11 @@ func TestModule_CreateJobPosting_Returns201AndStoresLocations(t *testing.T) {
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
+	jobsStoreEmployer(t, ts.pool)
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.locations (code, type) "+
 		"VALUES ('gn-9002', 'city'), ('PL', 'country')")
 	require.NoError(t, err)
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","locations":[`+
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc","locations":[`+
 		`{"code":"gn-9002","workModel":"office","streetAddress":"ł Street 1"},`+
 		`{"code":"gn-9002","workModel":"hybrid",`+
 		`"hybridAttendance":{"minDays":1,"maxDays":2,"period":"week"}},`+
@@ -229,6 +245,7 @@ func TestModule_CreateJobPosting_StoresNothingWhenALocationFails(t *testing.T) {
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
+	jobsStoreEmployer(t, ts.pool)
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.locations (code, type) "+
 		"VALUES ('PL', 'country'), ('RO', 'country')")
 	require.NoError(t, err)
@@ -236,7 +253,7 @@ func TestModule_CreateJobPosting_StoresNothingWhenALocationFails(t *testing.T) {
 	_, err = ts.pool.Exec(t.Context(), "ALTER TABLE jobs.job_posting_locations "+
 		"ADD CONSTRAINT refuse_second_row CHECK (position < 1)")
 	require.NoError(t, err)
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","locations":[`+
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc","locations":[`+
 		`{"code":"PL","workModel":"remote"},{"code":"RO","workModel":"remote"}]}`)
 	recorder := httptest.NewRecorder()
 
@@ -257,7 +274,8 @@ func TestModule_CreateJobPosting_Returns201AndStoresContractOptions(t *testing.T
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","contractOptions":[`+
+	jobsStoreEmployer(t, ts.pool)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc","contractOptions":[`+
 		`{"type":"employment","pay":{"min":"20000.50","max":"25000","currency":"PLN","period":"month","basis":"gross"}},`+
 		`{"type":"b2b"}]}`)
 	recorder := httptest.NewRecorder()
@@ -294,13 +312,14 @@ func TestModule_CreateJobPosting_StoresNothingWhenAnOptionFails(t *testing.T) {
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
+	jobsStoreEmployer(t, ts.pool)
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.locations (code, type) VALUES ('PL', 'country')")
 	require.NoError(t, err)
 	// Only a constraint added here can fail a row that the domain accepts.
 	_, err = ts.pool.Exec(t.Context(), "ALTER TABLE jobs.job_posting_contract_options "+
 		"ADD CONSTRAINT refuse_second_row CHECK (position < 1)")
 	require.NoError(t, err)
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer",`+
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc",`+
 		`"locations":[{"code":"PL","workModel":"remote"}],`+
 		`"contractOptions":[{"type":"b2b"},{"type":"employment"}]}`)
 	recorder := httptest.NewRecorder()
@@ -323,9 +342,10 @@ func TestModule_CreateJobPosting_Returns201AndStoresSkills(t *testing.T) {
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
+	jobsStoreEmployer(t, ts.pool)
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.skills (code) VALUES ('go'), ('java'), ('k8s')")
 	require.NoError(t, err)
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","skills":["java","go"]}`)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc","skills":["java","go"]}`)
 	recorder := httptest.NewRecorder()
 	expected := []string{"java", "go"}
 
@@ -346,13 +366,14 @@ func TestModule_CreateJobPosting_StoresNothingWhenASkillFails(t *testing.T) {
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
+	jobsStoreEmployer(t, ts.pool)
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.skills (code) VALUES ('go'), ('java')")
 	require.NoError(t, err)
 	// Only a constraint added here can fail a row that the domain accepts.
 	_, err = ts.pool.Exec(t.Context(), "ALTER TABLE jobs.job_posting_skills "+
 		"ADD CONSTRAINT refuse_second_row CHECK (position < 1)")
 	require.NoError(t, err)
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","skills":["go","java"]}`)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc","skills":["go","java"]}`)
 	recorder := httptest.NewRecorder()
 
 	// When
@@ -372,10 +393,11 @@ func TestModule_CreateJobPosting_Returns201AndStoresCategory(t *testing.T) {
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
+	jobsStoreEmployer(t, ts.pool)
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.categories (code, parent_code) VALUES "+
 		"('it', NULL), ('backend', 'it'), ('frontend', 'it')")
 	require.NoError(t, err)
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","categories":["backend"]}`)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc","categories":["backend"]}`)
 	recorder := httptest.NewRecorder()
 	expected := []string{"backend"}
 
@@ -396,10 +418,11 @@ func TestModule_CreateJobPosting_Returns422AndStoresNothingWhenACategoryIsNotALe
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
+	jobsStoreEmployer(t, ts.pool)
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.categories (code, parent_code) VALUES "+
 		"('it', NULL), ('backend', 'it')")
 	require.NoError(t, err)
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","categories":["it"]}`)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc","categories":["it"]}`)
 	recorder := httptest.NewRecorder()
 
 	// When
@@ -416,6 +439,7 @@ func TestModule_CreateJobPosting_StoresNothingWhenACategoryFails(t *testing.T) {
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
+	jobsStoreEmployer(t, ts.pool)
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.categories (code, parent_code) VALUES "+
 		"('it', NULL), ('backend', 'it')")
 	require.NoError(t, err)
@@ -423,7 +447,7 @@ func TestModule_CreateJobPosting_StoresNothingWhenACategoryFails(t *testing.T) {
 	_, err = ts.pool.Exec(t.Context(), "ALTER TABLE jobs.job_posting_categories "+
 		"ADD CONSTRAINT refuse_every_row CHECK (position < 0)")
 	require.NoError(t, err)
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","categories":["backend"]}`)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc","categories":["backend"]}`)
 	recorder := httptest.NewRecorder()
 
 	// When
@@ -443,9 +467,10 @@ func TestModule_CreateJobPosting_Returns422AndStoresNothingWhenASkillIsUnknown(t
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
+	jobsStoreEmployer(t, ts.pool)
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.skills (code) VALUES ('go')")
 	require.NoError(t, err)
-	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","skills":["go","nope"]}`)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"cccccccccc","skills":["go","nope"]}`)
 	recorder := httptest.NewRecorder()
 
 	// When
@@ -462,6 +487,7 @@ func TestModule_GetJobPosting_ReturnsWhatCreateStored(t *testing.T) {
 	ts := newJobsTestSetup(t, publicid.NewGenerator())
 
 	// Given
+	jobsStoreEmployer(t, ts.pool)
 	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.locations (code, type) "+
 		"VALUES ('gn-9002', 'city'), ('PL', 'country')")
 	require.NoError(t, err)
@@ -472,7 +498,6 @@ func TestModule_GetJobPosting_ReturnsWhatCreateStored(t *testing.T) {
 	require.NoError(t, err)
 	const requestBody = `{
 		"title": "Go developer",
-		"companyName": "Acme",
 		"description": "First line\nł",
 		"apply": {"type": "email", "value": "jobs@example.com"},
 		"workTime": "full_time",
@@ -498,7 +523,8 @@ func TestModule_GetJobPosting_ReturnsWhatCreateStored(t *testing.T) {
 		"categories": ["backend"]
 	}`
 	created := httptest.NewRecorder()
-	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(), requestBody))
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(),
+		strings.Replace(requestBody, `{`, `{"employerId": "cccccccccc",`, 1)))
 	require.Equal(t, 201, created.Code)
 	var createdBody struct {
 		ID string `json:"id"`
@@ -531,4 +557,44 @@ func TestModule_GetJobPosting_Returns404ForUnknownID(t *testing.T) {
 
 	// Then
 	assert.Equal(t, 404, recorder.Code)
+}
+
+func TestJobs_CreateWithEmployerOverHTTP(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":" cccccccccc "}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	require.Equal(t, 201, recorder.Code)
+	require.Equal(t, 1, jobsCount(t, ts.pool))
+	var employerID string
+	require.NoError(t, ts.pool.QueryRow(t.Context(),
+		"SELECT employer_id::text FROM jobs.job_postings").Scan(&employerID))
+	assert.Equal(t, "0190a000-0000-7000-8000-00000000e001", employerID)
+	assert.NotContains(t, recorder.Body.String(), employerID)
+}
+
+func TestJobs_CreateWithUnknownEmployerOverHTTP(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	request := jobsCreateRequest(t.Context(), `{"title":"Go developer","employerId":"zzzzzzzzzz"}`)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.CreateJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 422, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"field":"employerId","code":"unknown_value"}]}`, recorder.Body.String())
+	assert.Zero(t, jobsCount(t, ts.pool))
 }

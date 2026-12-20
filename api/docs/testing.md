@@ -244,7 +244,8 @@ rules.
 - Database: one per test, cloned from a template that holds the migrations
   (pgdbtemplate), through `platform/pg/pgtest`. A package whose tests need
   one calls `pgtest.Run` from its `TestMain` with its migrations directory (a
-  platform package keeps a small one in `testdata/migrations/`),
+  platform package keeps a small one in `testdata/migrations/`), and with
+  another module's when its tests read that module's tables,
   and a setup constructor named after the unit calls `pgtest.NewPool(t)`. The
   pool and the database go away with the test. Never the development
   database. The URL comes from `TEST_DATABASE_URL`, default the compose

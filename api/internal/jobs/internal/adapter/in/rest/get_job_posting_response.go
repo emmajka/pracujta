@@ -12,7 +12,6 @@ type getJobPostingResponse struct {
 	ID              string                   `json:"id"`
 	Status          string                   `json:"status"`
 	Title           string                   `json:"title"`
-	CompanyName     *string                  `json:"companyName"`
 	Description     *string                  `json:"description"`
 	Apply           *applyResponse           `json:"apply"`
 	WorkTime        *string                  `json:"workTime"`
@@ -59,7 +58,6 @@ func newGetJobPostingResponse(posting *domain.JobPosting) getJobPostingResponse 
 		ID:              string(posting.PublicID),
 		Status:          string(posting.Status),
 		Title:           posting.Title,
-		CompanyName:     nullIfEmpty(posting.CompanyName),
 		Description:     nullIfEmpty(posting.Description),
 		WorkTime:        nullIfEmpty(string(posting.WorkTime)),
 		Seniority:       nullIfEmpty(string(posting.Seniority)),

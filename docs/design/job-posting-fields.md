@@ -25,7 +25,7 @@ not confirmed) or `open`. The search service reads these fields
 | Field | Rule |
 |-------|------|
 | Title | The job title only, with no job codes, addresses, salaries or company names, as Google asks. The existing limit of 200 characters stays. Code cannot detect a job code reliably, so the form hint and the review catch it. (owner) |
-| Company name | A temporary stand-in: text typed by the employer, so postings can be tried before accounts exist. Once they exist, it comes from the employer that the signed-in member acts for, never from the request (backlog entry 49). Required at submit because Google requires the hiring organization. (owner, 2026-12-14: the stand-in and taking it from the account. proposed: the submit rule) |
+| Employer | The employer that posts the job, sent as its public ID in `employerId` and required at create. The name is looked up in the employers module and never copied (`employers.md`, decision 0017). Required at submit because Google requires the hiring organization. (owner, 2026-12-19: the employer reference. proposed: the submit rule) |
 | Locations | The sites where the job has an office or hybrid work, up to 10, where a site is a city with an optional street address. Each site has one or more work options: office, hybrid or office access. Several offices in one city are allowed, with different street addresses. At least one site or remote area is required at submit. Google requires a job location, except for a remote job that says where applicants may live. A city is picked from a list, never typed, and its country follows from it. The street address is optional text of up to 200 characters on one line, and the city is always public, so an employer may leave the address out. Storage and codes: `locations.md`. (owner: the cap of 10. owner, 2026-12-14: the choice per city and the list. owner, 2026-12-15: several offices in one city. proposed: the street address and the rest) |
 | Work model | Remote, hybrid and office, and a trial value, office access: a voluntary office for a remote job (`locations.md`). Office, hybrid and office access are chosen per site, and any remote area makes the posting remote, so the employer enters no separate list. Each is an option the candidate may choose. Remote means the employee may work 100% remotely. Office access needs a remote area. At least one site or remote area is required at submit. (owner: several allowed. owner, 2026-12-14: per city. proposed: office access and the rest) |
 | Hybrid attendance | Per hybrid site: a number of office days, or a range such as 1 to 2, and a period, week or month, or "to be agreed". The form makes the employer pick one of them. The API cannot tell a chosen "to be agreed" from a blank, so it accepts a hybrid site without days at submit. Both ends of a range stay within 1 to 4 days a week or 1 to 16 a month, and the maximum is above the minimum. Search normalizes to a weekly equivalent, so 2 per month is half a day a week. "To be agreed" is shown but not searchable. Empty days mean "to be agreed", with no separate type. (owner: the idea. owner, 2026-12-14: per city, ranges and no type. proposed: the rest) |
@@ -44,7 +44,7 @@ format and editor (backlog entry 26). It stays required, because Google
 rejects a posting without a complete description.
 
 ## Checked by the domain
-`domain.NewDraft` applies these rules. The API passes the title, company name,
+`domain.NewDraft` applies these rules. The API passes the title, employer ID,
 description, how to apply, work time, seniority, locations, contract options
 skills and categories to it. For locations it also takes the type of each place
 code, for skills the set of codes that exist, and for categories whether each
@@ -53,7 +53,7 @@ code is a leaf.
 | Field | Rule |
 |-------|------|
 | Title | Required, at most 200, one line. The text rules below apply. |
-| Company name | At most 200, one line. The text rules below apply. |
+| Employer ID | Required, at most 64, one line, and the public ID of an employer that exists (`unknown_value`). The text rules below apply. |
 | Description | At most 20,000. Line feeds, carriage returns and tabs are the only control characters allowed. The text rules below apply. |
 | How to apply | The type is `link` or `email`. A link is `https`, at most 2,048, with a host name, a port from 1 to 65535 if any, and no spaces, `"`, `<`, `>` or user info. An email is one plain address with a host name, at most 254. Neither may hold a format character, such as U+200B or U+202E, or U+FFFD (`invalid_characters`). |
 | Work time | `full_time` or `part_time`. |
@@ -63,7 +63,7 @@ code is a leaf.
 | Skills | At most 20 codes, in the order sent, each code once. A code is a lowercase slug: ASCII letters and digits in groups joined by single dashes, at most 64 characters, such as `dotnet` or `apache-spark`. Each item is judged on its own: `required` (empty), `too_long` (over 64 characters), `invalid_characters` (a control character or invalid UTF-8), `invalid_format` (not a slug, such as `Java`), `unknown_value` (not in the skills list) or `duplicate` (a repeat). A list over 20 gets one `too_long` on `skills`. Display names such as `.NET` are names, not codes (backlog entry 64). |
 | Categories | At most 1 code, a lowercase slug of at most 64 characters, such as `backend`. Errors at `categories[0]`: `required` (empty), `too_long` (over 64 characters), `invalid_characters`, `invalid_format` (not a slug), `unknown_value` (not in the tree) or `not_allowed` (it exists but is not a leaf, such as `it`). A list over 1 gets one `too_long` on `categories`. |
 
-Text rules, for the title, company name, description and street address.
+Text rules, for the title, employer ID, description and street address.
 Text is trimmed first. Text with nothing visible, only spaces and format
 characters such as U+200B or U+FEFF, counts as empty: `required` for the
 title, absent for the others. These get `invalid_characters`: control
@@ -84,7 +84,7 @@ For the frontend:
   counts UTF-16 units, so the two differ for most emoji.
 - Text is kept as sent, apart from trimming, so a page must escape it.
 - `invalid_characters` is also returned for direction controls, tag
-  characters and U+2028 or U+2029 in the title, company name, description and
+  characters and U+2028 or U+2029 in the title, employer ID, description and
   street address, and now for `apply.value`, which never returned it before.
   A title of only invisible characters gets `required`.
 - Errors on locations name the row, such as `locations[0].code` and
@@ -285,7 +285,7 @@ in the markup to be visible on the page (`../research/seo.md`).
 | Ours | Google |
 |------|--------|
 | Title | `title` |
-| Company name | `hiringOrganization` |
+| Employer name | `hiringOrganization` |
 | Locations | one `jobLocation` entry per office or hybrid site, with `addressCountry` from the city's country code, which Google requires. No way to express hybrid work or office days was found, so only the page text carries them. |
 | Remote | Any posting with a remote area carries `jobLocationType` `TELECOMMUTE`, with `applicantLocationRequirements` as a list of countries, groups expanded, and keeps its `jobLocation` entries when it also has cities. Google's examples allow both. Hybrid alone and office alone never carry it. The description must also say that the job can be 100% remote and where applicants may live. Worldwide has no documented form (open question 7). |
 | Pay | `baseSalary`, one per posting, taken from the first contract option shown on the page. The conversion to `HOUR`, `DAY`, `WEEK`, `MONTH` or `YEAR` is open. A computed figure never goes into the markup, because Google asks for the employer's actual figure. |
