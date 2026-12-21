@@ -630,3 +630,110 @@ func TestJobs_ReadWithEmployerOverHTTP(t *testing.T) {
 	assert.Equal(t, map[string]string{"id": "cccccccccc", "name": "Acme ł"}, body.Employer)
 	assert.NotContains(t, recorder.Body.String(), "0190a000-0000-7000-8000-00000000e001")
 }
+
+func jobsSubmitRequest(ctx context.Context, id string) *http.Request {
+	request := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/jobs/"+id+"/submit", nil)
+	request.SetPathValue("id", id)
+
+	return request
+}
+
+func TestModule_SubmitJobPosting_Returns200AndStoresPendingReview(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	_, err := ts.pool.Exec(t.Context(), "INSERT INTO jobs.locations (code, type) VALUES ('gn-1', 'city')")
+	require.NoError(t, err)
+	_, err = ts.pool.Exec(t.Context(), "INSERT INTO jobs.skills (code) VALUES ('go')")
+	require.NoError(t, err)
+	_, err = ts.pool.Exec(t.Context(), "INSERT INTO jobs.categories (code, parent_code) VALUES "+
+		"('it', NULL), ('backend', 'it')")
+	require.NoError(t, err)
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(), `{
+		"title": "Go developer",
+		"employerId": "cccccccccc",
+		"description": "Build the backend.",
+		"apply": {"type": "link", "value": "https://example.com/jobs/1"},
+		"workTime": "full_time",
+		"seniority": "junior",
+		"locations": [{"code": "gn-1", "workModel": "office"}],
+		"contractOptions": [{"type": "b2b"}],
+		"skills": ["go"],
+		"categories": ["backend"]
+	}`))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.SubmitJobPosting(recorder, jobsSubmitRequest(t.Context(), createdBody.ID))
+
+	// Then
+	assert.Equal(t, 200, recorder.Code)
+	assert.JSONEq(t, `{"status":"pending_review"}`, recorder.Body.String())
+	var status string
+	var logRows int
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status FROM jobs.job_postings").Scan(&status))
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT count(*) FROM jobs.job_posting_log").Scan(&logRows))
+	assert.Equal(t, "pending_review", status)
+	assert.Equal(t, 1, logRows)
+}
+
+func TestModule_SubmitJobPosting_Returns422AndKeepsTheDraftWhenFieldsAreMissing(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(),
+		`{"title": "Go developer", "employerId": "cccccccccc"}`))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.SubmitJobPosting(recorder, jobsSubmitRequest(t.Context(), createdBody.ID))
+
+	// Then
+	assert.Equal(t, 422, recorder.Code)
+	assert.JSONEq(t, `{"errors":[
+		{"field":"description","code":"required"},
+		{"field":"apply","code":"required"},
+		{"field":"workTime","code":"required"},
+		{"field":"seniority","code":"required"},
+		{"field":"locations","code":"required"},
+		{"field":"contractOptions","code":"required"},
+		{"field":"skills","code":"required"},
+		{"field":"categories","code":"required"}
+	]}`, recorder.Body.String())
+	var status string
+	var logRows int
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status FROM jobs.job_postings").Scan(&status))
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT count(*) FROM jobs.job_posting_log").Scan(&logRows))
+	assert.Equal(t, "draft", status)
+	assert.Zero(t, logRows)
+}
+
+func TestModule_SubmitJobPosting_Returns404ForUnknownID(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.SubmitJobPosting(recorder, jobsSubmitRequest(t.Context(), "abcdefghjk"))
+
+	// Then
+	assert.Equal(t, 404, recorder.Code)
+}

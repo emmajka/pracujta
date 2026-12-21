@@ -22,6 +22,7 @@ func NewEmployerClient(bridge *employers.Bridge) out.EmployerClient {
 type Module struct {
 	CreateJobPosting http.HandlerFunc
 	GetJobPosting    http.HandlerFunc
+	SubmitJobPosting http.HandlerFunc
 }
 
 func NewModule(
@@ -38,6 +39,7 @@ func NewModule(
 	skillRepo := postgres.NewSkillRepo(db)
 	jobPostingCategoryRepo := postgres.NewJobPostingCategoryRepo(db)
 	categoryRepo := postgres.NewCategoryRepo(db)
+	jobPostingLogRepo := postgres.NewJobPostingLogRepo(db)
 	createJobPosting := usecase.NewCreateJobPosting(
 		db,
 		jobPostingRepo,
@@ -60,10 +62,17 @@ func NewModule(
 		jobPostingCategoryRepo,
 	)
 	getJobPosting := usecase.NewGetJobPosting(db, jobPostingReader, employerClient)
-	handler := rest.NewHandler(createJobPosting, getJobPosting)
+	submitJobPosting := usecase.NewSubmitJobPosting(
+		db,
+		jobPostingReader,
+		jobPostingRepo,
+		jobPostingLogRepo,
+	)
+	handler := rest.NewHandler(createJobPosting, getJobPosting, submitJobPosting)
 
 	return Module{
 		CreateJobPosting: handler.CreateJobPosting,
 		GetJobPosting:    handler.GetJobPosting,
+		SubmitJobPosting: handler.SubmitJobPosting,
 	}
 }

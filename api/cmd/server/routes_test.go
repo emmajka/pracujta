@@ -53,6 +53,14 @@ func TestRoutes_AnswersUnknownRoutesAsJSON(t *testing.T) {
 			expectedBody:   `{"errors":[{"code":"method_not_allowed"}]}`,
 		},
 		{
+			name:           "wrong method on a submit path",
+			method:         http.MethodGet,
+			path:           "/api/v1/jobs/abcdefghjk/submit",
+			expectedStatus: 405,
+			expectedAllow:  []string{"POST"},
+			expectedBody:   `{"errors":[{"code":"method_not_allowed"}]}`,
+		},
+		{
 			name:           "wrong method on an employer path",
 			method:         http.MethodGet,
 			path:           "/api/v1/employers",
@@ -68,7 +76,7 @@ func TestRoutes_AnswersUnknownRoutesAsJSON(t *testing.T) {
 			// Given
 			noop := func(http.ResponseWriter, *http.Request) {}
 			target := routes(
-				jobs.Module{CreateJobPosting: noop, GetJobPosting: noop},
+				jobs.Module{CreateJobPosting: noop, GetJobPosting: noop, SubmitJobPosting: noop},
 				employers.Module{RegisterEmployer: noop},
 			)
 			rec := httptest.NewRecorder()

@@ -10,14 +10,17 @@ const maxBodyBytes = 1 << 20
 type Handler struct {
 	createJobPostingUseCase in.CreateJobPostingUseCase
 	getJobPostingUseCase    in.GetJobPostingUseCase
+	submitJobPostingUseCase in.SubmitJobPostingUseCase
 }
 
 func NewHandler(
 	createJobPostingUseCase in.CreateJobPostingUseCase,
 	getJobPostingUseCase in.GetJobPostingUseCase,
+	submitJobPostingUseCase in.SubmitJobPostingUseCase,
 ) *Handler {
 	return &Handler{
 		createJobPostingUseCase: createJobPostingUseCase,
 		getJobPostingUseCase:    getJobPostingUseCase,
+		submitJobPostingUseCase: submitJobPostingUseCase,
 	}
 }

@@ -11,9 +11,10 @@ the others, the names below are the working list.
 ## Where we are
 The API can create a job posting as a draft, with a title, employer,
 description, how to apply, work time, seniority and locations
-(`POST /api/v1/jobs`), and read one back in any status
-(`GET /api/v1/jobs/{id}`). There is no authentication, no way to edit or list
-postings, no web client, no deployment.
+(`POST /api/v1/jobs`), read one back in any status (`GET /api/v1/jobs/{id}`)
+and submit a complete draft for review (`POST /api/v1/jobs/{id}/submit`).
+There is no authentication, no way to edit or list postings, no web client,
+no deployment.
 
 ## M1. Closed beta
 Invited employers post jobs that the public can see. The owner reviews every

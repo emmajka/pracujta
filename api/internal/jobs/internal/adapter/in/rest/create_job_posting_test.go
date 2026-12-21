@@ -32,6 +32,7 @@ const (
 type handlerTest struct {
 	createJobPostingUseCaseMock *portinMocks.CreateJobPostingUseCase
 	getJobPostingUseCaseMock    *portinMocks.GetJobPostingUseCase
+	submitJobPostingUseCaseMock *portinMocks.SubmitJobPostingUseCase
 
 	target *rest.Handler
 }
@@ -41,12 +42,14 @@ func newHandlerTestSetup(t *testing.T) handlerTest {
 
 	createJobPostingUseCaseMock := portinMocks.NewCreateJobPostingUseCase(t)
 	getJobPostingUseCaseMock := portinMocks.NewGetJobPostingUseCase(t)
+	submitJobPostingUseCaseMock := portinMocks.NewSubmitJobPostingUseCase(t)
 
 	return handlerTest{
 		createJobPostingUseCaseMock: createJobPostingUseCaseMock,
 		getJobPostingUseCaseMock:    getJobPostingUseCaseMock,
+		submitJobPostingUseCaseMock: submitJobPostingUseCaseMock,
 
-		target: rest.NewHandler(createJobPostingUseCaseMock, getJobPostingUseCaseMock),
+		target: rest.NewHandler(createJobPostingUseCaseMock, getJobPostingUseCaseMock, submitJobPostingUseCaseMock),
 	}
 }
 

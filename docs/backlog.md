@@ -819,26 +819,6 @@ fields and the parameters.
 Related: 55, 58, 63 and 68.
 Source: owner discussion 2026-12-18.
 
-### 71. Build the submit rules and the submit endpoint (`build`)
-Design: `design/job-posting-api.md`, `design/job-posting-fields.md`
-Spec: `specs/submit-a-posting.md`
-Create accepts every field as optional except the title and the employer, so
-a draft may be incomplete. Submit requires eight fields: description, how to
-apply, work time, seniority, locations, contract options, skills and the
-category, each reported as `required` at its own path
-(`design/job-posting-fields.md`, "Draft and submit"). One pure domain method
-holds the rules. Create and the read return no `submitIssues`, since the 422
-of submit lists what is missing (owner, 2026-12-20). Who may submit waits for
-authentication (entry 12), and the trust-level policy for entry 82.
-Done when: the spec's list is ticked.
-First slice (owner, 2026-12-18): it also builds the status values, `rev` and
-the lifecycle log with the first transition. Submit always leads to
-`pending_review` until trust levels exist. Reading a posting for review must
-run in one `REPEATABLE READ` transaction, so the reviewer sees one revision
-(entry 75).
-Related: 12, 15, 16, 34, 47 and 67.
-Source: code review of the category build, 2026-12-18.
-
 ### 73. Build approve and reject (`decide`)
 Step 3 of the first visible slice, after submit (entry 71). To decide: the
 reject reason and where it is kept, the revision that the admin names (epic
@@ -1088,6 +1068,13 @@ trimmed.
 Done in steps 1 to 4 (`dc75b3f`, `5f852d5`, `6f188d4`, `6eed61b`), then
 `0dfc1b1` (`NewModule`) and `fd3ce96` (the `jobs` `EmployerClient`). Spec
 deleted, see git. Design: `design/employers.md`.
+
+### 71. Build the submit rules and the submit endpoint (`build`)
+Done in four steps: `81ded38` (domain rules), `1e94580` (storage and the
+log), `780ec51` (the use case and `app/service`, per 0019) and the endpoint
+(commit to add). Spec deleted, see git. Design: `design/job-posting-api.md`
+("Submit"). Open: who may submit (entry 12) and the trust-level policy
+(entry 82).
 
 ## Dropped
 

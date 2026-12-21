@@ -30,6 +30,7 @@ func routes(j jobs.Module, e employers.Module) http.Handler {
 	r.Route("/api/v1", func(api chi.Router) {
 		api.Post("/jobs", j.CreateJobPosting)
 		api.Get("/jobs/{id}", j.GetJobPosting)
+		api.Post("/jobs/{id}/submit", j.SubmitJobPosting)
 		api.Post("/employers", e.RegisterEmployer)
 	})
 

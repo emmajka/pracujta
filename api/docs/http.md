@@ -34,7 +34,8 @@ in `api/CLAUDE.md` and the decision is 0004.
 
 ## Status codes
 - Malformed requests return 400, a body over the limit 413, and a broken
-  domain rule 422 with a list of `{field, code}`.
+  domain rule 422 with a list of `{field, code}`. A status that does not
+  allow the move returns 409 `invalid_status`.
 - `errs.ErrUnavailable` returns 503, because nothing was saved.
 - A deadline returns 504, and the outcome is unknown.
 - Any other error returns 500.
@@ -46,8 +47,9 @@ in `api/CLAUDE.md` and the decision is 0004.
   Errors that the Go server itself writes, such as a malformed request line,
   stay plain text.
 - 422 carries the codes of `shared/validation`. The others are 400
-  `invalid_body`, 404 `not_found`, 405 `method_not_allowed`, 413
-  `body_too_large`, 500 `internal_error`, 503 `unavailable` and 504 `timeout`.
+  `invalid_body`, 404 `not_found`, 405 `method_not_allowed`, 409
+  `invalid_status`, 413 `body_too_large`, 500 `internal_error`, 503
+  `unavailable` and 504 `timeout`.
 - Write every error with `platform/httpresponse`, never `http.Error`. The
   router's 404 and 405 and the panic recovery middleware do the same.
 

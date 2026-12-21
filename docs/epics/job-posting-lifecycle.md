@@ -4,19 +4,17 @@
 - Scope: global
 - Date: 2026-12-10
 
-Nothing here is built. The API can create a draft with a title, company
-name, description, how to apply, work time, seniority and locations. This file
-is the owner's customer journey for a job posting, from draft to its end, and
-the requirements that follow from it. Requirements marked "proposed" await the
-owner's approval.
+Built so far: the API can create a draft, read it back and submit it for
+review. The rest is not built. This file is the owner's customer journey for
+a job posting, from draft to its end, and the requirements that follow from
+it. Requirements marked "proposed" await the owner's approval.
 
 ## Problem
 An employer needs one clear path from an idea for a job to a live posting,
 and to its end. The path must be fixed before payments exist, because the
 customer journey cannot change later when payments, packs and invoices are
-added (owner, 2026-12-10). Today the API creates a draft with a title,
-company name, description, how to apply, work time, seniority and locations,
-with no review, no checkout, no expiry and no history.
+added (owner, 2026-12-10). Today the API creates a draft and submits it,
+with no approval, no checkout and no expiry.
 
 ## Appetite
 None set. The owner has no deadline.

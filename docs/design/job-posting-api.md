@@ -19,7 +19,7 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
 | Create a draft | `POST /api/v1/jobs` (built) | 201 with `id` (the public ID), `title` and `status`. Only the title and `employerId` are required. No `submitIssues` (owner, 2026-12-20). |
 | Read a posting | `GET /api/v1/jobs/{id}` (built) | 200 with the posting in any status: the create request's fields plus `id` and `status`, with `employerId` read back as `employer {id, name}`. 404 for an unknown ID. See "First visible slice". |
 | Edit a draft | open | A `PUT` that replaces the draft content fits RFC 9110. It needs authentication (backlog entry 16). |
-| Submit | `POST /api/v1/jobs/{id}/submit` (owner, 2026-12-20, entry 71) | No body. 200 with the new status: `pending_review` until trust levels exist (entry 82). 422 with the missing fields. See "Submit". |
+| Submit | `POST /api/v1/jobs/{id}/submit` (built) | No body. 200 with the new status: `pending_review` until trust levels exist (entry 82). 404, 409 `invalid_status` and 422 with the missing fields. See "Submit". |
 | Approve, reject | `POST /api/v1/jobs/{id}/approve` and `/reject` (proposed, entry 73) | 200 with the new status. |
 | Publish | `POST /api/v1/jobs/{id}/publish` (proposed, entry 74) | Takes a `duration` code. 200 with the status `published`. |
 | Later steps | `POST /api/v1/jobs/{id}/<verb>` (proposed) | Withdraw and close, each its own use case. The use case checks the caller's role (epic requirement 13). An admin module is undecided (backlog entry 29). |
@@ -53,10 +53,12 @@ All of it is owner, 2026-12-20 (backlog entry 71).
 - 404 for an unknown ID. 409 for any other status, with the body
   `{"errors":[{"code":"invalid_status"}]}` (per 0018). Frontend impact: a new
   answer that means the posting's status cannot be submitted, so the form
-  must not retry.
+  must not retry. Only a mock tests it: it cannot occur until another
+  status is stored (entries 73 and 82).
 - 422 with `{errors: [{field, code}]}`, as create does, for each missing
   field, with the code `required` at the field's own path. The draft stays
   as saved. The fields are in `job-posting-fields.md` ("Draft and submit").
+- A refused submit (409) is logged at info with the ID and the status.
 - The client sends no `rev`. The use case locks the row, checks the content
   it read, and moves the status only from `draft`, in one transaction. How an
   admin names a revision, and 409 against 412, are decided with approval

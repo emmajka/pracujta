@@ -27,6 +27,12 @@ func TestError_WritesStatusAndCodeAsJSON(t *testing.T) {
 			expectedBody:   `{"errors":[{"code":"not_found"}]}`,
 		},
 		{
+			name:           "invalid status",
+			write:          httpresponse.InvalidStatus,
+			expectedStatus: 409,
+			expectedBody:   `{"errors":[{"code":"invalid_status"}]}`,
+		},
+		{
 			name:           "method not allowed",
 			write:          httpresponse.MethodNotAllowed,
 			expectedStatus: 405,
