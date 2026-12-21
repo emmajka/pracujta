@@ -534,6 +534,7 @@ func TestJobPostingRepo_GetByPublicID_ReturnsStoredFields(t *testing.T) {
 		PublicID:    "bbbbbbbbbb",
 		Title:       "ł Go developer",
 		Status:      "draft",
+		Rev:         1,
 		EmployerID:  "0190a000-0000-7000-8000-00000000e002",
 		Description: "ł line one",
 		Apply:       domain.Apply{Kind: "email", Value: "jobs@example.com"},
@@ -563,6 +564,7 @@ func TestJobPostingRepo_GetByPublicID_ReturnsZeroValuesForNulls(t *testing.T) {
 		PublicID:   "aaaaaaaaaa",
 		Title:      "Go developer",
 		Status:     "draft",
+		Rev:        1,
 		EmployerID: jobPostingRepoEmployerID,
 	}
 
@@ -641,35 +643,69 @@ func TestJobPostingRepo_GetByPublicID_ReturnsPendingReview(t *testing.T) {
 	assert.Equal(t, domain.Status("pending_review"), actual.Status)
 }
 
-func TestJobPostingRepo_UpdateToPendingReview_MovesDraftToPendingReview(t *testing.T) {
+func TestJobPostingRepo_UpdateStatus(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		from domain.Status
+		to   domain.Status
+	}{
+		{name: "a draft to pending review", from: "draft", to: "pending_review"},
+		{name: "pending review to approved", from: "pending_review", to: "approved"},
+		{name: "pending review to a draft", from: "pending_review", to: "draft"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ts := newJobPostingRepoTestSetup(t)
+
+			// Given
+			jobPostingRepoStore(t, ts.pool, string(tt.from))
+			var createdBefore time.Time
+			require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT created_at FROM jobs.job_postings").
+				Scan(&createdBefore))
+
+			// When
+			actual, err := ts.target.UpdateStatus(t.Context(), jobPostingRepoFirstID, tt.from, tt.to)
+
+			// Then
+			require.NoError(t, err)
+			assert.True(t, actual)
+			var status string
+			var createdAt time.Time
+			var updatedAt *time.Time
+			require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status, created_at, updated_at FROM jobs.job_postings").
+				Scan(&status, &createdAt, &updatedAt))
+			assert.Equal(t, string(tt.to), status)
+			assert.Equal(t, createdBefore, createdAt)
+			require.NotNil(t, updatedAt)
+			assert.WithinDuration(t, time.Now(), *updatedAt, time.Minute)
+		})
+	}
+}
+
+func TestJobPostingRepo_UpdateStatus_LeavesRevAlone(t *testing.T) {
 	t.Parallel()
 	ts := newJobPostingRepoTestSetup(t)
 
 	// Given
-	jobPostingRepoStore(t, ts.pool, "draft")
-	var createdBefore time.Time
-	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT created_at FROM jobs.job_postings").Scan(&createdBefore))
+	jobPostingRepoStore(t, ts.pool, "pending_review")
+	_, err := ts.pool.Exec(t.Context(), "UPDATE jobs.job_postings SET rev = 3")
+	require.NoError(t, err)
 
 	// When
-	actual, err := ts.target.UpdateToPendingReview(t.Context(), jobPostingRepoFirstID)
+	_, err = ts.target.UpdateStatus(t.Context(), jobPostingRepoFirstID, "pending_review", "approved")
 
 	// Then
 	require.NoError(t, err)
-	assert.True(t, actual)
-	var status string
 	var rev int
-	var createdAt time.Time
-	var updatedAt *time.Time
-	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status, rev, created_at, updated_at FROM jobs.job_postings").
-		Scan(&status, &rev, &createdAt, &updatedAt))
-	assert.Equal(t, "pending_review", status)
-	assert.Equal(t, 1, rev)
-	assert.Equal(t, createdBefore, createdAt)
-	require.NotNil(t, updatedAt)
-	assert.WithinDuration(t, time.Now(), *updatedAt, time.Minute)
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT rev FROM jobs.job_postings").Scan(&rev))
+	assert.Equal(t, 3, rev)
 }
 
-func TestJobPostingRepo_UpdateToPendingReview_ReturnsFalseForPendingPosting(t *testing.T) {
+func TestJobPostingRepo_UpdateStatus_ReturnsFalseForOtherStatus(t *testing.T) {
 	t.Parallel()
 	ts := newJobPostingRepoTestSetup(t)
 
@@ -677,17 +713,20 @@ func TestJobPostingRepo_UpdateToPendingReview_ReturnsFalseForPendingPosting(t *t
 	jobPostingRepoStore(t, ts.pool, "pending_review")
 
 	// When
-	actual, err := ts.target.UpdateToPendingReview(t.Context(), jobPostingRepoFirstID)
+	actual, err := ts.target.UpdateStatus(t.Context(), jobPostingRepoFirstID, "draft", "pending_review")
 
 	// Then
 	require.NoError(t, err)
 	assert.False(t, actual)
+	var status string
 	var updatedAt *time.Time
-	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT updated_at FROM jobs.job_postings").Scan(&updatedAt))
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status, updated_at FROM jobs.job_postings").
+		Scan(&status, &updatedAt))
+	assert.Equal(t, "pending_review", status)
 	assert.Nil(t, updatedAt)
 }
 
-func TestJobPostingRepo_UpdateToPendingReview_ReturnsFalseForUnknownID(t *testing.T) {
+func TestJobPostingRepo_UpdateStatus_ReturnsFalseForUnknownID(t *testing.T) {
 	t.Parallel()
 	ts := newJobPostingRepoTestSetup(t)
 
@@ -695,7 +734,8 @@ func TestJobPostingRepo_UpdateToPendingReview_ReturnsFalseForUnknownID(t *testin
 	jobPostingRepoStore(t, ts.pool, "draft")
 
 	// When
-	actual, err := ts.target.UpdateToPendingReview(t.Context(), "0190a000-0000-7000-8000-00000000ffff")
+	const unknownID = "0190a000-0000-7000-8000-00000000ffff"
+	actual, err := ts.target.UpdateStatus(t.Context(), unknownID, "draft", "pending_review")
 
 	// Then
 	require.NoError(t, err)
@@ -705,7 +745,26 @@ func TestJobPostingRepo_UpdateToPendingReview_ReturnsFalseForUnknownID(t *testin
 	assert.Equal(t, "draft", status)
 }
 
-func TestJobPostingRepo_UpdateToPendingReview_JoinsTransaction(t *testing.T) {
+func TestJobPostingRepo_UpdateStatus_RejectsUnknownStatus(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingRepoTestSetup(t)
+
+	// Given
+	jobPostingRepoStore(t, ts.pool, "pending_review")
+
+	// When
+	_, actual := ts.target.UpdateStatus(t.Context(), jobPostingRepoFirstID, "pending_review", "published")
+
+	// Then
+	pgErr, ok := errors.AsType[*pgconn.PgError](actual)
+	require.True(t, ok)
+	assert.Equal(t, "23514", pgErr.Code)
+	var status string
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status FROM jobs.job_postings").Scan(&status))
+	assert.Equal(t, "pending_review", status)
+}
+
+func TestJobPostingRepo_UpdateStatus_JoinsTransaction(t *testing.T) {
 	t.Parallel()
 	ts := newJobPostingRepoTestSetup(t)
 
@@ -715,7 +774,7 @@ func TestJobPostingRepo_UpdateToPendingReview_JoinsTransaction(t *testing.T) {
 
 	// When
 	actual := ts.db.InTx(t.Context(), func(ctx context.Context) error {
-		if _, err := ts.target.UpdateToPendingReview(ctx, jobPostingRepoFirstID); err != nil {
+		if _, err := ts.target.UpdateStatus(ctx, jobPostingRepoFirstID, "draft", "pending_review"); err != nil {
 			return err
 		}
 
@@ -727,6 +786,23 @@ func TestJobPostingRepo_UpdateToPendingReview_JoinsTransaction(t *testing.T) {
 	var status string
 	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status FROM jobs.job_postings").Scan(&status))
 	assert.Equal(t, "draft", status)
+}
+
+func TestJobPostingRepo_GetByPublicID_ReturnsRev(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingRepoTestSetup(t)
+
+	// Given
+	jobPostingRepoStore(t, ts.pool, "pending_review")
+	_, err := ts.pool.Exec(t.Context(), "UPDATE jobs.job_postings SET rev = 3")
+	require.NoError(t, err)
+
+	// When
+	actual, err := ts.target.GetByPublicID(t.Context(), jobPostingRepoFirstPublicID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Equal(t, 3, actual.Rev)
 }
 
 func TestJobPostingRepo_GetByPublicIDForUpdate_ReturnsWhatGetByPublicIDReturns(t *testing.T) {

@@ -123,7 +123,9 @@ func TestSubmitJobPosting(t *testing.T) {
 			ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(submitJobPostingRunInTx).Once()
 			ts.jobPostingReaderMock.EXPECT().GetForUpdate(inTx, submitJobPostingPublicID).Return(stored, nil).Once()
 			if tt.expectedWrites {
-				ts.jobPostingRepoMock.EXPECT().UpdateToPendingReview(inTx, submitJobPostingID).Return(true, nil).Once()
+				ts.jobPostingRepoMock.EXPECT().
+					UpdateStatus(inTx, submitJobPostingID, domain.StatusDraft, domain.StatusPendingReview).
+					Return(true, nil).Once()
 				ts.jobPostingLogRepoMock.EXPECT().Create(inTx, domain.JobPostingLogEntry{
 					JobPostingID: submitJobPostingID,
 					Kind:         "submitted",
@@ -230,7 +232,9 @@ func TestSubmitJobPosting_ReturnsErrorWhenNoDraftWasUpdated(t *testing.T) {
 	}
 	ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(submitJobPostingRunInTx).Once()
 	ts.jobPostingReaderMock.EXPECT().GetForUpdate(mock.Anything, submitJobPostingPublicID).Return(stored, nil).Once()
-	ts.jobPostingRepoMock.EXPECT().UpdateToPendingReview(mock.Anything, submitJobPostingID).Return(false, nil).Once()
+	ts.jobPostingRepoMock.EXPECT().
+		UpdateStatus(mock.Anything, submitJobPostingID, domain.StatusDraft, domain.StatusPendingReview).
+		Return(false, nil).Once()
 
 	// When
 	actual, err := ts.target.Submit(t.Context(), submitJobPostingPublicID)
@@ -270,7 +274,8 @@ func TestSubmitJobPosting_ReturnsErrorWhenAStepFails(t *testing.T) {
 				ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(submitJobPostingRunInTx).Once()
 				ts.jobPostingReaderMock.EXPECT().GetForUpdate(mock.Anything, submitJobPostingPublicID).
 					Return(stored, nil).Once()
-				ts.jobPostingRepoMock.EXPECT().UpdateToPendingReview(mock.Anything, submitJobPostingID).
+				ts.jobPostingRepoMock.EXPECT().
+					UpdateStatus(mock.Anything, submitJobPostingID, domain.StatusDraft, domain.StatusPendingReview).
 					Return(false, errBoom).Once()
 			},
 		},
@@ -280,7 +285,8 @@ func TestSubmitJobPosting_ReturnsErrorWhenAStepFails(t *testing.T) {
 				ts.txProviderMock.EXPECT().InTx(mock.Anything, mock.Anything).RunAndReturn(submitJobPostingRunInTx).Once()
 				ts.jobPostingReaderMock.EXPECT().GetForUpdate(mock.Anything, submitJobPostingPublicID).
 					Return(stored, nil).Once()
-				ts.jobPostingRepoMock.EXPECT().UpdateToPendingReview(mock.Anything, submitJobPostingID).
+				ts.jobPostingRepoMock.EXPECT().
+					UpdateStatus(mock.Anything, submitJobPostingID, domain.StatusDraft, domain.StatusPendingReview).
 					Return(true, nil).Once()
 				ts.jobPostingLogRepoMock.EXPECT().Create(mock.Anything, mock.Anything).Return(errBoom).Once()
 			},

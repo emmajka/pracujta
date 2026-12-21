@@ -240,45 +240,47 @@ func (_c *JobPostingRepo_GetByPublicIDForUpdate_Call) RunAndReturn(run func(ctx 
 	return _c
 }
 
-// UpdateToPendingReview provides a mock function for the type JobPostingRepo
-func (_mock *JobPostingRepo) UpdateToPendingReview(ctx context.Context, id domain.JobPostingID) (bool, error) {
-	ret := _mock.Called(ctx, id)
+// UpdateStatus provides a mock function for the type JobPostingRepo
+func (_mock *JobPostingRepo) UpdateStatus(ctx context.Context, id domain.JobPostingID, from domain.Status, to domain.Status) (bool, error) {
+	ret := _mock.Called(ctx, id, from, to)
 
 	if len(ret) == 0 {
-		panic("no return value specified for UpdateToPendingReview")
+		panic("no return value specified for UpdateStatus")
 	}
 
 	var r0 bool
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID) (bool, error)); ok {
-		return returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID, domain.Status, domain.Status) (bool, error)); ok {
+		return returnFunc(ctx, id, from, to)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID) bool); ok {
-		r0 = returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID, domain.Status, domain.Status) bool); ok {
+		r0 = returnFunc(ctx, id, from, to)
 	} else {
 		r0 = ret.Get(0).(bool)
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, domain.JobPostingID) error); ok {
-		r1 = returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, domain.JobPostingID, domain.Status, domain.Status) error); ok {
+		r1 = returnFunc(ctx, id, from, to)
 	} else {
 		r1 = ret.Error(1)
 	}
 	return r0, r1
 }
 
-// JobPostingRepo_UpdateToPendingReview_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateToPendingReview'
-type JobPostingRepo_UpdateToPendingReview_Call struct {
+// JobPostingRepo_UpdateStatus_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateStatus'
+type JobPostingRepo_UpdateStatus_Call struct {
 	*mock.Call
 }
 
-// UpdateToPendingReview is a helper method to define mock.On call
+// UpdateStatus is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id domain.JobPostingID
-func (_e *JobPostingRepo_Expecter) UpdateToPendingReview(ctx any, id any) *JobPostingRepo_UpdateToPendingReview_Call {
-	return &JobPostingRepo_UpdateToPendingReview_Call{Call: _e.mock.On("UpdateToPendingReview", ctx, id)}
+//   - from domain.Status
+//   - to domain.Status
+func (_e *JobPostingRepo_Expecter) UpdateStatus(ctx any, id any, from any, to any) *JobPostingRepo_UpdateStatus_Call {
+	return &JobPostingRepo_UpdateStatus_Call{Call: _e.mock.On("UpdateStatus", ctx, id, from, to)}
 }
 
-func (_c *JobPostingRepo_UpdateToPendingReview_Call) Run(run func(ctx context.Context, id domain.JobPostingID)) *JobPostingRepo_UpdateToPendingReview_Call {
+func (_c *JobPostingRepo_UpdateStatus_Call) Run(run func(ctx context.Context, id domain.JobPostingID, from domain.Status, to domain.Status)) *JobPostingRepo_UpdateStatus_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -288,20 +290,30 @@ func (_c *JobPostingRepo_UpdateToPendingReview_Call) Run(run func(ctx context.Co
 		if args[1] != nil {
 			arg1 = args[1].(domain.JobPostingID)
 		}
+		var arg2 domain.Status
+		if args[2] != nil {
+			arg2 = args[2].(domain.Status)
+		}
+		var arg3 domain.Status
+		if args[3] != nil {
+			arg3 = args[3].(domain.Status)
+		}
 		run(
 			arg0,
 			arg1,
+			arg2,
+			arg3,
 		)
 	})
 	return _c
 }
 
-func (_c *JobPostingRepo_UpdateToPendingReview_Call) Return(b bool, err error) *JobPostingRepo_UpdateToPendingReview_Call {
+func (_c *JobPostingRepo_UpdateStatus_Call) Return(b bool, err error) *JobPostingRepo_UpdateStatus_Call {
 	_c.Call.Return(b, err)
 	return _c
 }
 
-func (_c *JobPostingRepo_UpdateToPendingReview_Call) RunAndReturn(run func(ctx context.Context, id domain.JobPostingID) (bool, error)) *JobPostingRepo_UpdateToPendingReview_Call {
+func (_c *JobPostingRepo_UpdateStatus_Call) RunAndReturn(run func(ctx context.Context, id domain.JobPostingID, from domain.Status, to domain.Status) (bool, error)) *JobPostingRepo_UpdateStatus_Call {
 	_c.Call.Return(run)
 	return _c
 }

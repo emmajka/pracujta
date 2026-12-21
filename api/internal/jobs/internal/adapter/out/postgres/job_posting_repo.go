@@ -86,6 +86,7 @@ const selectByPublicID = `
 			public_id,
 			title,
 			status,
+			rev,
 			employer_id::text,
 			description,
 			apply_type,
@@ -109,7 +110,12 @@ func (r *JobPostingRepo) GetByPublicIDForUpdate(
 	return r.get(ctx, selectByPublicID+" FOR UPDATE", publicID)
 }
 
-func (r *JobPostingRepo) UpdateToPendingReview(ctx context.Context, id domain.JobPostingID) (bool, error) {
+func (r *JobPostingRepo) UpdateStatus(
+	ctx context.Context,
+	id domain.JobPostingID,
+	from domain.Status,
+	to domain.Status,
+) (bool, error) {
 	const query = `
 		UPDATE jobs.job_postings
 		SET status = @to_status, updated_at = now()
@@ -117,8 +123,8 @@ func (r *JobPostingRepo) UpdateToPendingReview(ctx context.Context, id domain.Jo
 
 	tag, err := r.db.Executor(ctx).Exec(ctx, query, pgx.StrictNamedArgs{
 		"id":          string(id),
-		"from_status": string(domain.StatusDraft),
-		"to_status":   string(domain.StatusPendingReview),
+		"from_status": string(from),
+		"to_status":   string(to),
 	})
 	if err != nil {
 		return false, fmt.Errorf("execute: %w", pg.WrapError(err))
@@ -145,6 +151,7 @@ func (r *JobPostingRepo) get(
 		&posting.PublicID,
 		&posting.Title,
 		&posting.Status,
+		&posting.Rev,
 		&posting.EmployerID,
 		&description,
 		&applyType,

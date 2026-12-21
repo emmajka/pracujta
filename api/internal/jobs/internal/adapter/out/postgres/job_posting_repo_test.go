@@ -68,7 +68,7 @@ func TestJobPostingRepo_GetByPublicIDForUpdate_ReturnsUnavailableWhenDatabaseIsD
 	require.ErrorIs(t, actual, errs.ErrUnavailable)
 }
 
-func TestJobPostingRepo_UpdateToPendingReview_ReturnsUnavailableWhenDatabaseIsDown(t *testing.T) {
+func TestJobPostingRepo_UpdateStatus_ReturnsUnavailableWhenDatabaseIsDown(t *testing.T) {
 	t.Parallel()
 
 	// Given
@@ -78,7 +78,7 @@ func TestJobPostingRepo_UpdateToPendingReview_ReturnsUnavailableWhenDatabaseIsDo
 	target := postgres.NewJobPostingRepo(pg.NewDB(pool))
 
 	// When
-	_, actual := target.UpdateToPendingReview(t.Context(), "0190a000-0000-7000-8000-000000000001")
+	_, actual := target.UpdateStatus(t.Context(), "0190a000-0000-7000-8000-000000000001", "draft", "pending_review")
 
 	// Then
 	require.ErrorIs(t, actual, errs.ErrUnavailable)

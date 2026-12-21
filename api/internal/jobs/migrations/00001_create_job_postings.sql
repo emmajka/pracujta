@@ -5,7 +5,7 @@ CREATE TABLE jobs.job_postings (
     id           uuid        PRIMARY KEY,
     public_id    text        NOT NULL,
     title        text        NOT NULL,
-    status       text        NOT NULL CHECK (status IN ('draft', 'pending_review')),
+    status       text        NOT NULL CHECK (status IN ('draft', 'pending_review', 'approved')),
     rev          integer     NOT NULL DEFAULT 1,
     employer_id  uuid        NOT NULL,
     description  text,

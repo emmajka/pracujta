@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
@@ -28,6 +29,7 @@ func (r *JobPostingLogRepo) Create(ctx context.Context, entry domain.JobPostingL
 			kind,
 			from_status,
 			to_status,
+			reason,
 			rev
 		)
 		SELECT
@@ -35,6 +37,7 @@ func (r *JobPostingLogRepo) Create(ctx context.Context, entry domain.JobPostingL
 			@kind,
 			@from_status,
 			@to_status,
+			@reason,
 			rev
 		FROM jobs.job_postings
 		WHERE id = @job_posting_id`
@@ -44,6 +47,7 @@ func (r *JobPostingLogRepo) Create(ctx context.Context, entry domain.JobPostingL
 		"kind":           string(entry.Kind),
 		"from_status":    string(entry.FromStatus),
 		"to_status":      string(entry.ToStatus),
+		"reason":         pg.NullIfZero(entry.Reason),
 	})
 	if err != nil {
 		return fmt.Errorf("execute: %w", pg.WrapError(err))
@@ -53,4 +57,36 @@ func (r *JobPostingLogRepo) Create(ctx context.Context, entry domain.JobPostingL
 	}
 
 	return nil
+}
+
+func (r *JobPostingLogRepo) GetLatest(
+	ctx context.Context,
+	jobPostingID domain.JobPostingID,
+) (*domain.JobPostingLogRecord, error) {
+	const query = `
+		SELECT kind, reason, created_at
+		FROM jobs.job_posting_log
+		WHERE job_posting_id = $1
+		ORDER BY id DESC
+		LIMIT 1`
+
+	var (
+		record domain.JobPostingLogRecord
+		reason *string
+	)
+	err := r.db.Executor(ctx).QueryRow(ctx, query, string(jobPostingID)).Scan(
+		&record.Kind,
+		&reason,
+		&record.CreatedAt,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil //nolint:nilnil // a posting without rows is a normal state
+	}
+	if err != nil {
+		return nil, fmt.Errorf("query row: %w", pg.WrapError(err))
+	}
+
+	record.Reason = pg.ZeroIfNil(reason)
+
+	return &record, nil
 }

@@ -57,7 +57,7 @@ func (u *SubmitJobPosting) Submit(ctx context.Context, publicID domain.JobPostin
 			return nil
 		}
 
-		updated, err := u.jobPostingRepo.UpdateToPendingReview(ctx, posting.ID)
+		updated, err := u.jobPostingRepo.UpdateStatus(ctx, posting.ID, posting.Status, next)
 		if err != nil {
 			return fmt.Errorf("update job posting: %w", err)
 		}

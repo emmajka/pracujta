@@ -103,3 +103,71 @@ func (_c *JobPostingLogRepo_Create_Call) RunAndReturn(run func(ctx context.Conte
 	_c.Call.Return(run)
 	return _c
 }
+
+// GetLatest provides a mock function for the type JobPostingLogRepo
+func (_mock *JobPostingLogRepo) GetLatest(ctx context.Context, jobPostingID domain.JobPostingID) (*domain.JobPostingLogRecord, error) {
+	ret := _mock.Called(ctx, jobPostingID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetLatest")
+	}
+
+	var r0 *domain.JobPostingLogRecord
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID) (*domain.JobPostingLogRecord, error)); ok {
+		return returnFunc(ctx, jobPostingID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID) *domain.JobPostingLogRecord); ok {
+		r0 = returnFunc(ctx, jobPostingID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*domain.JobPostingLogRecord)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, domain.JobPostingID) error); ok {
+		r1 = returnFunc(ctx, jobPostingID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// JobPostingLogRepo_GetLatest_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetLatest'
+type JobPostingLogRepo_GetLatest_Call struct {
+	*mock.Call
+}
+
+// GetLatest is a helper method to define mock.On call
+//   - ctx context.Context
+//   - jobPostingID domain.JobPostingID
+func (_e *JobPostingLogRepo_Expecter) GetLatest(ctx any, jobPostingID any) *JobPostingLogRepo_GetLatest_Call {
+	return &JobPostingLogRepo_GetLatest_Call{Call: _e.mock.On("GetLatest", ctx, jobPostingID)}
+}
+
+func (_c *JobPostingLogRepo_GetLatest_Call) Run(run func(ctx context.Context, jobPostingID domain.JobPostingID)) *JobPostingLogRepo_GetLatest_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 domain.JobPostingID
+		if args[1] != nil {
+			arg1 = args[1].(domain.JobPostingID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *JobPostingLogRepo_GetLatest_Call) Return(jobPostingLogRecord *domain.JobPostingLogRecord, err error) *JobPostingLogRepo_GetLatest_Call {
+	_c.Call.Return(jobPostingLogRecord, err)
+	return _c
+}
+
+func (_c *JobPostingLogRepo_GetLatest_Call) RunAndReturn(run func(ctx context.Context, jobPostingID domain.JobPostingID) (*domain.JobPostingLogRecord, error)) *JobPostingLogRepo_GetLatest_Call {
+	_c.Call.Return(run)
+	return _c
+}

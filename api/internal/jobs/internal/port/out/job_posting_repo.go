@@ -19,7 +19,7 @@ type JobPostingRepo interface {
 	// GetByPublicIDForUpdate is GetByPublicID that locks the row until the
 	// transaction ends, so it must run in one.
 	GetByPublicIDForUpdate(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error)
-	// UpdateToPendingReview moves a draft to pending review and sets updated_at. It
-	// returns false when no draft has the ID.
-	UpdateToPendingReview(ctx context.Context, id domain.JobPostingID) (bool, error)
+	// UpdateStatus moves a posting from one status to another and sets
+	// updated_at. It returns false when no posting with the ID has the status.
+	UpdateStatus(ctx context.Context, id domain.JobPostingID, from, to domain.Status) (bool, error)
 }

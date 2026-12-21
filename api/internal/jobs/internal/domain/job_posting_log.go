@@ -1,5 +1,7 @@
 package domain
 
+import "time"
+
 // LogKind says which move a log row records.
 type LogKind string
 
@@ -15,4 +17,12 @@ type JobPostingLogEntry struct {
 	Kind         LogKind
 	FromStatus   Status
 	ToStatus     Status
+	Reason       string
+}
+
+// JobPostingLogRecord is one stored row of a posting's history.
+type JobPostingLogRecord struct {
+	Kind      LogKind
+	Reason    string
+	CreatedAt time.Time
 }

@@ -60,6 +60,7 @@ type jobPostingLogRepoRow struct {
 	kind       string
 	fromStatus string
 	toStatus   string
+	reason     *string
 	rev        int
 	createdAt  time.Time
 }
@@ -68,7 +69,7 @@ func jobPostingLogRepoRows(t *testing.T, pool *pgxpool.Pool) []jobPostingLogRepo
 	t.Helper()
 
 	rows, err := pool.Query(t.Context(), `
-		SELECT kind, from_status, to_status, rev, created_at
+		SELECT kind, from_status, to_status, reason, rev, created_at
 		FROM jobs.job_posting_log
 		ORDER BY id`)
 	require.NoError(t, err)
@@ -78,7 +79,7 @@ func jobPostingLogRepoRows(t *testing.T, pool *pgxpool.Pool) []jobPostingLogRepo
 	for rows.Next() {
 		var row jobPostingLogRepoRow
 		require.NoError(t, rows.Scan(
-			&row.kind, &row.fromStatus, &row.toStatus, &row.rev, &row.createdAt,
+			&row.kind, &row.fromStatus, &row.toStatus, &row.reason, &row.rev, &row.createdAt,
 		))
 		result = append(result, row)
 	}
@@ -214,4 +215,174 @@ func TestJobPostingLogRepo_Create_RejectsUnknownKind(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, "23514", pgErr.Code)
 	assert.Empty(t, jobPostingLogRepoRows(t, ts.pool))
+}
+
+func TestJobPostingLogRepo_Create_StoresReasonOfRejection(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLogRepoTestSetup(t)
+
+	// Given
+	jobPostingLogRepoStorePosting(t, ts.pool)
+	entry := jobPostingLogRepoEntry(domain.StatusPendingReview, domain.StatusDraft)
+	entry.Kind = domain.LogKindRejected
+	entry.Reason = "The description is a placeholder."
+
+	// When
+	actual := ts.target.Create(t.Context(), entry)
+
+	// Then
+	require.NoError(t, actual)
+	rows := jobPostingLogRepoRows(t, ts.pool)
+	require.Len(t, rows, 1)
+	assert.Equal(t, "rejected", rows[0].kind)
+	require.NotNil(t, rows[0].reason)
+	assert.Equal(t, "The description is a placeholder.", *rows[0].reason)
+}
+
+func TestJobPostingLogRepo_Create_StoresNullReasonWhenEmpty(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLogRepoTestSetup(t)
+
+	// Given
+	jobPostingLogRepoStorePosting(t, ts.pool)
+	entry := jobPostingLogRepoEntry(domain.StatusPendingReview, domain.StatusApproved)
+	entry.Kind = domain.LogKindApproved
+
+	// When
+	actual := ts.target.Create(t.Context(), entry)
+
+	// Then
+	require.NoError(t, actual)
+	rows := jobPostingLogRepoRows(t, ts.pool)
+	require.Len(t, rows, 1)
+	assert.Equal(t, "approved", rows[0].kind)
+	assert.Nil(t, rows[0].reason)
+}
+
+func TestJobPostingLogRepo_Create_RejectsRejectionWithoutReason(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLogRepoTestSetup(t)
+
+	// Given
+	jobPostingLogRepoStorePosting(t, ts.pool)
+	entry := jobPostingLogRepoEntry(domain.StatusPendingReview, domain.StatusDraft)
+	entry.Kind = domain.LogKindRejected
+
+	// When
+	actual := ts.target.Create(t.Context(), entry)
+
+	// Then
+	require.NotErrorIs(t, actual, errs.ErrUnavailable)
+	pgErr, ok := errors.AsType[*pgconn.PgError](actual)
+	require.True(t, ok)
+	assert.Equal(t, "23514", pgErr.Code)
+	assert.Empty(t, jobPostingLogRepoRows(t, ts.pool))
+}
+
+func TestJobPostingLogRepo_GetLatest_ReturnsNewestRow(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLogRepoTestSetup(t)
+
+	// Given
+	jobPostingLogRepoStorePosting(t, ts.pool)
+	require.NoError(t, ts.target.Create(t.Context(),
+		jobPostingLogRepoEntry(domain.StatusDraft, domain.StatusPendingReview)))
+	rejection := jobPostingLogRepoEntry(domain.StatusPendingReview, domain.StatusDraft)
+	rejection.Kind = domain.LogKindRejected
+	rejection.Reason = "Too vague."
+	require.NoError(t, ts.target.Create(t.Context(), rejection))
+
+	// When
+	actual, err := ts.target.GetLatest(t.Context(), jobPostingLogRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	require.NotNil(t, actual)
+	assert.Equal(t, domain.LogKindRejected, actual.Kind)
+	assert.Equal(t, "Too vague.", actual.Reason)
+	assert.WithinDuration(t, time.Now(), actual.CreatedAt, time.Minute)
+}
+
+func TestJobPostingLogRepo_GetLatest_ReturnsEmptyReasonForRowWithoutOne(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLogRepoTestSetup(t)
+
+	// Given
+	jobPostingLogRepoStorePosting(t, ts.pool)
+	require.NoError(t, ts.target.Create(t.Context(),
+		jobPostingLogRepoEntry(domain.StatusDraft, domain.StatusPendingReview)))
+
+	// When
+	actual, err := ts.target.GetLatest(t.Context(), jobPostingLogRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	require.NotNil(t, actual)
+	assert.Equal(t, domain.LogKindSubmitted, actual.Kind)
+	assert.Empty(t, actual.Reason)
+}
+
+func TestJobPostingLogRepo_GetLatest_ReturnsNilForPostingWithoutRows(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLogRepoTestSetup(t)
+
+	// Given
+	jobPostingLogRepoStorePosting(t, ts.pool)
+
+	// When
+	actual, err := ts.target.GetLatest(t.Context(), jobPostingLogRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Nil(t, actual)
+}
+
+func TestJobPostingLogRepo_GetLatest_IgnoresRowsOfOtherPostings(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLogRepoTestSetup(t)
+
+	// Given
+	jobPostingLogRepoStorePosting(t, ts.pool)
+	const otherID = "0190a000-0000-7000-8000-000000000002"
+	_, err := ts.pool.Exec(t.Context(),
+		"INSERT INTO jobs.job_postings (id, public_id, title, status, employer_id) VALUES ($1, $2, $3, $4, $5)",
+		otherID, "bbbbbbbbbb", "Other", "draft", jobPostingLogRepoEmployerID)
+	require.NoError(t, err)
+	other := jobPostingLogRepoEntry(domain.StatusDraft, domain.StatusPendingReview)
+	other.JobPostingID = otherID
+	require.NoError(t, ts.target.Create(t.Context(), other))
+
+	// When
+	actual, err := ts.target.GetLatest(t.Context(), jobPostingLogRepoPostingID)
+
+	// Then
+	require.NoError(t, err)
+	assert.Nil(t, actual)
+}
+
+func TestJobPostingLogRepo_GetLatest_JoinsTransaction(t *testing.T) {
+	t.Parallel()
+	ts := newJobPostingLogRepoTestSetup(t)
+
+	// Given
+	jobPostingLogRepoStorePosting(t, ts.pool)
+	entry := jobPostingLogRepoEntry(domain.StatusDraft, domain.StatusPendingReview)
+
+	// When
+	var actual *domain.JobPostingLogRecord
+	err := ts.db.InTx(t.Context(), func(ctx context.Context) error {
+		if err := ts.target.Create(ctx, entry); err != nil {
+			return err
+		}
+
+		var getErr error
+		actual, getErr = ts.target.GetLatest(ctx, jobPostingLogRepoPostingID)
+
+		return getErr
+	})
+
+	// Then
+	require.NoError(t, err)
+	require.NotNil(t, actual)
+	assert.Equal(t, domain.LogKindSubmitted, actual.Kind)
 }
