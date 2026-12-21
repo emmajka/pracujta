@@ -28,6 +28,7 @@ type JobPosting struct {
 	PublicID        JobPostingPublicID
 	Title           string
 	Status          Status
+	Rev             int
 	EmployerID      EmployerID
 	Description     string
 	Apply           Apply

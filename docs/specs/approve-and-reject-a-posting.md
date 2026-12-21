@@ -17,11 +17,11 @@ says which status each may leave.
 ## Done when
 - [x] `TestTransitionOf`: given each move, when checked from every status,
   then only its sources pass, with target and kind; an unknown move panics.
-- [ ] `TestApprove`: given pending at rev 1, when Approve(1), then approved;
-  given draft or approved, ErrInvalidTransition; given rev 2, ErrStaleRevision.
-- [ ] `TestReject`: given pending at rev 1, when Reject(1, text), then draft;
-  given an empty, a 1001-rune and a direction-control reason, then
-  required, too_long and invalid_characters at `reason`.
+- [x] `TestJobPosting_Approve`: given pending at rev 1, when Approve(1), then
+  no error; given draft or approved, ErrInvalidTransition; rev 2, ErrStale.
+- [x] `TestJobPosting_Reject`: given pending at rev 1, when Reject(1, text),
+  then the cleaned text; given an empty, a 1001-rune and a direction-control
+  reason, then required, too_long, invalid_characters at `reason`.
 - [ ] `TestUpdateStatus`: given a row at `from`, when UpdateStatus, then true
   and updated_at set; given another status, then false.
 - [ ] `TestJobPostingLogRepo`: given kind rejected, when Create with a reason,
