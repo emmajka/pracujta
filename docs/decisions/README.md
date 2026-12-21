@@ -59,10 +59,11 @@ easily reversible choices.
 | [0009](0009-test-database-adapters-against-a-real-postgresql.md) | Test database adapters against a real PostgreSQL | accepted | api |
 | [0010](0010-run-transactions-through-the-context-again.md) | Run transactions through the context again | accepted | api |
 | [0011](0011-model-places-as-one-locations-table.md) | Model places as one locations table | accepted | api/jobs |
-| [0012](0012-give-ports-their-own-layer-next-to-domain-app-and-adapter.md) | Give ports their own layer next to domain, app and adapter | accepted | api |
+| [0012](0012-give-ports-their-own-layer-next-to-domain-app-and-adapter.md) | Give ports their own layer next to domain, app and adapter | superseded by 0019 | api |
 | [0013](0013-write-forward-only-migrations.md) | Write forward-only migrations | superseded by 0015 | api |
 | [0014](0014-hand-each-build-task-over-as-a-short-test-first-spec.md) | Hand each build task over as a short, test-first spec | accepted | global |
 | [0015](0015-edit-migrations-in-place-until-the-first-deploy.md) | Edit migrations in place until the first deploy | accepted | api |
 | [0016](0016-model-fields-of-work-and-categories-as-one-tree.md) | Model fields of work and categories as one tree | accepted | api/jobs |
 | [0017](0017-refer-to-another-modules-rows-by-internal-id-through-a-port.md) | Refer to another module's rows by internal ID, through a port | accepted | api |
 | [0018](0018-answer-every-error-with-a-json-list-of-codes.md) | Answer every error with a JSON list of codes | accepted | api |
+| [0019](0019-add-a-service-layer-to-app-for-work-that-use-cases-share.md) | Add a service layer to app for work that use cases share | accepted | api |

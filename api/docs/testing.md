@@ -12,6 +12,7 @@ file and this guide disagree, the guide wins and the file is fixed.
 |---|---|---|
 | Unit | next to the code, `x_test.go` | The Go convention. |
 | Adapter, real database | next to the adapter, `x_integration_test.go` | It needs the module's `internal` packages, which a root test directory cannot import. |
+| Use case, real database | next to the use case, `x_integration_test.go` | It needs the module's `internal` packages. It uses the real repos and a mock for another module's client. |
 | Module wiring (public face to database) | next to the public face: `internal/jobs/jobs_test.go`, and `jobs_integration_test.go` with a real database | It moves with the module. It calls the handlers directly, so routes and middleware are not covered. |
 | System black box (routes, contract, end to end) | not decided yet (backlog entry 17) | No rules yet. |
 
@@ -26,6 +27,10 @@ file and this guide disagree, the guide wins and the file is fixed.
 - A rule is tested where it lives, so domain rules are tested in domain
   tests. A higher layer tests one case that shows the result or error comes
   through.
+- A use case integration test covers only what the use case owns: commit and
+  rollback across repos, locking and concurrency, and the rows read back. It
+  does not repeat domain validation or an adapter's SQL. The module tests keep
+  the HTTP path.
 - Two tests that fail for the same defect are redundant. Before adding a
   test, read the test file and extend its table.
 
@@ -226,9 +231,9 @@ file and this guide disagree, the guide wins and the file is fixed.
   numbers, CVs): it is personal data under GDPR.
 
 ## Integration tests
-For a database adapter, per 0009. They test what a mock cannot show: the SQL,
-the constraint names the code relies on, the migrations and the database's own
-rules.
+For a database adapter, per 0009, and for a use case. They test what a mock
+cannot show: the SQL, the constraint names the code relies on, the migrations
+and the database's own rules.
 - What to test: each method stores what it should, text that must come back
   unchanged, each constraint it translates into an error (and one that it must
   not translate, checked by constraint name), a `CHECK` rule, a context that

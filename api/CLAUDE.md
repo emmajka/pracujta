@@ -17,18 +17,23 @@ Stack: Go (version in `go.mod`), `net/http` with chi, PostgreSQL through pgx
   the other module's public face, which `cmd/server` passes in. Never share
   another module's data through a shared package.
 
-## Structure (per 0012)
+## Structure (per 0019)
 - Group code by module first. A module has four layers: `domain`
   (entities and rules, no I/O), `port`, `app` and `adapter`.
 - `port` holds `in` (inbound ports: interfaces the use cases implement) and
   `out` (outbound ports: interfaces the use cases need). `app` holds
-  `usecase` (use case implementations).
+  `usecase` (use case implementations) and `service`.
+- A service holds work that several use cases share, such as reading a
+  complete posting from its repos, and no business rule (those stay in
+  `domain`). It uses outbound ports, and only use cases use it. Its interface
+  lives in its own package, its struct is unexported, and its constructor
+  returns the interface. Name it for what it does, such as `JobPostingReader`.
 - Adapters either implement an outbound port (database, email, another
   module) or call an inbound port (HTTP). An adapter never imports `app`.
 - Dependencies point inward: `domain` imports only the standard library,
-  `shared` and its own subpackages, ports import `domain`, `usecase` imports
-  ports and `domain`, adapters import ports, `domain`, `shared` and
-  `platform`.
+  `shared` and its own subpackages, ports import `domain`, `service` imports
+  outbound ports and `domain`, `usecase` imports `service`, ports and
+  `domain`, adapters import ports, `domain`, `shared` and `platform`.
 - `domain` has subpackages for groups that stand on their own.
   `domain/pay` holds the amounts, currencies and periods of a contract
   option's pay. `domain/location` holds the places, work models, hybrid
@@ -234,6 +239,10 @@ integration tests.
 - Before saying work is done, run `make check` from `api/`, and show the
   output. It compiles and lints the integration tests but does not run them.
 - Do not document commands that do not exist yet. Add them when they exist.
+- A struct that implements an interface from `port` or `service` has
+  `var _ pkg.Interface = (*Type)(nil)` right above the struct (owner).
+  Platform types are exempt, because depguard stops them importing ports. No
+  linter checks this.
 - In a Postgres repo (`adapter/out/postgres`, not its tests): when a list
   does not fit on one line (call arguments, parameters, an SQL column list),
   put each item on its own line, with a trailing comma in Go. Names that

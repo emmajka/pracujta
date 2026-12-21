@@ -144,10 +144,11 @@ The rules for writing migrations are in `CLAUDE.md`. Also good to know:
 
 ## Add a module
 Run the steps from `api/`. The rules for modules and layers are in
-`CLAUDE.md` (per 0001 and 0012).
+`CLAUDE.md` (per 0001 and 0019).
 1. Create `internal/<module>/` for the module's public face, and its layers
    under `internal/<module>/internal/`: `domain`, `port/in`, `port/out`,
-   `app/usecase` and `adapter`. A thin module may start as one `app` package.
+   `app/usecase`, `app/service` and `adapter`. A thin module may start as one
+   `app` package.
 2. Create `internal/<module>/migrations/`. Start its first migration with
    `CREATE SCHEMA <module>;`.
 3. Copy the `migrate-jobs` service in `docker-compose.yml` as

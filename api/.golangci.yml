@@ -59,6 +59,8 @@ linters:
         - addr
         - stack
         - attempt
+        - publicId
+        - status
     testpackage:
       # Only export_test.go and *_internal_test.go may share the tested package.
       skip-regexp: (export|internal)_test\.go
@@ -103,6 +105,16 @@ linters:
             - pracujta/internal/jobs/internal/domain/location$
             - pracujta/internal/jobs/internal/domain/skill$
             - pracujta/internal/employers/internal/domain$
+        layer-service:
+          list-mode: strict
+          files:
+            - "**/internal/*/internal/app/service/**"
+            - "!**/mocks/**"
+            - "!$test"
+          allow:
+            - $gostd
+            - pracujta/internal/jobs/internal/port/out$
+            - pracujta/internal/jobs/internal/domain$
         layer-usecase:
           list-mode: strict
           files:
@@ -110,6 +122,7 @@ linters:
             - "!$test"
           allow:
             - $gostd
+            - pracujta/internal/jobs/internal/app/service$
             - pracujta/internal/jobs/internal/port/in$
             - pracujta/internal/jobs/internal/port/out$
             - pracujta/internal/jobs/internal/domain$

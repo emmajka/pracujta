@@ -7,6 +7,7 @@ import (
 	"pracujta/internal/jobs/internal/adapter/in/rest"
 	"pracujta/internal/jobs/internal/adapter/out/inprocess"
 	"pracujta/internal/jobs/internal/adapter/out/postgres"
+	"pracujta/internal/jobs/internal/app/service"
 	"pracujta/internal/jobs/internal/app/usecase"
 	"pracujta/internal/jobs/internal/port/out"
 	"pracujta/internal/platform/pg"
@@ -51,15 +52,14 @@ func NewModule(
 		uuidGen,
 		publicIDGen,
 	)
-	getJobPosting := usecase.NewGetJobPosting(
-		db,
+	jobPostingReader := service.NewJobPostingReader(
 		jobPostingRepo,
 		jobPostingLocationRepo,
 		jobPostingContractOptionRepo,
 		jobPostingSkillRepo,
 		jobPostingCategoryRepo,
-		employerClient,
 	)
+	getJobPosting := usecase.NewGetJobPosting(db, jobPostingReader, employerClient)
 	handler := rest.NewHandler(createJobPosting, getJobPosting)
 
 	return Module{

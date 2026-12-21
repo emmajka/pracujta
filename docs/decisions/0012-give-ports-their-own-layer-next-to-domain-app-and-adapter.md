@@ -1,6 +1,6 @@
 # 0012: Give ports their own layer next to domain, app and adapter
 
-- Status: accepted
+- Status: superseded by 0019
 - Date: 2026-12-15
 - Scope: api
 - Supersedes: 0003

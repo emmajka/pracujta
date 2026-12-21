@@ -729,7 +729,7 @@ func TestJobPostingRepo_UpdateToPendingReview_JoinsTransaction(t *testing.T) {
 	assert.Equal(t, "draft", status)
 }
 
-func TestJobPostingRepo_GetForUpdate_ReturnsWhatGetByPublicIDReturns(t *testing.T) {
+func TestJobPostingRepo_GetByPublicIDForUpdate_ReturnsWhatGetByPublicIDReturns(t *testing.T) {
 	t.Parallel()
 	ts := newJobPostingRepoTestSetup(t)
 
@@ -748,7 +748,7 @@ func TestJobPostingRepo_GetForUpdate_ReturnsWhatGetByPublicIDReturns(t *testing.
 	var actual *domain.JobPosting
 	err = ts.db.InTx(t.Context(), func(ctx context.Context) error {
 		var getErr error
-		actual, getErr = ts.target.GetForUpdate(ctx, jobPostingRepoFirstPublicID)
+		actual, getErr = ts.target.GetByPublicIDForUpdate(ctx, jobPostingRepoFirstPublicID)
 
 		return getErr
 	})
@@ -758,7 +758,7 @@ func TestJobPostingRepo_GetForUpdate_ReturnsWhatGetByPublicIDReturns(t *testing.
 	assert.Equal(t, expected, actual)
 }
 
-func TestJobPostingRepo_GetForUpdate_ReturnsNotFoundForUnknownID(t *testing.T) {
+func TestJobPostingRepo_GetByPublicIDForUpdate_ReturnsNotFoundForUnknownID(t *testing.T) {
 	t.Parallel()
 	ts := newJobPostingRepoTestSetup(t)
 
@@ -769,7 +769,7 @@ func TestJobPostingRepo_GetForUpdate_ReturnsNotFoundForUnknownID(t *testing.T) {
 	var actual *domain.JobPosting
 	err := ts.db.InTx(t.Context(), func(ctx context.Context) error {
 		var getErr error
-		actual, getErr = ts.target.GetForUpdate(ctx, "zzzzzzzzzz")
+		actual, getErr = ts.target.GetByPublicIDForUpdate(ctx, "zzzzzzzzzz")
 
 		return getErr
 	})
@@ -779,7 +779,7 @@ func TestJobPostingRepo_GetForUpdate_ReturnsNotFoundForUnknownID(t *testing.T) {
 	assert.Nil(t, actual)
 }
 
-func TestJobPostingRepo_GetForUpdate_WaitsForTheLock(t *testing.T) {
+func TestJobPostingRepo_GetByPublicIDForUpdate_WaitsForTheLock(t *testing.T) {
 	t.Parallel()
 	ts := newJobPostingRepoTestSetup(t)
 
@@ -790,7 +790,7 @@ func TestJobPostingRepo_GetForUpdate_WaitsForTheLock(t *testing.T) {
 	holderDone := make(chan error, 1)
 	go func() {
 		holderDone <- ts.db.InTx(t.Context(), func(ctx context.Context) error {
-			if _, err := ts.target.GetForUpdate(ctx, jobPostingRepoFirstPublicID); err != nil {
+			if _, err := ts.target.GetByPublicIDForUpdate(ctx, jobPostingRepoFirstPublicID); err != nil {
 				return err
 			}
 			close(locked)
@@ -810,14 +810,14 @@ func TestJobPostingRepo_GetForUpdate_WaitsForTheLock(t *testing.T) {
 
 	// When
 	waiting := ts.db.InTx(waitCtx, func(ctx context.Context) error {
-		_, err := ts.target.GetForUpdate(ctx, jobPostingRepoFirstPublicID)
+		_, err := ts.target.GetByPublicIDForUpdate(ctx, jobPostingRepoFirstPublicID)
 
 		return err
 	})
 	close(release)
 	require.NoError(t, <-holderDone)
 	afterCommit := ts.db.InTx(t.Context(), func(ctx context.Context) error {
-		_, err := ts.target.GetForUpdate(ctx, jobPostingRepoFirstPublicID)
+		_, err := ts.target.GetByPublicIDForUpdate(ctx, jobPostingRepoFirstPublicID)
 
 		return err
 	})

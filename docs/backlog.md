@@ -831,8 +831,6 @@ holds the rules. Create and the read return no `submitIssues`, since the 422
 of submit lists what is missing (owner, 2026-12-20). Who may submit waits for
 authentication (entry 12), and the trust-level policy for entry 82.
 Done when: the spec's list is ticked.
-To decide in step 3 (owner, 2026-12-20): whether the invalid-transition error
-carries the from and to statuses, and where its refusal is logged.
 First slice (owner, 2026-12-18): it also builds the status values, `rev` and
 the lifecycle log with the first transition. Submit always leads to
 `pending_review` until trust levels exist. Reading a posting for review must
@@ -975,6 +973,18 @@ if it does.
 Design: `design/job-posting-fields.md`
 Related: 51, 53, 64, 68 and 71.
 Source: submit spec review 2026-12-20.
+
+### 85. Integration tests for the other use cases (`build`)
+Submit gets use case integration tests with a real database (entry 71, step
+3, scope in `api/docs/testing.md`). Add the same for the create and the get
+use cases, in their own commit: commit and rollback across repos, the public
+ID retry, the snapshot read, and the rows read back. Skip what the domain,
+adapter and module tests already cover. Later decide whether the module tests
+shrink to the HTTP path.
+Done when: each use case has `x_integration_test.go`, and `make
+test-integration` passes.
+Related: 71.
+Source: submit step 3 discussion 2026-12-21 (owner).
 
 ## Done
 

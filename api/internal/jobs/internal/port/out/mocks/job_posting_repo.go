@@ -172,12 +172,12 @@ func (_c *JobPostingRepo_GetByPublicID_Call) RunAndReturn(run func(ctx context.C
 	return _c
 }
 
-// GetForUpdate provides a mock function for the type JobPostingRepo
-func (_mock *JobPostingRepo) GetForUpdate(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error) {
+// GetByPublicIDForUpdate provides a mock function for the type JobPostingRepo
+func (_mock *JobPostingRepo) GetByPublicIDForUpdate(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error) {
 	ret := _mock.Called(ctx, publicID)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetForUpdate")
+		panic("no return value specified for GetByPublicIDForUpdate")
 	}
 
 	var r0 *domain.JobPosting
@@ -200,19 +200,19 @@ func (_mock *JobPostingRepo) GetForUpdate(ctx context.Context, publicID domain.J
 	return r0, r1
 }
 
-// JobPostingRepo_GetForUpdate_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetForUpdate'
-type JobPostingRepo_GetForUpdate_Call struct {
+// JobPostingRepo_GetByPublicIDForUpdate_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetByPublicIDForUpdate'
+type JobPostingRepo_GetByPublicIDForUpdate_Call struct {
 	*mock.Call
 }
 
-// GetForUpdate is a helper method to define mock.On call
+// GetByPublicIDForUpdate is a helper method to define mock.On call
 //   - ctx context.Context
 //   - publicID domain.JobPostingPublicID
-func (_e *JobPostingRepo_Expecter) GetForUpdate(ctx any, publicID any) *JobPostingRepo_GetForUpdate_Call {
-	return &JobPostingRepo_GetForUpdate_Call{Call: _e.mock.On("GetForUpdate", ctx, publicID)}
+func (_e *JobPostingRepo_Expecter) GetByPublicIDForUpdate(ctx any, publicID any) *JobPostingRepo_GetByPublicIDForUpdate_Call {
+	return &JobPostingRepo_GetByPublicIDForUpdate_Call{Call: _e.mock.On("GetByPublicIDForUpdate", ctx, publicID)}
 }
 
-func (_c *JobPostingRepo_GetForUpdate_Call) Run(run func(ctx context.Context, publicID domain.JobPostingPublicID)) *JobPostingRepo_GetForUpdate_Call {
+func (_c *JobPostingRepo_GetByPublicIDForUpdate_Call) Run(run func(ctx context.Context, publicID domain.JobPostingPublicID)) *JobPostingRepo_GetByPublicIDForUpdate_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -230,12 +230,12 @@ func (_c *JobPostingRepo_GetForUpdate_Call) Run(run func(ctx context.Context, pu
 	return _c
 }
 
-func (_c *JobPostingRepo_GetForUpdate_Call) Return(jobPosting *domain.JobPosting, err error) *JobPostingRepo_GetForUpdate_Call {
+func (_c *JobPostingRepo_GetByPublicIDForUpdate_Call) Return(jobPosting *domain.JobPosting, err error) *JobPostingRepo_GetByPublicIDForUpdate_Call {
 	_c.Call.Return(jobPosting, err)
 	return _c
 }
 
-func (_c *JobPostingRepo_GetForUpdate_Call) RunAndReturn(run func(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error)) *JobPostingRepo_GetForUpdate_Call {
+func (_c *JobPostingRepo_GetByPublicIDForUpdate_Call) RunAndReturn(run func(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error)) *JobPostingRepo_GetByPublicIDForUpdate_Call {
 	_c.Call.Return(run)
 	return _c
 }

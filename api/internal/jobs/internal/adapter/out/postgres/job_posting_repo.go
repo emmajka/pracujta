@@ -102,7 +102,7 @@ func (r *JobPostingRepo) GetByPublicID(
 	return r.get(ctx, selectByPublicID, publicID)
 }
 
-func (r *JobPostingRepo) GetForUpdate(
+func (r *JobPostingRepo) GetByPublicIDForUpdate(
 	ctx context.Context,
 	publicID domain.JobPostingPublicID,
 ) (*domain.JobPosting, error) {

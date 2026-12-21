@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"pracujta/internal/jobs/internal/app/service"
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/jobs/internal/port/in"
 	"pracujta/internal/jobs/internal/port/out"
@@ -12,43 +13,34 @@ import (
 var _ in.GetJobPostingUseCase = (*GetJobPosting)(nil)
 
 type GetJobPosting struct {
-	txProvider                   out.TxProvider
-	jobPostingRepo               out.JobPostingRepo
-	jobPostingLocationRepo       out.JobPostingLocationRepo
-	jobPostingContractOptionRepo out.JobPostingContractOptionRepo
-	jobPostingSkillRepo          out.JobPostingSkillRepo
-	jobPostingCategoryRepo       out.JobPostingCategoryRepo
-	employerClient               out.EmployerClient
+	txProvider       out.TxProvider
+	jobPostingReader service.JobPostingReader
+	employerClient   out.EmployerClient
 }
 
 func NewGetJobPosting(
 	txProvider out.TxProvider,
-	jobPostingRepo out.JobPostingRepo,
-	jobPostingLocationRepo out.JobPostingLocationRepo,
-	jobPostingContractOptionRepo out.JobPostingContractOptionRepo,
-	jobPostingSkillRepo out.JobPostingSkillRepo,
-	jobPostingCategoryRepo out.JobPostingCategoryRepo,
+	jobPostingReader service.JobPostingReader,
 	employerClient out.EmployerClient,
 ) *GetJobPosting {
 	return &GetJobPosting{
-		txProvider:                   txProvider,
-		jobPostingRepo:               jobPostingRepo,
-		jobPostingLocationRepo:       jobPostingLocationRepo,
-		jobPostingContractOptionRepo: jobPostingContractOptionRepo,
-		jobPostingSkillRepo:          jobPostingSkillRepo,
-		jobPostingCategoryRepo:       jobPostingCategoryRepo,
-		employerClient:               employerClient,
+		txProvider:       txProvider,
+		jobPostingReader: jobPostingReader,
+		employerClient:   employerClient,
 	}
 }
 
 func (u *GetJobPosting) Get(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPostingView, error) {
 	var posting *domain.JobPosting
-	// One snapshot, so the child rows belong to the revision of the posting.
+	// One snapshot, so the lists belong to the revision of the posting.
 	err := u.txProvider.InReadTx(ctx, func(ctx context.Context) error {
 		var err error
-		posting, err = u.load(ctx, publicID)
+		posting, err = u.jobPostingReader.Get(ctx, publicID)
+		if err != nil {
+			return fmt.Errorf("get job posting: %w", err)
+		}
 
-		return err
+		return nil
 	})
 	if err != nil {
 		return nil, err
@@ -65,26 +57,4 @@ func (u *GetJobPosting) Get(ctx context.Context, publicID domain.JobPostingPubli
 		Posting:  posting,
 		Employer: domain.EmployerSummary{PublicID: employer.PublicID, Name: employer.Name},
 	}, nil
-}
-
-func (u *GetJobPosting) load(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error) {
-	posting, err := u.jobPostingRepo.GetByPublicID(ctx, publicID)
-	if err != nil {
-		return nil, fmt.Errorf("get job posting: %w", err)
-	}
-
-	if posting.Locations, err = u.jobPostingLocationRepo.GetByJobPostingID(ctx, posting.ID); err != nil {
-		return nil, fmt.Errorf("get job posting locations: %w", err)
-	}
-	if posting.ContractOptions, err = u.jobPostingContractOptionRepo.GetByJobPostingID(ctx, posting.ID); err != nil {
-		return nil, fmt.Errorf("get job posting contract options: %w", err)
-	}
-	if posting.Skills, err = u.jobPostingSkillRepo.GetByJobPostingID(ctx, posting.ID); err != nil {
-		return nil, fmt.Errorf("get job posting skills: %w", err)
-	}
-	if posting.Categories, err = u.jobPostingCategoryRepo.GetByJobPostingID(ctx, posting.ID); err != nil {
-		return nil, fmt.Errorf("get job posting categories: %w", err)
-	}
-
-	return posting, nil
 }
