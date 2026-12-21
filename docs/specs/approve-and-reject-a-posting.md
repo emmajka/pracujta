@@ -1,0 +1,60 @@
+# Spec: Approve and reject a submitted posting
+
+- Status: draft
+- Scope: api/jobs
+- Backlog: entry 73
+- Serves: J1 step 3; epic requirements 12 and 16
+- Design: `design/job-posting-api.md` ("Approve and reject")
+
+## Goal
+A pending posting is approved or rejected with the revision the admin read.
+Reject returns it to draft with a reason the read shows. A table of moves
+says which status each may leave.
+
+## Out of scope
+- Sign-in (12), publish (74), auto-approval (82), snapshot (86), queue (87).
+
+## Done when
+- [ ] `TestTransitions`: given each move, when checked from every status,
+  then only its sources pass, with the table's target and log kind.
+- [ ] `TestApprove`: given pending at rev 1, when Approve(1), then approved;
+  given draft or approved, ErrInvalidTransition; given rev 2, ErrStaleRevision.
+- [ ] `TestReject`: given pending at rev 1, when Reject(1, text), then draft;
+  given an empty, a 1001-rune and a direction-control reason, then
+  required, too_long and invalid_characters at `reason`.
+- [ ] `TestUpdateStatus`: given a row at `from`, when UpdateStatus, then true
+  and updated_at set; given another status, then false.
+- [ ] `TestJobPostingLogRepo`: given kind rejected, when Create with a reason,
+  then it is stored, and none is refused by the `CHECK`; given two rows,
+  GetLatest returns the newer, and nil for none.
+- [ ] `TestGetJobPosting_Rejection`: given a latest rejected row, when Get,
+  then rev and rejection; given a later submitted row, then nil.
+- [ ] `TestApproveJobPosting` and `TestRejectJobPosting`: given each case
+  above, when the use case runs, then the status and log row are stored, or
+  nothing on an error.
+- [ ] `TestApproveJobPosting_Parallel` (integration): given two approves at
+  once, when both run, then one succeeds, one invalid_status, one log row.
+- [ ] `TestRejectThenResubmit` (integration): given a rejected posting, when
+  submitted and approved, then approved, rejection nil.
+- [ ] `TestApproveJobPosting_Handler` and `TestRejectJobPosting_Handler`:
+  given each case, when POST, then 200, 404, 422 (`rev`, `reason`), 409
+  `invalid_status`, 409 `stale_revision` or 400 for a bad body.
+- [ ] The checks in `api/CLAUDE.md` pass.
+
+## Steps
+One commit each.
+1. The table of moves (submit, approve, reject: sources, target, log kind),
+   status `approved`, log kinds. Submit uses it; its tests stay as they are.
+2. Domain: `Rev`, `ErrStaleRevision`, `Approve` and `Reject`.
+3. Storage: migrations in place (status and kind `CHECK`, `reason`), `rev`
+   in the read, `UpdateStatus` for `UpdateToPendingReview`, `GetLatest`.
+4. The read: `rev` and `rejection` in the use case and the response.
+5. Approve and reject use cases; submit's takes target and kind from the table.
+6. The endpoints, `routes.go`, `api/docs/http.md`, `api/README.md`.
+
+## Notes
+- Follow `submit_job_posting.go`: `InTx`, `GetByPublicIDForUpdate`, no lists.
+- A domain method keeps its own rules (fields, `rev`, reason) and asks the
+  table only for the status. Publish adds rows (entry 74).
+- 422 before 409; 409 status first, then revision. Reason: 1000 runes, line
+  breaks allowed, `validation.OptionalText`. Reset databases after step 3.

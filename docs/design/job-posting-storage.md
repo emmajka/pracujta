@@ -39,7 +39,8 @@ They are easy to mix up and need different storage.
   (identity, gives the order), `job_posting_id` (foreign key, same module),
   `kind`, `from_status`, `to_status`, `rev` and `created_at`, with an index
   on `(job_posting_id, id)`. The actor (entry 12, no foreign key per 0017)
-  and the reason (entry 73) are added with the code that writes them. Submit
+  and the reason (entry 73: `reason text`, required for kind `rejected`) are
+  added with the code that writes them. Submit
   sets `updated_at`, leaves `rev` alone and records it. It locks the posting
   row first, so any later edit must take the same lock, or the check and the
   move could see different content.
@@ -98,9 +99,10 @@ They are easy to mix up and need different storage.
   both approve.
 - `rev` should not change on a save that changes nothing. Compare content
   hashes before bumping.
-- The same counter can serve as an `ETag` with `If-Match`, which stops two
-  browser tabs overwriting each other. How the API exposes it is not
-  designed here.
+- The API exposes it as a body field, and a stale value is a 409
+  (`job-posting-api.md`, "Approve and reject"). It is not an `ETag`: submit
+  changes the status without changing `rev`, so `rev` does not change with
+  every response. (owner, 2026-12-21)
 
 ## Edit rules by state
 Proposed, except where marked open.

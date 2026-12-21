@@ -20,7 +20,7 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
 | Read a posting | `GET /api/v1/jobs/{id}` (built) | 200 with the posting in any status: the create request's fields plus `id` and `status`, with `employerId` read back as `employer {id, name}`. 404 for an unknown ID. See "First visible slice". |
 | Edit a draft | open | A `PUT` that replaces the draft content fits RFC 9110. It needs authentication (backlog entry 16). |
 | Submit | `POST /api/v1/jobs/{id}/submit` (built) | No body. 200 with the new status: `pending_review` until trust levels exist (entry 82). 404, 409 `invalid_status` and 422 with the missing fields. See "Submit". |
-| Approve, reject | `POST /api/v1/jobs/{id}/approve` and `/reject` (proposed, entry 73) | 200 with the new status. |
+| Approve, reject | `POST /api/v1/jobs/{id}/approve` and `/reject` (designed, not built, entry 73) | Both take `rev`, reject also `reason`. 200 with the new status: `approved`, or `draft` after a reject. See "Approve and reject". |
 | Publish | `POST /api/v1/jobs/{id}/publish` (proposed, entry 74) | Takes a `duration` code. 200 with the status `published`. |
 | Later steps | `POST /api/v1/jobs/{id}/<verb>` (proposed) | Withdraw and close, each its own use case. The use case checks the caller's role (epic requirement 13). An admin module is undecided (backlog entry 29). |
 
@@ -60,9 +60,53 @@ All of it is owner, 2026-12-20 (backlog entry 71).
   as saved. The fields are in `job-posting-fields.md` ("Draft and submit").
 - A refused submit (409) is logged at info with the ID and the status.
 - The client sends no `rev`. The use case locks the row, checks the content
-  it read, and moves the status only from `draft`, in one transaction. How an
-  admin names a revision, and 409 against 412, are decided with approval
-  (entry 73, "Approval bound to a revision" in `job-posting-storage.md`).
+  it read, and moves the status only from `draft`, in one transaction. The
+  admin names a revision at approve ("Approve and reject").
+
+## Approve and reject
+Designed, not built (entry 73, spec `../specs/approve-and-reject-a-posting.md`).
+All of it is owner, 2026-12-21.
+- `POST /api/v1/jobs/{id}/approve` takes `{"rev": 3}` and answers 200
+  `{"status":"approved"}`. `POST /api/v1/jobs/{id}/reject` takes
+  `{"rev": 3, "reason": "..."}` and answers 200 `{"status":"draft"}`: a
+  rejection returns the posting to `draft` (epic).
+- The read returns `rev`, an integer. The admin sends back the `rev` they
+  loaded, on both calls. It is a body field, not an `ETag` with `If-Match`:
+  `rev` counts content changes, and submit changes the status without
+  changing it. Approve and reject leave `rev` alone, and the log row copies it.
+- 404 for an unknown ID. 422 `{errors: [{field, code}]}`, checked before the
+  status: `rev` missing or below 1 is `required` at `rev`. The reason is
+  required (`required`), at most 1000 characters (`too_long`), may have line
+  breaks, and follows the free-text rules of entry 48 (`invalid_characters`).
+  A malformed body is the same error as in create.
+- 409 `invalid_status` for any status but `pending_review`, with no retry
+  rule: approving an approved posting is a 409, so a second admin learns that
+  someone else decided. 409 `stale_revision` when `rev` differs from the
+  stored one. The status is checked first. Both are logged at info with the ID
+  and the status.
+- One transaction locks the row (no lists), checks status and `rev`, moves the
+  status with `UPDATE ... WHERE status = 'pending_review'` and writes the log
+  row. The reason is stored on that row. A log row holds no content snapshot
+  (entry 86): until edit exists an approved posting cannot change.
+- The review read is `GET /jobs/{id}`, which runs in one `REPEATABLE READ`
+  snapshot (entry 75), so the `rev` belongs to the content the admin sees. A
+  `rev` read after the content could approve text the admin never saw. The
+  read also returns `rejection`: `{reason, rejectedAt}` when the posting's
+  latest log row is a rejection, else `null`, so a later submit clears it.
+- A transition table in the domain, built first in this slice: each move
+  (submit, approve, reject) has its source statuses, its target status and its
+  log kind, and a new move later is a new row (publish, entry 74). Each domain
+  method keeps its own rules (fields, `rev`, reason) and asks the table only
+  whether the status allows the move. The use cases take the target and the
+  log kind from it. `UpdateStatus(id, from, to)` replaces
+  `UpdateToPendingReview`. (owner, 2026-12-21)
+- Until sign-in (entry 12) anyone on localhost can approve or reject. There is
+  no list of postings waiting for review (entry 87): the admin opens one by
+  its public ID.
+- Frontend impact: the read gets `rev` and `rejection`. Two new calls. The
+  codes `stale_revision` and `invalid_status` both mean "reload the posting".
+  A rejected posting is a draft again, so the screen shows the reason and
+  allows a new submit. The review screen needs the ID typed or linked.
 
 ## Why POST for submit (proposed)
 - RFC 9110, section 9.3.3: POST asks the target resource to process the
@@ -150,13 +194,11 @@ and publish at price 0 (entry 74).
 ## Open questions
 1. The response shape of edit. Create keeps its short response (owner,
    2026-12-18).
-2. How `rev` is exposed, and 409 or 412. Submit does not need it, so it
-   waits for approval (backlog entry 73).
-3. The edit endpoint (backlog entry 16).
-4. The draft cap, and what happens above it (epic question 16).
-5. The idempotency key of create (backlog entries 2 and 15).
-6. Authentication, to know the caller (backlog entry 12).
-7. The path of the public detail page, since `GET /jobs/{id}` shows any
+2. The edit endpoint (backlog entry 16).
+3. The draft cap, and what happens above it (epic question 16).
+4. The idempotency key of create (backlog entries 2 and 15).
+5. Authentication, to know the caller (backlog entry 12).
+6. The path of the public detail page, since `GET /jobs/{id}` shows any
    status.
 
 ## Related

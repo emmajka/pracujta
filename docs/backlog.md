@@ -819,21 +819,19 @@ fields and the parameters.
 Related: 55, 58, 63 and 68.
 Source: owner discussion 2026-12-18.
 
-### 73. Build approve and reject (`decide`)
-Step 3 of the first visible slice, after submit (entry 71). To decide: the
-reject reason and where it is kept, the revision that the admin names (epic
-requirement 16, `design/job-posting-storage.md`), how `rev` is exposed (a
-body field or `If-Match`, 409 or 412), whether the log row holds a content
-snapshot, the log row, and that the role check waits for entry 12. Submit
-(entry 71) sends and returns no `rev` and writes no snapshot. The reject
-reason is a `reason` column on `jobs.job_posting_log`, added here.
-Consider a transition table once approve and publish exist, instead of status
-checks in each method.
-Done when: a design section and the spec exist.
+### 73. Build approve and reject (`build`)
+Step 3 of the first visible slice, after submit (entry 71). Decided on
+2026-12-21 (owner), in `design/job-posting-api.md` ("Approve and reject"):
+`rev` is a body field and a stale one is a 409, reject returns the posting to
+draft with a required reason on the log row, the read shows `rev` and
+`rejection`, no content snapshot (entry 86), a transition table in the domain
+from step 1, no review queue (entry 87), and the role check waits for entry 12.
+Done when: the spec's list is ticked.
 Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
-Design: `design/job-posting-api.md` ("First visible slice")
-Related: 12, 29, 71 and 74.
-Source: first visible slice discussion 2026-12-18.
+Design: `design/job-posting-api.md` ("Approve and reject")
+Spec: `specs/approve-and-reject-a-posting.md`
+Related: 12, 29, 71, 74, 86 and 87.
+Source: first visible slice discussion 2026-12-18, design 2026-12-21.
 
 ### 74. Build publish at price 0 (`decide`)
 Step 4 of the first visible slice. `POST /api/v1/jobs/{id}/publish` takes a
@@ -965,6 +963,31 @@ Done when: each use case has `x_integration_test.go`, and `make
 test-integration` passes.
 Related: 71.
 Source: submit step 3 discussion 2026-12-21 (owner).
+
+### 86. Keep a content snapshot when a posting is approved (`build`)
+Entry 73 writes no snapshot: until edit (entry 16) exists an approved
+posting cannot change, so its row is the evidence. Epic requirement 12 and
+`design/job-posting-storage.md` want the approved content kept (jsonb, a
+schema version and a content hash, on the log row). It must exist before
+edit or publish (entry 74) ships, or the approved text is lost the first time
+it changes. Needs the serializer of the posting with its lists, and the
+retention period (entry 21).
+Done when: the approve log row holds the snapshot, and a test shows that
+editing an approved posting leaves the stored snapshot as it was.
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Design: `design/job-posting-storage.md`
+Related: 16, 21, 73 and 74.
+Source: approve and reject design 2026-12-21 (owner).
+
+### 87. A list of postings that wait for review (`decide`)
+There is no way to find a pending posting: the admin opens one by its public
+ID (entry 73). To decide: a `GET` with a status filter and paging, who may
+call it, and whether it belongs to an admin module (entry 29). Needs sign-in
+(entry 12) before it leaves localhost, since it lists every employer's drafts.
+Done when: a design section and a spec exist.
+Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
+Related: 12, 29 and 73.
+Source: approve and reject design 2026-12-21 (owner).
 
 ## Done
 
