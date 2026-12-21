@@ -938,18 +938,6 @@ Design: `design/job-posting-fields.md`
 Related: 51, 53, 64, 68 and 71.
 Source: submit spec review 2026-12-20.
 
-### 85. Integration tests for the other use cases (`build`)
-Submit gets use case integration tests with a real database (entry 71, step
-3, scope in `api/docs/testing.md`). Add the same for the create and the get
-use cases, in their own commit: commit and rollback across repos, the public
-ID retry, the snapshot read, and the rows read back. Skip what the domain,
-adapter and module tests already cover. Later decide whether the module tests
-shrink to the HTTP path.
-Done when: each use case has `x_integration_test.go`, and `make
-test-integration` passes.
-Related: 71.
-Source: submit step 3 discussion 2026-12-21 (owner).
-
 ### 86. Keep a content snapshot when a posting is approved (`build`)
 Entry 73 writes no snapshot: until edit (entry 16) exists an approved
 posting cannot change, so its row is the evidence. Epic requirement 12 and
@@ -993,6 +981,19 @@ combination outside the table is refused by the database.
 Design: `design/job-posting-api.md` ("Approve and reject")
 Related: 5, 73 and 74.
 Source: approve and reject build discussion 2026-12-21 (owner).
+
+### 89. Integration tests for the gaps in approve and reject (`build`)
+Entry 85 found that approve and reject have two use case integration tests
+each (entry 73). Submit has more. Add what is missing, in its own commit:
+approve with a failing log insert (rollback), approve of an unknown ID, reject
+with a stale revision (stores nothing), reject with a failing log insert
+(rollback), reject of an unknown ID, and two rejects at once. Follow the submit
+tests in `api/internal/jobs/internal/app/usecase/`. Skip what the domain,
+adapter and module tests already cover.
+Done when: each case has a test in `approve_job_posting_integration_test.go` or
+`reject_job_posting_integration_test.go`, and `make test-integration` passes.
+Related: 73 and 85.
+Source: entry 85 build 2026-12-21 (code review).
 
 ## Done
 
@@ -1110,6 +1111,14 @@ moves, the domain methods, storage, the read with `rev` and `rejection`, the
 use cases and the endpoints. Spec deleted, see git. Design:
 `design/job-posting-api.md` ("Approve and reject"). Open: who may approve
 (entry 12), the content snapshot (entry 86) and the review queue (entry 87).
+
+### 85. Integration tests for the other use cases (`build`)
+Done in one commit, see git: `create_job_posting_integration_test.go` and
+`get_job_posting_integration_test.go`, in the `usecase` package of `jobs`.
+They cover commit and rollback across repos, the public ID retry in a new
+transaction, the snapshot read and the rows read back. Approve and reject
+already had integration tests from entry 73. Open: whether the module tests
+shrink to the HTTP path. The approve and reject gaps are entry 89.
 
 ## Dropped
 
