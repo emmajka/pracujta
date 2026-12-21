@@ -29,13 +29,13 @@ says which status each may leave.
   GetLatest returns the newer, and nil for none.
 - [x] `TestGetJobPosting_ReturnsRejectionWhenLatestRowIsARejection`: given
   a latest rejected row, Get returns rev and rejection; any other row, nil.
-- [ ] `TestApproveJobPosting` and `TestRejectJobPosting`: given each case
+- [x] `TestApproveJobPosting` and `TestRejectJobPosting`: given each case
   above, when the use case runs, then the status and log row are stored, or
   nothing on an error.
-- [ ] `TestApproveJobPosting_Parallel` (integration): given two approves at
-  once, when both run, then one succeeds, one invalid_status, one log row.
-- [ ] `TestRejectThenResubmit` (integration): given a rejected posting, when
-  submitted and approved, then approved, rejection nil.
+- [x] `TestApproveJobPosting_Integration_TwoAtOnceOneSucceeds`: given two
+  approves at once, then one succeeds, one invalid_status, one log row.
+- [x] `TestRejectJobPosting_Integration_ApprovesAfterAResubmit`: given a
+  rejected posting, when submitted and approved, then approved, rejection nil.
 - [ ] `TestApproveJobPosting_Handler` and `TestRejectJobPosting_Handler`:
   given each case, when POST, then 200, 404, 422 (`rev`, `reason`), 409
   `invalid_status`, 409 `stale_revision` or 400 for a bad body.

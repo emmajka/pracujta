@@ -67,7 +67,7 @@ func (u *SubmitJobPosting) Submit(ctx context.Context, publicID domain.JobPostin
 
 		err = u.jobPostingLogRepo.Create(ctx, domain.JobPostingLogEntry{
 			JobPostingID: posting.ID,
-			Kind:         domain.LogKindSubmitted,
+			Kind:         domain.TransitionOf(domain.MoveSubmit).Kind,
 			FromStatus:   posting.Status,
 			ToStatus:     next,
 		})
