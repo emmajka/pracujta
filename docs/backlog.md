@@ -1071,8 +1071,8 @@ deleted, see git. Design: `design/employers.md`.
 
 ### 71. Build the submit rules and the submit endpoint (`build`)
 Done in four steps: `81ded38` (domain rules), `1e94580` (storage and the
-log), `780ec51` (the use case and `app/service`, per 0019) and the endpoint
-(commit to add). Spec deleted, see git. Design: `design/job-posting-api.md`
+log), `780ec51` (the use case and `app/service`, per 0019) and `041428e` (the
+endpoint). Spec deleted, see git. Design: `design/job-posting-api.md`
 ("Submit"). Open: who may submit (entry 12) and the trust-level policy
 (entry 82).
 
