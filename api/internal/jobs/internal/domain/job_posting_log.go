@@ -3,7 +3,11 @@ package domain
 // LogKind says which move a log row records.
 type LogKind string
 
-const LogKindSubmitted LogKind = "submitted"
+const (
+	LogKindSubmitted LogKind = "submitted"
+	LogKindApproved  LogKind = "approved"
+	LogKindRejected  LogKind = "rejected"
+)
 
 // JobPostingLogEntry is one row to append to a posting's history.
 type JobPostingLogEntry struct {

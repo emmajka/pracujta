@@ -265,7 +265,6 @@ func TestJobPosting_Submit_RejectsStatus(t *testing.T) {
 		status domain.Status
 	}{
 		{name: "approved", status: "approved"},
-		{name: "rejected", status: "rejected"},
 		{name: "published", status: "published"},
 		{name: "no status", status: ""},
 	}

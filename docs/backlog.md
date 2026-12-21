@@ -989,6 +989,25 @@ Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
 Related: 12, 29 and 73.
 Source: approve and reject design 2026-12-21 (owner).
 
+### 88. Back the transition table with the database (`decide`, postponed)
+The moves live in a Go table in `domain` (entry 73, step 1), and the database
+checks only the values of `status` and `kind`. Moving the rules to a Postgres
+table was weighed and rejected for now: a move has more rules than its
+statuses (fields, `rev`, reason, role, credit), the domain does no I/O, and
+enforcing it in SQL needs a trigger or logic in a statement. Two backstops
+remain, and both guard only the log row, not a direct `UPDATE` of `status`:
+a `CHECK` on the allowed combinations of `kind`, `from_status` and `to_status`
+(proposed), or a seeded lookup table that the log references by a composite
+foreign key, which also lets reports read the rules. Either needs an
+integration test that tries every pair of the Go table, so the two cannot
+drift apart. Revisit when publish and the later moves exist (entry 74), or if
+something other than this app writes to `jobs.job_postings`.
+Done when: the owner has chosen, and a test shows that a log row with a
+combination outside the table is refused by the database.
+Design: `design/job-posting-api.md` ("Approve and reject")
+Related: 5, 73 and 74.
+Source: approve and reject build discussion 2026-12-21 (owner).
+
 ## Done
 
 ### 1. Request fields are accepted but dropped (`decide`)

@@ -15,8 +15,8 @@ says which status each may leave.
 - Sign-in (12), publish (74), auto-approval (82), snapshot (86), queue (87).
 
 ## Done when
-- [ ] `TestTransitions`: given each move, when checked from every status,
-  then only its sources pass, with the table's target and log kind.
+- [x] `TestTransitionOf`: given each move, when checked from every status,
+  then only its sources pass, with target and kind; an unknown move panics.
 - [ ] `TestApprove`: given pending at rev 1, when Approve(1), then approved;
   given draft or approved, ErrInvalidTransition; given rev 2, ErrStaleRevision.
 - [ ] `TestReject`: given pending at rev 1, when Reject(1, text), then draft;

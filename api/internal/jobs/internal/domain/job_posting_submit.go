@@ -40,8 +40,8 @@ func (p *JobPosting) Submit() (Status, bool, error) {
 		return p.Status, false, nil
 	}
 
-	// Only a draft can be submitted. Any other status is a wrong move.
-	if p.Status != StatusDraft {
+	transition := TransitionOf(MoveSubmit)
+	if !transition.Allows(p.Status) {
 		return p.Status, false, ErrInvalidTransition
 	}
 
@@ -50,5 +50,5 @@ func (p *JobPosting) Submit() (Status, bool, error) {
 		return p.Status, false, &validation.Error{Fields: issues}
 	}
 
-	return StatusPendingReview, true, nil
+	return transition.To, true, nil
 }

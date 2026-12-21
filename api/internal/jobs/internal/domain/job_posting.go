@@ -18,6 +18,8 @@ const (
 	StatusDraft Status = "draft"
 	// StatusPendingReview is a submitted posting that waits for a reviewer.
 	StatusPendingReview Status = "pending_review"
+	// StatusApproved is a posting that a reviewer accepted.
+	StatusApproved Status = "approved"
 )
 
 // JobPosting has zero values for the fields that the employer left out.
