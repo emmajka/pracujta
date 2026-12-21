@@ -61,7 +61,7 @@ func NewModule(
 		jobPostingSkillRepo,
 		jobPostingCategoryRepo,
 	)
-	getJobPosting := usecase.NewGetJobPosting(db, jobPostingReader, employerClient)
+	getJobPosting := usecase.NewGetJobPosting(db, jobPostingReader, jobPostingLogRepo, employerClient)
 	submitJobPosting := usecase.NewSubmitJobPosting(
 		db,
 		jobPostingReader,

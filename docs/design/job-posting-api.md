@@ -17,7 +17,7 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
 | Action | Request | Result |
 |--------|---------|--------|
 | Create a draft | `POST /api/v1/jobs` (built) | 201 with `id` (the public ID), `title` and `status`. Only the title and `employerId` are required. No `submitIssues` (owner, 2026-12-20). |
-| Read a posting | `GET /api/v1/jobs/{id}` (built) | 200 with the posting in any status: the create request's fields plus `id` and `status`, with `employerId` read back as `employer {id, name}`. 404 for an unknown ID. See "First visible slice". |
+| Read a posting | `GET /api/v1/jobs/{id}` (built) | 200 with the posting in any status: the create request's fields plus `id`, `status`, `rev` and `rejection`, with `employerId` read back as `employer {id, name}`. 404 for an unknown ID. See "First visible slice". |
 | Edit a draft | open | A `PUT` that replaces the draft content fits RFC 9110. It needs authentication (backlog entry 16). |
 | Submit | `POST /api/v1/jobs/{id}/submit` (built) | No body. 200 with the new status: `pending_review` until trust levels exist (entry 82). 404, 409 `invalid_status` and 422 with the missing fields. See "Submit". |
 | Approve, reject | `POST /api/v1/jobs/{id}/approve` and `/reject` (designed, not built, entry 73) | Both take `rev`, reject also `reason`. 200 with the new status: `approved`, or `draft` after a reject. See "Approve and reject". |

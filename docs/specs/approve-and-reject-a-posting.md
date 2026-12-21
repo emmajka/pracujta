@@ -27,8 +27,8 @@ says which status each may leave.
 - [x] `TestJobPostingLogRepo`: given kind rejected, when Create with a reason,
   then it is stored, and none is refused by the `CHECK`; given two rows,
   GetLatest returns the newer, and nil for none.
-- [ ] `TestGetJobPosting_Rejection`: given a latest rejected row, when Get,
-  then rev and rejection; given a later submitted row, then nil.
+- [x] `TestGetJobPosting_ReturnsRejectionWhenLatestRowIsARejection`: given
+  a latest rejected row, Get returns rev and rejection; any other row, nil.
 - [ ] `TestApproveJobPosting` and `TestRejectJobPosting`: given each case
   above, when the use case runs, then the status and log row are stored, or
   nothing on an error.

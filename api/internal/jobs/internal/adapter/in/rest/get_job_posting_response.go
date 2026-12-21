@@ -4,6 +4,7 @@ import (
 	"pracujta/internal/jobs/internal/domain"
 	"pracujta/internal/jobs/internal/domain/location"
 	"pracujta/internal/jobs/internal/domain/pay"
+	"pracujta/internal/platform/httpresponse"
 )
 
 // Names and nesting match createJobPostingRequest, except employer, which
@@ -12,6 +13,8 @@ import (
 type getJobPostingResponse struct {
 	ID              string                   `json:"id"`
 	Status          string                   `json:"status"`
+	Rev             int                      `json:"rev"`
+	Rejection       *rejectionResponse       `json:"rejection"`
 	Title           string                   `json:"title"`
 	Employer        employerResponse         `json:"employer"`
 	Description     *string                  `json:"description"`
@@ -22,6 +25,11 @@ type getJobPostingResponse struct {
 	ContractOptions []contractOptionResponse `json:"contractOptions"`
 	Skills          []string                 `json:"skills"`
 	Categories      []string                 `json:"categories"`
+}
+
+type rejectionResponse struct {
+	Reason     string                 `json:"reason"`
+	RejectedAt httpresponse.Timestamp `json:"rejectedAt"`
 }
 
 type employerResponse struct {
@@ -65,6 +73,7 @@ func newGetJobPostingResponse(view *domain.JobPostingView) getJobPostingResponse
 	response := getJobPostingResponse{
 		ID:              string(posting.PublicID),
 		Status:          string(posting.Status),
+		Rev:             posting.Rev,
 		Title:           posting.Title,
 		Employer:        employerResponse{ID: string(view.Employer.PublicID), Name: view.Employer.Name},
 		Description:     nullIfEmpty(posting.Description),
@@ -74,6 +83,12 @@ func newGetJobPostingResponse(view *domain.JobPostingView) getJobPostingResponse
 		ContractOptions: make([]contractOptionResponse, 0, len(posting.ContractOptions)),
 		Skills:          make([]string, 0, len(posting.Skills)),
 		Categories:      make([]string, 0, len(posting.Categories)),
+	}
+	if view.Rejection != nil {
+		response.Rejection = &rejectionResponse{
+			Reason:     view.Rejection.Reason,
+			RejectedAt: httpresponse.Timestamp(view.Rejection.RejectedAt),
+		}
 	}
 	if posting.Apply != (domain.Apply{}) {
 		response.Apply = &applyResponse{Type: string(posting.Apply.Kind), Value: posting.Apply.Value}

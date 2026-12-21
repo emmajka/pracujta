@@ -533,7 +533,7 @@ func TestModule_GetJobPosting_ReturnsWhatCreateStored(t *testing.T) {
 	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/jobs/"+createdBody.ID, nil)
 	request.SetPathValue("id", createdBody.ID)
 	recorder := httptest.NewRecorder()
-	expected := strings.Replace(requestBody, `{`, `{"id": "`+createdBody.ID+`", "status": "draft",`+
+	expected := strings.Replace(requestBody, `{`, `{"id": "`+createdBody.ID+`", "status": "draft", "rev": 1, "rejection": null,`+
 		`"employer": {"id": "cccccccccc", "name": "Acme ł"},`, 1)
 
 	// When
@@ -736,4 +736,56 @@ func TestModule_SubmitJobPosting_Returns404ForUnknownID(t *testing.T) {
 
 	// Then
 	assert.Equal(t, 404, recorder.Code)
+}
+
+func TestModule_GetJobPosting_ReturnsRevAndRejectionOfTheLatestLogRow(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(),
+		`{"title":"Go developer","employerId":"cccccccccc"}`))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	_, err := ts.pool.Exec(t.Context(), "UPDATE jobs.job_postings SET rev = 3")
+	require.NoError(t, err)
+	_, err = ts.pool.Exec(t.Context(), `INSERT INTO jobs.job_posting_log
+		(job_posting_id, kind, from_status, to_status, reason, rev)
+		SELECT id, 'rejected', 'pending_review', 'draft', 'Too vague.', rev FROM jobs.job_postings`)
+	require.NoError(t, err)
+	read := func() map[string]json.RawMessage {
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/jobs/"+createdBody.ID, nil)
+		request.SetPathValue("id", createdBody.ID)
+		recorder := httptest.NewRecorder()
+		ts.target.GetJobPosting(recorder, request)
+		require.Equal(t, 200, recorder.Code)
+		var body map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(recorder.Body.Bytes(), &body))
+
+		return body
+	}
+
+	// When
+	withRejection := read()
+	_, err = ts.pool.Exec(t.Context(), `INSERT INTO jobs.job_posting_log
+		(job_posting_id, kind, from_status, to_status, rev)
+		SELECT id, 'submitted', 'draft', 'pending_review', rev FROM jobs.job_postings`)
+	require.NoError(t, err)
+	afterSubmit := read()
+
+	// Then
+	assert.JSONEq(t, `3`, string(withRejection["rev"]))
+	var rejection struct {
+		Reason     string `json:"reason"`
+		RejectedAt string `json:"rejectedAt"`
+	}
+	require.NoError(t, json.Unmarshal(withRejection["rejection"], &rejection))
+	assert.Equal(t, "Too vague.", rejection.Reason)
+	assert.NotEmpty(t, rejection.RejectedAt)
+	assert.JSONEq(t, `null`, string(afterSubmit["rejection"]))
 }

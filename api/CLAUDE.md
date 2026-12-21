@@ -78,6 +78,9 @@ Before writing or changing a handler, a route or middleware, read
   result or error to a response. No business logic. Validation rules live in
   `domain`. Request and response types live in the HTTP adapter, never the
   domain types. It writes responses with `platform/httpresponse`.
+- Instants are stored as `timestamptz`, held as `time.Time` in the domain and
+  written in responses as RFC 3339 in UTC through `httpresponse.Timestamp`,
+  never formatted inline. Zones are the client's job.
 - When a job posting validation rule or limit changes, name the frontend
   impact in the report.
 - Authentication runs before the handler. The handler passes the caller's
