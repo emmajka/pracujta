@@ -171,3 +171,137 @@ func (_c *JobPostingRepo_GetByPublicID_Call) RunAndReturn(run func(ctx context.C
 	_c.Call.Return(run)
 	return _c
 }
+
+// GetForUpdate provides a mock function for the type JobPostingRepo
+func (_mock *JobPostingRepo) GetForUpdate(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error) {
+	ret := _mock.Called(ctx, publicID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetForUpdate")
+	}
+
+	var r0 *domain.JobPosting
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingPublicID) (*domain.JobPosting, error)); ok {
+		return returnFunc(ctx, publicID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingPublicID) *domain.JobPosting); ok {
+		r0 = returnFunc(ctx, publicID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*domain.JobPosting)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, domain.JobPostingPublicID) error); ok {
+		r1 = returnFunc(ctx, publicID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// JobPostingRepo_GetForUpdate_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetForUpdate'
+type JobPostingRepo_GetForUpdate_Call struct {
+	*mock.Call
+}
+
+// GetForUpdate is a helper method to define mock.On call
+//   - ctx context.Context
+//   - publicID domain.JobPostingPublicID
+func (_e *JobPostingRepo_Expecter) GetForUpdate(ctx any, publicID any) *JobPostingRepo_GetForUpdate_Call {
+	return &JobPostingRepo_GetForUpdate_Call{Call: _e.mock.On("GetForUpdate", ctx, publicID)}
+}
+
+func (_c *JobPostingRepo_GetForUpdate_Call) Run(run func(ctx context.Context, publicID domain.JobPostingPublicID)) *JobPostingRepo_GetForUpdate_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 domain.JobPostingPublicID
+		if args[1] != nil {
+			arg1 = args[1].(domain.JobPostingPublicID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *JobPostingRepo_GetForUpdate_Call) Return(jobPosting *domain.JobPosting, err error) *JobPostingRepo_GetForUpdate_Call {
+	_c.Call.Return(jobPosting, err)
+	return _c
+}
+
+func (_c *JobPostingRepo_GetForUpdate_Call) RunAndReturn(run func(ctx context.Context, publicID domain.JobPostingPublicID) (*domain.JobPosting, error)) *JobPostingRepo_GetForUpdate_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpdateToPendingReview provides a mock function for the type JobPostingRepo
+func (_mock *JobPostingRepo) UpdateToPendingReview(ctx context.Context, id domain.JobPostingID) (bool, error) {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateToPendingReview")
+	}
+
+	var r0 bool
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID) (bool, error)); ok {
+		return returnFunc(ctx, id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.JobPostingID) bool); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Get(0).(bool)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, domain.JobPostingID) error); ok {
+		r1 = returnFunc(ctx, id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// JobPostingRepo_UpdateToPendingReview_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateToPendingReview'
+type JobPostingRepo_UpdateToPendingReview_Call struct {
+	*mock.Call
+}
+
+// UpdateToPendingReview is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id domain.JobPostingID
+func (_e *JobPostingRepo_Expecter) UpdateToPendingReview(ctx any, id any) *JobPostingRepo_UpdateToPendingReview_Call {
+	return &JobPostingRepo_UpdateToPendingReview_Call{Call: _e.mock.On("UpdateToPendingReview", ctx, id)}
+}
+
+func (_c *JobPostingRepo_UpdateToPendingReview_Call) Run(run func(ctx context.Context, id domain.JobPostingID)) *JobPostingRepo_UpdateToPendingReview_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 domain.JobPostingID
+		if args[1] != nil {
+			arg1 = args[1].(domain.JobPostingID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *JobPostingRepo_UpdateToPendingReview_Call) Return(b bool, err error) *JobPostingRepo_UpdateToPendingReview_Call {
+	_c.Call.Return(b, err)
+	return _c
+}
+
+func (_c *JobPostingRepo_UpdateToPendingReview_Call) RunAndReturn(run func(ctx context.Context, id domain.JobPostingID) (bool, error)) *JobPostingRepo_UpdateToPendingReview_Call {
+	_c.Call.Return(run)
+	return _c
+}

@@ -139,7 +139,8 @@ Before writing or changing a handler, a route or middleware, read
   version. Drop old columns in a later release.
 - A new table has `created_at timestamptz NOT NULL DEFAULT now()` and a
   nullable `updated_at timestamptz` with no default and no trigger. Only the
-  application sets `updated_at` (owner).
+  application sets `updated_at` (owner). The append-only log
+  `jobs.job_posting_log` has no `updated_at`, because its rows never change.
 - Commands and details are in `README.md`.
 
 ## Configuration

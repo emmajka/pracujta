@@ -37,12 +37,12 @@ They are easy to mix up and need different storage.
   question (backlog entry 21). Snapshots may hold contact data. (open)
 - Columns of `jobs.job_posting_log` for submit (owner, 2026-12-20): `id`
   (identity, gives the order), `job_posting_id` (foreign key, same module),
-  `kind`, `from_status`, `to_status`, `rev`, `actor_id` (empty until sign-in,
-  no foreign key per 0017), `reason` (empty at submit) and `created_at`, with
-  an index on `(job_posting_id, id)`. Submit sets `updated_at`, leaves `rev`
-  alone and records it. It locks the posting row first, so any later edit
-  must take the same lock, or the check and the move could see different
-  content.
+  `kind`, `from_status`, `to_status`, `rev` and `created_at`, with an index
+  on `(job_posting_id, id)`. The actor (entry 12, no foreign key per 0017)
+  and the reason (entry 73) are added with the code that writes them. Submit
+  sets `updated_at`, leaves `rev` alone and records it. It locks the posting
+  row first, so any later edit must take the same lock, or the check and the
+  move could see different content.
 - The state change and its history row commit in one transaction, through
   `TxProvider` (`transactions.md`). (proposed)
 

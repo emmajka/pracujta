@@ -51,3 +51,35 @@ func TestJobPostingRepo_GetByPublicID_ReturnsUnavailableWhenDatabaseIsDown(t *te
 	// Then
 	require.ErrorIs(t, actual, errs.ErrUnavailable)
 }
+
+func TestJobPostingRepo_GetForUpdate_ReturnsUnavailableWhenDatabaseIsDown(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
+	require.NoError(t, err)
+	t.Cleanup(pool.Close)
+	target := postgres.NewJobPostingRepo(pg.NewDB(pool))
+
+	// When
+	_, actual := target.GetForUpdate(t.Context(), "aaaaaaaaaa")
+
+	// Then
+	require.ErrorIs(t, actual, errs.ErrUnavailable)
+}
+
+func TestJobPostingRepo_UpdateToPendingReview_ReturnsUnavailableWhenDatabaseIsDown(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
+	require.NoError(t, err)
+	t.Cleanup(pool.Close)
+	target := postgres.NewJobPostingRepo(pg.NewDB(pool))
+
+	// When
+	_, actual := target.UpdateToPendingReview(t.Context(), "0190a000-0000-7000-8000-000000000001")
+
+	// Then
+	require.ErrorIs(t, actual, errs.ErrUnavailable)
+}

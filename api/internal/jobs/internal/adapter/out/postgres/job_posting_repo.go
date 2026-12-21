@@ -80,11 +80,7 @@ func (r *JobPostingRepo) Create(ctx context.Context, posting *domain.JobPosting)
 	return nil
 }
 
-func (r *JobPostingRepo) GetByPublicID(
-	ctx context.Context,
-	publicID domain.JobPostingPublicID,
-) (*domain.JobPosting, error) {
-	const query = `
+const selectByPublicID = `
 		SELECT
 			id::text,
 			public_id,
@@ -99,6 +95,43 @@ func (r *JobPostingRepo) GetByPublicID(
 		FROM jobs.job_postings
 		WHERE public_id = $1`
 
+func (r *JobPostingRepo) GetByPublicID(
+	ctx context.Context,
+	publicID domain.JobPostingPublicID,
+) (*domain.JobPosting, error) {
+	return r.get(ctx, selectByPublicID, publicID)
+}
+
+func (r *JobPostingRepo) GetForUpdate(
+	ctx context.Context,
+	publicID domain.JobPostingPublicID,
+) (*domain.JobPosting, error) {
+	return r.get(ctx, selectByPublicID+" FOR UPDATE", publicID)
+}
+
+func (r *JobPostingRepo) UpdateToPendingReview(ctx context.Context, id domain.JobPostingID) (bool, error) {
+	const query = `
+		UPDATE jobs.job_postings
+		SET status = @to_status, updated_at = now()
+		WHERE id = @id AND status = @from_status`
+
+	tag, err := r.db.Executor(ctx).Exec(ctx, query, pgx.StrictNamedArgs{
+		"id":          string(id),
+		"from_status": string(domain.StatusDraft),
+		"to_status":   string(domain.StatusPendingReview),
+	})
+	if err != nil {
+		return false, fmt.Errorf("execute: %w", pg.WrapError(err))
+	}
+
+	return tag.RowsAffected() == 1, nil
+}
+
+func (r *JobPostingRepo) get(
+	ctx context.Context,
+	query string,
+	publicID domain.JobPostingPublicID,
+) (*domain.JobPosting, error) {
 	var (
 		posting     domain.JobPosting
 		description *string

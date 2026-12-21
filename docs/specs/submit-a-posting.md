@@ -16,7 +16,7 @@ missing field.
 ## Out of scope
 - Approve, reject, `rev` in the API and a log snapshot (73). Publish (74).
   Edit and `submitIssues` on the read (16). The actor and who may submit
-  (12): the log column stays empty. Automatic approval (82).
+  (12): the log has no actor column yet. Automatic approval (82).
 - Known limits: no re-check of codes against the lists (84) or of the
   employer (79). A submitted posting cannot return to draft until reject (73).
 
@@ -33,21 +33,21 @@ Step 1, domain
   as a validation error. A pending one changes nothing and says it was
   already pending. Any other status gives `ErrInvalidTransition`.
 Step 2, storage (edit 00001, new 00009 for the log)
-- [ ] `TestMigration_Status`: the `status` CHECK accepts `pending_review`,
-  refuses an unknown value, and `rev` starts at 1.
-- [ ] `TestJobPostingRepo_MarkSubmitted`: given a draft, the status changes,
-  `updated_at` is set, `rev` stays and it returns true. Given a pending
-  posting, it returns false.
-- [ ] `..._GetForUpdate`: a second transaction waits. `..._GetByPublicID`: a
-  pending posting reads back as `pending_review`.
-- [ ] `TestJobPostingLogRepo_Add`: stores kind, from and to status, `rev` and
-  the time, with an empty actor, read back in order. No update or delete.
+- [x] `TestJobPostingRepo_Create_StoresPendingReview`,
+  `..._RejectsUnknownStatus` and `..._StartsRevAtOne`: the `status` CHECK and
+  `rev`.
+- [x] `..._UpdateToPendingReview_*`: a draft moves, `updated_at` is set, `rev`
+  stays and it returns true. A pending one returns false.
+- [x] `..._GetForUpdate_WaitsForTheLock` and
+  `..._GetByPublicID_ReturnsPendingReview`.
+- [x] `TestJobPostingLogRepo_Create_*`: kind, statuses, `rev` and time stored,
+  read back in order.
 Step 3, use case
-- [ ] `TestSubmitJobPosting` (a table, repos mocked): a complete draft gives
-  pending and one log row. An incomplete one gives a validation error and no
-  write. A pending one gives its status and no write. An invalid transition
-  passes through. An unknown ID gives not found. Decide here (owner): a typed
-  transition error with from and to, and where its refusal is logged.
+- [ ] `TestSubmitJobPosting` (a table, repos mocked, `GetForUpdate` only in
+  `InTx`): a complete draft gives pending and one log row. An incomplete one
+  gives a validation error, no write. A pending one gives its status, no write.
+  An invalid transition passes through. An unknown ID gives not found. Decide
+  here: a typed transition error (from, to) and where it is logged.
 - [ ] `..._Integration`: a failing log insert rolls the status back. Two
   submits at once both succeed, with one log row.
 - [ ] `..._CreateThenSubmit`: a draft created with every field through the

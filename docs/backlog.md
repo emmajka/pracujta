@@ -135,6 +135,9 @@ creates the owner membership, entry 77), and give the use case the actor so it
 checks the role. Until then these are open on localhost (owner, 2026-12-18, see
 `design/job-posting-api.md`, "First visible slice"). Then the read, which
 returns a whole draft, also sets `Cache-Control: no-store` or `private`.
+The log of a posting's moves (`jobs.job_posting_log`) gets its `actor_id`
+column here (nullable, no foreign key per 0017), written by submit and later
+moves.
 
 ### 13. Duplicate requests can exhaust the pool (`build`, high impact)
 Once idempotency exists (entry 2), a request whose key is being created by
@@ -844,7 +847,8 @@ reject reason and where it is kept, the revision that the admin names (epic
 requirement 16, `design/job-posting-storage.md`), how `rev` is exposed (a
 body field or `If-Match`, 409 or 412), whether the log row holds a content
 snapshot, the log row, and that the role check waits for entry 12. Submit
-(entry 71) sends and returns no `rev` and writes no snapshot.
+(entry 71) sends and returns no `rev` and writes no snapshot. The reject
+reason is a `reason` column on `jobs.job_posting_log`, added here.
 Consider a transition table once approve and publish exist, instead of status
 checks in each method.
 Done when: a design section and the spec exist.
