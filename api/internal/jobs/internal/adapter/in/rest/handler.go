@@ -8,19 +8,25 @@ import (
 const maxBodyBytes = 1 << 20
 
 type Handler struct {
-	createJobPostingUseCase in.CreateJobPostingUseCase
-	getJobPostingUseCase    in.GetJobPostingUseCase
-	submitJobPostingUseCase in.SubmitJobPostingUseCase
+	createJobPostingUseCase  in.CreateJobPostingUseCase
+	getJobPostingUseCase     in.GetJobPostingUseCase
+	submitJobPostingUseCase  in.SubmitJobPostingUseCase
+	approveJobPostingUseCase in.ApproveJobPostingUseCase
+	rejectJobPostingUseCase  in.RejectJobPostingUseCase
 }
 
 func NewHandler(
 	createJobPostingUseCase in.CreateJobPostingUseCase,
 	getJobPostingUseCase in.GetJobPostingUseCase,
 	submitJobPostingUseCase in.SubmitJobPostingUseCase,
+	approveJobPostingUseCase in.ApproveJobPostingUseCase,
+	rejectJobPostingUseCase in.RejectJobPostingUseCase,
 ) *Handler {
 	return &Handler{
-		createJobPostingUseCase: createJobPostingUseCase,
-		getJobPostingUseCase:    getJobPostingUseCase,
-		submitJobPostingUseCase: submitJobPostingUseCase,
+		createJobPostingUseCase:  createJobPostingUseCase,
+		getJobPostingUseCase:     getJobPostingUseCase,
+		submitJobPostingUseCase:  submitJobPostingUseCase,
+		approveJobPostingUseCase: approveJobPostingUseCase,
+		rejectJobPostingUseCase:  rejectJobPostingUseCase,
 	}
 }

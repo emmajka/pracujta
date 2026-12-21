@@ -31,6 +31,8 @@ func routes(j jobs.Module, e employers.Module) http.Handler {
 		api.Post("/jobs", j.CreateJobPosting)
 		api.Get("/jobs/{id}", j.GetJobPosting)
 		api.Post("/jobs/{id}/submit", j.SubmitJobPosting)
+		api.Post("/jobs/{id}/approve", j.ApproveJobPosting)
+		api.Post("/jobs/{id}/reject", j.RejectJobPosting)
 		api.Post("/employers", e.RegisterEmployer)
 	})
 

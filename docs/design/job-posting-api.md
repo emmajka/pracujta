@@ -20,7 +20,7 @@ All paths belong to the `jobs` module's segment (`api/CLAUDE.md`).
 | Read a posting | `GET /api/v1/jobs/{id}` (built) | 200 with the posting in any status: the create request's fields plus `id`, `status`, `rev` and `rejection`, with `employerId` read back as `employer {id, name}`. 404 for an unknown ID. See "First visible slice". |
 | Edit a draft | open | A `PUT` that replaces the draft content fits RFC 9110. It needs authentication (backlog entry 16). |
 | Submit | `POST /api/v1/jobs/{id}/submit` (built) | No body. 200 with the new status: `pending_review` until trust levels exist (entry 82). 404, 409 `invalid_status` and 422 with the missing fields. See "Submit". |
-| Approve, reject | `POST /api/v1/jobs/{id}/approve` and `/reject` (designed, not built, entry 73) | Both take `rev`, reject also `reason`. 200 with the new status: `approved`, or `draft` after a reject. See "Approve and reject". |
+| Approve, reject | `POST /api/v1/jobs/{id}/approve` and `/reject` (built) | Both take `rev`, reject also `reason`. 200 with the new status: `approved`, or `draft` after a reject. See "Approve and reject". |
 | Publish | `POST /api/v1/jobs/{id}/publish` (proposed, entry 74) | Takes a `duration` code. 200 with the status `published`. |
 | Later steps | `POST /api/v1/jobs/{id}/<verb>` (proposed) | Withdraw and close, each its own use case. The use case checks the caller's role (epic requirement 13). An admin module is undecided (backlog entry 29). |
 
@@ -64,8 +64,7 @@ All of it is owner, 2026-12-20 (backlog entry 71).
   admin names a revision at approve ("Approve and reject").
 
 ## Approve and reject
-Designed, not built (entry 73, spec `../specs/approve-and-reject-a-posting.md`).
-All of it is owner, 2026-12-21.
+Built (entry 73). All of it is owner, 2026-12-21.
 - `POST /api/v1/jobs/{id}/approve` takes `{"rev": 3}` and answers 200
   `{"status":"approved"}`. `POST /api/v1/jobs/{id}/reject` takes
   `{"rev": 3, "reason": "..."}` and answers 200 `{"status":"draft"}`: a

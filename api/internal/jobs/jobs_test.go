@@ -78,6 +78,48 @@ func TestModule_SubmitJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
 	assert.Equal(t, 503, recorder.Code)
 }
 
+func TestModule_ApproveJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
+	require.NoError(t, err)
+	t.Cleanup(pool.Close)
+	bridge := employers.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator()).Bridge
+	target := jobs.NewModule(pg.NewDB(pool), jobs.NewEmployerClient(bridge), uuid.NewGenerator(), publicid.NewGenerator())
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs/abcdefghjk/approve",
+		strings.NewReader(`{"rev":1}`))
+	request.SetPathValue("id", "abcdefghjk")
+	recorder := httptest.NewRecorder()
+
+	// When
+	target.ApproveJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 503, recorder.Code)
+}
+
+func TestModule_RejectJobPosting_Returns503WhenDatabaseIsDown(t *testing.T) {
+	t.Parallel()
+
+	// Given
+	pool, err := pgxpool.New(t.Context(), "postgres://user@127.0.0.1:1/db?sslmode=disable")
+	require.NoError(t, err)
+	t.Cleanup(pool.Close)
+	bridge := employers.NewModule(pg.NewDB(pool), uuid.NewGenerator(), publicid.NewGenerator()).Bridge
+	target := jobs.NewModule(pg.NewDB(pool), jobs.NewEmployerClient(bridge), uuid.NewGenerator(), publicid.NewGenerator())
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs/abcdefghjk/reject",
+		strings.NewReader(`{"rev":1,"reason":"Pay is missing."}`))
+	request.SetPathValue("id", "abcdefghjk")
+	recorder := httptest.NewRecorder()
+
+	// When
+	target.RejectJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 503, recorder.Code)
+}
+
 func TestModule_CreateJobPosting_Returns422ForBadPay(t *testing.T) {
 	t.Parallel()
 

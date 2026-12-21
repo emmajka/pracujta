@@ -20,9 +20,11 @@ func NewEmployerClient(bridge *employers.Bridge) out.EmployerClient {
 // Module holds the module's endpoints. cmd/server registers each one under
 // its method and path.
 type Module struct {
-	CreateJobPosting http.HandlerFunc
-	GetJobPosting    http.HandlerFunc
-	SubmitJobPosting http.HandlerFunc
+	CreateJobPosting  http.HandlerFunc
+	GetJobPosting     http.HandlerFunc
+	SubmitJobPosting  http.HandlerFunc
+	ApproveJobPosting http.HandlerFunc
+	RejectJobPosting  http.HandlerFunc
 }
 
 func NewModule(
@@ -68,11 +70,15 @@ func NewModule(
 		jobPostingRepo,
 		jobPostingLogRepo,
 	)
-	handler := rest.NewHandler(createJobPosting, getJobPosting, submitJobPosting)
+	approveJobPosting := usecase.NewApproveJobPosting(db, jobPostingRepo, jobPostingLogRepo)
+	rejectJobPosting := usecase.NewRejectJobPosting(db, jobPostingRepo, jobPostingLogRepo)
+	handler := rest.NewHandler(createJobPosting, getJobPosting, submitJobPosting, approveJobPosting, rejectJobPosting)
 
 	return Module{
-		CreateJobPosting: handler.CreateJobPosting,
-		GetJobPosting:    handler.GetJobPosting,
-		SubmitJobPosting: handler.SubmitJobPosting,
+		CreateJobPosting:  handler.CreateJobPosting,
+		GetJobPosting:     handler.GetJobPosting,
+		SubmitJobPosting:  handler.SubmitJobPosting,
+		ApproveJobPosting: handler.ApproveJobPosting,
+		RejectJobPosting:  handler.RejectJobPosting,
 	}
 }

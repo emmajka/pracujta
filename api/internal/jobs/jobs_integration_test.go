@@ -789,3 +789,291 @@ func TestModule_GetJobPosting_ReturnsRevAndRejectionOfTheLatestLogRow(t *testing
 	assert.NotEmpty(t, rejection.RejectedAt)
 	assert.JSONEq(t, `null`, string(afterSubmit["rejection"]))
 }
+
+func TestModule_ApproveJobPosting_Returns200AndStoresApproved(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(),
+		`{"title":"Go developer","employerId":"cccccccccc"}`))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	_, err := ts.pool.Exec(t.Context(), "UPDATE jobs.job_postings SET status = 'pending_review'")
+	require.NoError(t, err)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost,
+		"/api/v1/jobs/"+createdBody.ID+"/approve", strings.NewReader(`{"rev":1}`))
+	request.SetPathValue("id", createdBody.ID)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.ApproveJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 200, recorder.Code)
+	assert.JSONEq(t, `{"status":"approved"}`, recorder.Body.String())
+	var status, kind string
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status FROM jobs.job_postings").Scan(&status))
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT kind FROM jobs.job_posting_log").Scan(&kind))
+	assert.Equal(t, "approved", status)
+	assert.Equal(t, "approved", kind)
+}
+
+func TestModule_RejectJobPosting_Returns200AndTheReadShowsTheRejection(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(),
+		`{"title":"Go developer","employerId":"cccccccccc"}`))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	_, err := ts.pool.Exec(t.Context(), "UPDATE jobs.job_postings SET status = 'pending_review'")
+	require.NoError(t, err)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs/"+createdBody.ID+"/reject",
+		strings.NewReader(`{"rev":1,"reason":"Pay is missing."}`))
+	request.SetPathValue("id", createdBody.ID)
+	recorder := httptest.NewRecorder()
+	read := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/jobs/"+createdBody.ID, nil)
+	read.SetPathValue("id", createdBody.ID)
+	readRecorder := httptest.NewRecorder()
+
+	// When
+	ts.target.RejectJobPosting(recorder, request)
+	ts.target.GetJobPosting(readRecorder, read)
+
+	// Then
+	assert.Equal(t, 200, recorder.Code)
+	assert.JSONEq(t, `{"status":"draft"}`, recorder.Body.String())
+	require.Equal(t, 200, readRecorder.Code)
+	var body struct {
+		Status    string `json:"status"`
+		Rev       int    `json:"rev"`
+		Rejection struct {
+			Reason string `json:"reason"`
+		} `json:"rejection"`
+	}
+	require.NoError(t, json.Unmarshal(readRecorder.Body.Bytes(), &body))
+	assert.Equal(t, "draft", body.Status)
+	assert.Equal(t, 1, body.Rev)
+	assert.Equal(t, "Pay is missing.", body.Rejection.Reason)
+}
+
+func TestModule_ApproveJobPosting_Returns409AndStoresNothingWhenRevisionIsStale(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(),
+		`{"title":"Go developer","employerId":"cccccccccc"}`))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	_, err := ts.pool.Exec(t.Context(), "UPDATE jobs.job_postings SET status = 'pending_review'")
+	require.NoError(t, err)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost,
+		"/api/v1/jobs/"+createdBody.ID+"/approve", strings.NewReader(`{"rev":2}`))
+	request.SetPathValue("id", createdBody.ID)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.ApproveJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 409, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"code":"stale_revision"}]}`, recorder.Body.String())
+	var status string
+	var logRows int
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status FROM jobs.job_postings").Scan(&status))
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT count(*) FROM jobs.job_posting_log").Scan(&logRows))
+	assert.Equal(t, "pending_review", status)
+	assert.Zero(t, logRows)
+}
+
+func TestModule_ApproveJobPosting_Returns409AndStoresNothingForADraft(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(),
+		`{"title":"Go developer","employerId":"cccccccccc"}`))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost,
+		"/api/v1/jobs/"+createdBody.ID+"/approve", strings.NewReader(`{"rev":1}`))
+	request.SetPathValue("id", createdBody.ID)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.ApproveJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 409, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"code":"invalid_status"}]}`, recorder.Body.String())
+	var status string
+	var logRows int
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status FROM jobs.job_postings").Scan(&status))
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT count(*) FROM jobs.job_posting_log").Scan(&logRows))
+	assert.Equal(t, "draft", status)
+	assert.Zero(t, logRows)
+}
+
+func TestModule_RejectJobPosting_Returns409AndStoresNothingForAnApprovedPosting(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(),
+		`{"title":"Go developer","employerId":"cccccccccc"}`))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	_, err := ts.pool.Exec(t.Context(), "UPDATE jobs.job_postings SET status = 'approved'")
+	require.NoError(t, err)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs/"+createdBody.ID+"/reject",
+		strings.NewReader(`{"rev":1,"reason":"Pay is missing."}`))
+	request.SetPathValue("id", createdBody.ID)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.RejectJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 409, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"code":"invalid_status"}]}`, recorder.Body.String())
+	var status string
+	var logRows int
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status FROM jobs.job_postings").Scan(&status))
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT count(*) FROM jobs.job_posting_log").Scan(&logRows))
+	assert.Equal(t, "approved", status)
+	assert.Zero(t, logRows)
+}
+
+func TestModule_ApproveJobPosting_Returns404ForUnknownID(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs/abcdefghjk/approve",
+		strings.NewReader(`{"rev":1}`))
+	request.SetPathValue("id", "abcdefghjk")
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.ApproveJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 404, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"code":"not_found"}]}`, recorder.Body.String())
+}
+
+func TestModule_RejectJobPosting_Returns404ForUnknownID(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/jobs/abcdefghjk/reject",
+		strings.NewReader(`{"rev":1,"reason":"Pay is missing."}`))
+	request.SetPathValue("id", "abcdefghjk")
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.RejectJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 404, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"code":"not_found"}]}`, recorder.Body.String())
+}
+
+func TestModule_ApproveJobPosting_Returns422AndStoresNothingWhenRevIsMissing(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(),
+		`{"title":"Go developer","employerId":"cccccccccc"}`))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	_, err := ts.pool.Exec(t.Context(), "UPDATE jobs.job_postings SET status = 'pending_review'")
+	require.NoError(t, err)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost,
+		"/api/v1/jobs/"+createdBody.ID+"/approve", strings.NewReader(`{}`))
+	request.SetPathValue("id", createdBody.ID)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.ApproveJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 422, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"field":"rev","code":"required"}]}`, recorder.Body.String())
+	var status string
+	var logRows int
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status FROM jobs.job_postings").Scan(&status))
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT count(*) FROM jobs.job_posting_log").Scan(&logRows))
+	assert.Equal(t, "pending_review", status)
+	assert.Zero(t, logRows)
+}
+
+func TestModule_RejectJobPosting_Returns422AndStoresNothingWhenReasonIsMissing(t *testing.T) {
+	t.Parallel()
+	ts := newJobsTestSetup(t, publicid.NewGenerator())
+
+	// Given
+	jobsStoreEmployer(t, ts.pool)
+	created := httptest.NewRecorder()
+	ts.target.CreateJobPosting(created, jobsCreateRequest(t.Context(),
+		`{"title":"Go developer","employerId":"cccccccccc"}`))
+	require.Equal(t, 201, created.Code)
+	var createdBody struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &createdBody))
+	_, err := ts.pool.Exec(t.Context(), "UPDATE jobs.job_postings SET status = 'pending_review'")
+	require.NoError(t, err)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost,
+		"/api/v1/jobs/"+createdBody.ID+"/reject", strings.NewReader(`{"rev":1}`))
+	request.SetPathValue("id", createdBody.ID)
+	recorder := httptest.NewRecorder()
+
+	// When
+	ts.target.RejectJobPosting(recorder, request)
+
+	// Then
+	assert.Equal(t, 422, recorder.Code)
+	assert.JSONEq(t, `{"errors":[{"field":"reason","code":"required"}]}`, recorder.Body.String())
+	var status string
+	var logRows int
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT status FROM jobs.job_postings").Scan(&status))
+	require.NoError(t, ts.pool.QueryRow(t.Context(), "SELECT count(*) FROM jobs.job_posting_log").Scan(&logRows))
+	assert.Equal(t, "pending_review", status)
+	assert.Zero(t, logRows)
+}

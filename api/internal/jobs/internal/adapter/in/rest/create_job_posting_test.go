@@ -30,9 +30,11 @@ const (
 )
 
 type handlerTest struct {
-	createJobPostingUseCaseMock *portinMocks.CreateJobPostingUseCase
-	getJobPostingUseCaseMock    *portinMocks.GetJobPostingUseCase
-	submitJobPostingUseCaseMock *portinMocks.SubmitJobPostingUseCase
+	createJobPostingUseCaseMock  *portinMocks.CreateJobPostingUseCase
+	getJobPostingUseCaseMock     *portinMocks.GetJobPostingUseCase
+	submitJobPostingUseCaseMock  *portinMocks.SubmitJobPostingUseCase
+	approveJobPostingUseCaseMock *portinMocks.ApproveJobPostingUseCase
+	rejectJobPostingUseCaseMock  *portinMocks.RejectJobPostingUseCase
 
 	target *rest.Handler
 }
@@ -43,13 +45,23 @@ func newHandlerTestSetup(t *testing.T) handlerTest {
 	createJobPostingUseCaseMock := portinMocks.NewCreateJobPostingUseCase(t)
 	getJobPostingUseCaseMock := portinMocks.NewGetJobPostingUseCase(t)
 	submitJobPostingUseCaseMock := portinMocks.NewSubmitJobPostingUseCase(t)
+	approveJobPostingUseCaseMock := portinMocks.NewApproveJobPostingUseCase(t)
+	rejectJobPostingUseCaseMock := portinMocks.NewRejectJobPostingUseCase(t)
 
 	return handlerTest{
-		createJobPostingUseCaseMock: createJobPostingUseCaseMock,
-		getJobPostingUseCaseMock:    getJobPostingUseCaseMock,
-		submitJobPostingUseCaseMock: submitJobPostingUseCaseMock,
+		createJobPostingUseCaseMock:  createJobPostingUseCaseMock,
+		getJobPostingUseCaseMock:     getJobPostingUseCaseMock,
+		submitJobPostingUseCaseMock:  submitJobPostingUseCaseMock,
+		approveJobPostingUseCaseMock: approveJobPostingUseCaseMock,
+		rejectJobPostingUseCaseMock:  rejectJobPostingUseCaseMock,
 
-		target: rest.NewHandler(createJobPostingUseCaseMock, getJobPostingUseCaseMock, submitJobPostingUseCaseMock),
+		target: rest.NewHandler(
+			createJobPostingUseCaseMock,
+			getJobPostingUseCaseMock,
+			submitJobPostingUseCaseMock,
+			approveJobPostingUseCaseMock,
+			rejectJobPostingUseCaseMock,
+		),
 	}
 }
 

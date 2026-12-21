@@ -819,20 +819,6 @@ fields and the parameters.
 Related: 55, 58, 63 and 68.
 Source: owner discussion 2026-12-18.
 
-### 73. Build approve and reject (`build`)
-Step 3 of the first visible slice, after submit (entry 71). Decided on
-2026-12-21 (owner), in `design/job-posting-api.md` ("Approve and reject"):
-`rev` is a body field and a stale one is a 409, reject returns the posting to
-draft with a required reason on the log row, the read shows `rev` and
-`rejection`, no content snapshot (entry 86), a transition table in the domain
-from step 1, no review queue (entry 87), and the role check waits for entry 12.
-Done when: the spec's list is ticked.
-Epic: job posting lifecycle (`epics/job-posting-lifecycle.md`)
-Design: `design/job-posting-api.md` ("Approve and reject")
-Spec: `specs/approve-and-reject-a-posting.md`
-Related: 12, 29, 71, 74, 86 and 87.
-Source: first visible slice discussion 2026-12-18, design 2026-12-21.
-
 ### 74. Build publish at price 0 (`decide`)
 Step 4 of the first visible slice. `POST /api/v1/jobs/{id}/publish` takes a
 `duration` code and spends nothing. To decide: the duration codes, how
@@ -1117,6 +1103,13 @@ log), `780ec51` (the use case and `app/service`, per 0019) and `041428e` (the
 endpoint). Spec deleted, see git. Design: `design/job-posting-api.md`
 ("Submit"). Open: who may submit (entry 12) and the trust-level policy
 (entry 82).
+
+### 73. Build approve and reject (`build`)
+Done in six steps, "approve and reject: ... (step N)" in git: the table of
+moves, the domain methods, storage, the read with `rev` and `rejection`, the
+use cases and the endpoints. Spec deleted, see git. Design:
+`design/job-posting-api.md` ("Approve and reject"). Open: who may approve
+(entry 12), the content snapshot (entry 86) and the review queue (entry 87).
 
 ## Dropped
 

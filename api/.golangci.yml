@@ -61,6 +61,7 @@ linters:
         - attempt
         - publicId
         - status
+        - move
     testpackage:
       # Only export_test.go and *_internal_test.go may share the tested package.
       skip-regexp: (export|internal)_test\.go

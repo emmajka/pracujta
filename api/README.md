@@ -13,7 +13,8 @@ The product must:
 
 Status: early. The API can create a job posting as a draft
 (`POST /api/v1/jobs`), read one back (`GET /api/v1/jobs/{id}`), submit it for
-review (`POST /api/v1/jobs/{id}/submit`) and register an employer
+review (`POST /api/v1/jobs/{id}/submit`), approve it (`.../approve`) or send
+it back with a reason (`.../reject`), and register an employer
 (`POST /api/v1/employers`). The rest of the list above is planned.
 
 The working rules and the code structure are in `CLAUDE.md`. Decisions are in

@@ -23,6 +23,10 @@ func InvalidStatus(ctx context.Context, w http.ResponseWriter) {
 	writeError(ctx, w, http.StatusConflict, "invalid_status")
 }
 
+func StaleRevision(ctx context.Context, w http.ResponseWriter) {
+	writeError(ctx, w, http.StatusConflict, "stale_revision")
+}
+
 func MethodNotAllowed(ctx context.Context, w http.ResponseWriter) {
 	writeError(ctx, w, http.StatusMethodNotAllowed, "method_not_allowed")
 }
